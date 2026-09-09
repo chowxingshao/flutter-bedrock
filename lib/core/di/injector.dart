@@ -1,0 +1,66 @@
+import 'package:app_template/core/config/env.dart';
+import 'package:app_template/core/logging/app_logger.dart';
+import 'package:app_template/core/network/base_api.dart';
+import 'package:app_template/core/network/dio_client.dart';
+import 'package:app_template/core/notifications/push_notification_service.dart';
+import 'package:app_template/core/security/biometric_service.dart';
+import 'package:app_template/core/session/credential_store.dart';
+import 'package:app_template/core/session/session_manager.dart';
+import 'package:app_template/core/storage/app_database.dart';
+import 'package:app_template/core/storage/key_value_store.dart';
+import 'package:app_template/core/storage/secure_storage.dart';
+import 'package:dio/dio.dart';
+import 'package:get_it/get_it.dart';
+
+/// Global service locator. Holds long-lived infrastructure singletons (Dio,
+/// storage, database, session, repositories).
+///
+/// DI boundary: GetIt owns *services*; Riverpod owns *state* and exposes these
+/// services to the widget tree via providers (see `core/di/providers.dart`).
+/// Widgets should depend on the Riverpod providers, never on `getIt` directly.
+final GetIt getIt = GetIt.instance;
+
+/// Registers all singletons. Call once during bootstrap, after [Env.load].
+Future<void> configureDependencies(Env env) async {
+  getIt
+    ..registerSingleton<Env>(env)
+    ..registerSingleton<AppLogger>(AppLogger())
+    ..registerSingleton<SecureStorage>(SecureStorage())
+    ..registerSingleton<AppDatabase>(AppDatabase());
+
+  // Async-initialised singletons.
+  final keyValueStore = await KeyValueStore.create();
+  getIt.registerSingleton<KeyValueStore>(keyValueStore);
+
+  final sessionManager = SessionManager(getIt<SecureStorage>());
+  getIt
+    ..registerSingleton<SessionManager>(sessionManager)
+    ..registerSingleton<CredentialStore>(
+      CredentialStore(getIt<SecureStorage>()),
+    )
+    ..registerSingleton<BiometricService>(BiometricService());
+
+  getIt
+    ..registerSingleton<Dio>(
+      buildDio(
+        env: env,
+        sessionManager: sessionManager,
+        logger: getIt<AppLogger>(),
+      ),
+    )
+    ..registerSingleton<BaseApi>(BaseApi(getIt<Dio>()))
+    ..registerSingleton<PushNotificationService>(
+      PushNotificationService(getIt<AppLogger>()),
+    );
+
+  // Feature repositories are registered here as features are added, e.g.:
+  //   getIt.registerLazySingleton<ExampleRepository>(
+  //     () => ExampleRepositoryImpl(getIt<BaseApi>()),
+  //   );
+}
+
+/// Disposes singletons that hold native resources. Call on app shutdown.
+Future<void> disposeDependencies() async {
+  await getIt<AppDatabase>().close();
+  await getIt.reset();
+}

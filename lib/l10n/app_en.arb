@@ -1,0 +1,133 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "App Template",
+
+  "tabHome": "Home",
+  "tabSettings": "Settings",
+
+  "homeWelcome": "Welcome to App Template",
+  "homeWelcomeSubtitle": "Edit lib/app/screens/home_screen.dart to get started.",
+  "homeViewExample": "View example feature",
+
+  "settingsTitle": "Settings",
+  "settingsTheme": "Theme",
+  "settingsFont": "Font",
+  "settingsLanguage": "Language",
+  "settingsLogoutConfirm": "Are you sure you want to sign out?",
+  "logout": "Sign out",
+
+  "fontSystemDefault": "System default",
+  "languageSystem": "System default",
+  "languageEnglish": "English",
+  "languageMalay": "Bahasa Malaysia",
+  "languageChinese": "Chinese",
+
+  "loginWelcomeBack": "Let's Sign You In",
+  "loginWelcomeSubtitle": "Sign in to continue.",
+  "loginEmail": "Email",
+  "loginEmailHelper": "Your registered email",
+  "loginEmailRequired": "Enter your email",
+  "loginPassword": "Password",
+  "loginPasswordRequired": "Enter your password",
+  "loginForgotPassword": "Forgot password?",
+  "loginSignIn": "Sign in",
+  "loginUseBiometric": "Sign in with biometrics",
+  "loginBiometricNoCredentials": "Sign in once with your password to enable biometric sign-in.",
+  "loginBiometricUnavailable": "Biometric sign-in isn't available on this device.",
+  "biometricReason": "Authenticate to sign in",
+
+  "forgotTitle": "Forgot Password",
+  "forgotSubtitle": "Enter your email and we'll send a reset code",
+  "forgotEmailHelper": "We'll send a reset code here",
+  "forgotSend": "Send reset code",
+  "authBackToLogin": "Back to log in",
+
+  "otpTitle": "Verify your email",
+  "otpSubtitle": "Enter the 6-digit code sent to your email",
+  "otpVerify": "Verify",
+  "otpResendCode": "Resend code",
+  "otpResendIn": "Resend code in {seconds}s",
+  "@otpResendIn": {
+    "placeholders": { "seconds": { "type": "String" } }
+  },
+  "otpSent": "OTP sent successfully",
+
+  "resetTitle": "Reset Password",
+  "resetSubtitle": "Enter the code from your email and a new password",
+  "resetNewPassword": "New password",
+  "resetNewPasswordHelper": "At least 8 characters",
+  "resetConfirmPassword": "Confirm password",
+  "resetConfirmHelper": "Re-enter your new password",
+  "resetSubmit": "Reset password",
+  "resetSuccess": "Password updated. Please sign in.",
+
+  "validatorRequired": "This field is required",
+  "validatorPasswordTooShort": "Password must be at least 8 characters",
+  "validatorPasswordsDoNotMatch": "Passwords do not match",
+
+  "exitAppPrompt": "Swipe again to close the app",
+
+  "actionClear": "Clear",
+  "actionClose": "Close",
+  "actionConfirm": "Confirm",
+  "actionRetry": "Retry",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorTitle": "Something went wrong",
+
+  "attendanceAdjustClockIn": "Clock-in time",
+  "attendanceScheduleStart": "Start",
+  "leaveAttachmentsLabel": "Attachments (optional)",
+  "leaveStartDate": "Start date",
+  "leaveType": "Type",
+  "teamBoardTitle": "Team today",
+  "usersSearchHint": "Search by name or email",
+  "chatGifTooltip": "GIFs",
+  "chatEmojiEmpty": "No emoji found",
+  "chatEmojiSearchHint": "Search emoji",
+  "chatEmojiTooltip": "Emoji",
+  "profileChangePhoto": "Change photo",
+
+  "momentTimeJustNow": "Just now",
+  "momentTimeYesterday": "Yesterday",
+  "momentTimeSeconds": "{count, plural, =1{1 second ago} other{{count} seconds ago}}",
+  "@momentTimeSeconds": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "momentTimeMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@momentTimeMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "momentTimeHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@momentTimeHours": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "momentTimeDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@momentTimeDays": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "eventDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@eventDurationMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "eventDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@eventDurationHours": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "filtersTooltip": "Sort & filter",
+  "filterRemoveTooltip": "Remove {label}",
+  "@filterRemoveTooltip": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+
+  "mediaDownload": "Download",
+  "mediaDownloadFailed": "Couldn't download this media.",
+  "mediaOpenFailed": "Couldn't open this attachment.",
+  "mediaPickerEmpty": "Nothing added yet.",
+  "mediaPickerRemove": "Remove {name}",
+  "@mediaPickerRemove": {
+    "placeholders": { "name": { "type": "String" } }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "@@locale": "ms",
+
+  "appTitle": "Templat Aplikasi",
+
+  "tabHome": "Utama",
+  "tabSettings": "Tetapan",
+
+  "homeWelcome": "Selamat datang ke Templat Aplikasi",
+  "homeWelcomeSubtitle": "Edit lib/app/screens/home_screen.dart untuk bermula.",
+  "homeViewExample": "Lihat contoh ciri",
+
+  "settingsTitle": "Tetapan",
+  "settingsTheme": "Tema",
+  "settingsFont": "Fon",
+  "settingsLanguage": "Bahasa",
+  "settingsLogoutConfirm": "Adakah anda pasti mahu log keluar?",
+  "logout": "Log keluar",
+
+  "fontSystemDefault": "Lalai sistem",
+  "languageSystem": "Lalai sistem",
+  "languageEnglish": "English",
+  "languageMalay": "Bahasa Malaysia",
+  "languageChinese": "Cina",
+
+  "loginWelcomeBack": "Log masuk ke akaun anda",
+  "loginWelcomeSubtitle": "Log masuk untuk teruskan.",
+  "loginEmail": "E-mel",
+  "loginEmailHelper": "E-mel berdaftar anda",
+  "loginEmailRequired": "Masukkan e-mel anda",
+  "loginPassword": "Kata laluan",
+  "loginPasswordRequired": "Masukkan kata laluan anda",
+  "loginForgotPassword": "Lupa kata laluan?",
+  "loginSignIn": "Log masuk",
+  "loginUseBiometric": "Log masuk dengan biometrik",
+  "loginBiometricNoCredentials": "Log masuk sekali dengan kata laluan anda untuk mengaktifkan log masuk biometrik.",
+  "loginBiometricUnavailable": "Log masuk biometrik tidak tersedia pada peranti ini.",
+  "biometricReason": "Sahkan untuk log masuk",
+
+  "forgotTitle": "Lupa Kata Laluan",
+  "forgotSubtitle": "Masukkan e-mel anda dan kami akan hantar kod tetapan semula",
+  "forgotEmailHelper": "Kami akan hantar kod tetapan semula ke sini",
+  "forgotSend": "Hantar kod tetapan semula",
+  "authBackToLogin": "Kembali ke log masuk",
+
+  "otpTitle": "Sahkan e-mel anda",
+  "otpSubtitle": "Masukkan kod 6 digit yang dihantar ke e-mel anda",
+  "otpVerify": "Sahkan",
+  "otpResendCode": "Hantar semula kod",
+  "otpResendIn": "Hantar semula kod dalam {seconds}s",
+  "@otpResendIn": {
+    "placeholders": { "seconds": { "type": "String" } }
+  },
+  "otpSent": "OTP dihantar dengan berjaya",
+
+  "resetTitle": "Tetapkan Semula Kata Laluan",
+  "resetSubtitle": "Masukkan kod dari e-mel anda dan kata laluan baharu",
+  "resetNewPassword": "Kata laluan baharu",
+  "resetNewPasswordHelper": "Sekurang-kurangnya 8 aksara",
+  "resetConfirmPassword": "Sahkan kata laluan",
+  "resetConfirmHelper": "Masukkan semula kata laluan baharu anda",
+  "resetSubmit": "Tetapkan semula kata laluan",
+  "resetSuccess": "Kata laluan dikemas kini. Sila log masuk.",
+
+  "validatorRequired": "Medan ini diperlukan",
+  "validatorPasswordTooShort": "Kata laluan mesti sekurang-kurangnya 8 aksara",
+  "validatorPasswordsDoNotMatch": "Kata laluan tidak sepadan",
+
+  "exitAppPrompt": "Leret sekali lagi untuk menutup aplikasi",
+
+  "actionClear": "Kosongkan",
+  "actionClose": "Tutup",
+  "actionConfirm": "Sahkan",
+  "actionRetry": "Cuba semula",
+  "errorGeneric": "Sesuatu telah berlaku. Sila cuba lagi.",
+  "errorTitle": "Sesuatu telah berlaku",
+
+  "attendanceAdjustClockIn": "Masa daftar masuk",
+  "attendanceScheduleStart": "Mula",
+  "leaveAttachmentsLabel": "Lampiran (pilihan)",
+  "leaveStartDate": "Tarikh mula",
+  "leaveType": "Jenis",
+  "teamBoardTitle": "Pasukan hari ini",
+  "usersSearchHint": "Cari mengikut nama atau e-mel",
+  "chatGifTooltip": "GIF",
+  "chatEmojiEmpty": "Tiada emoji dijumpai",
+  "chatEmojiSearchHint": "Cari emoji",
+  "chatEmojiTooltip": "Emoji",
+  "profileChangePhoto": "Tukar foto",
+
+  "momentTimeJustNow": "Sebentar tadi",
+  "momentTimeYesterday": "Semalam",
+  "momentTimeSeconds": "{count, plural, other{{count} saat lalu}}",
+  "@momentTimeSeconds": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "momentTimeMinutes": "{count, plural, other{{count} minit lalu}}",
+  "@momentTimeMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "momentTimeHours": "{count, plural, other{{count} jam lalu}}",
+  "@momentTimeHours": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "momentTimeDays": "{count, plural, other{{count} hari lalu}}",
+  "@momentTimeDays": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "eventDurationMinutes": "{count, plural, other{{count} minit}}",
+  "@eventDurationMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "eventDurationHours": "{count, plural, other{{count} jam}}",
+  "@eventDurationHours": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "filtersTooltip": "Susun & tapis",
+  "filterRemoveTooltip": "Alih keluar {label}",
+  "@filterRemoveTooltip": {
+    "placeholders": { "label": { "type": "String" } }
+  },
+
+  "mediaDownload": "Muat turun",
+  "mediaDownloadFailed": "Tidak dapat memuat turun media ini.",
+  "mediaOpenFailed": "Tidak dapat membuka lampiran ini.",
+  "mediaPickerEmpty": "Tiada apa-apa ditambah lagi.",
+  "mediaPickerRemove": "Alih keluar {name}",
+  "@mediaPickerRemove": {
+    "placeholders": { "name": { "type": "String" } }
+  }
+}

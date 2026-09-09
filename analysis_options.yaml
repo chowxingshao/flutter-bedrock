@@ -1,0 +1,44 @@
+# Static analysis configuration for app_template.
+#
+# Uses Very Good Analysis — a strict, widely-adopted lint rule set that
+# encourages consistent, safe, idiomatic Dart/Flutter code.
+# https://pub.dev/packages/very_good_analysis
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  errors:
+    # Freezed/json_serializable emit @JsonKey on factories — harmless.
+    invalid_annotation_target: ignore
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gen.dart"
+    - "lib/l10n/generated/**"
+    - "build/**"
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+linter:
+  rules:
+    # Project-specific overrides on top of very_good_analysis.
+    public_member_api_docs: false # Internal app, not a published package.
+    prefer_single_quotes: true
+    lines_longer_than_80_chars: false
+    flutter_style_todos: false
+    # Doc comments freely reference external types ([DioException], etc.)
+    # without importing them — that's documentation, not code.
+    comment_references: false
+    # Fire-and-forget futures in UI callbacks (onPressed) are intentional.
+    discarded_futures: false
+    # Group pubspec deps by purpose with comments, not alphabetically.
+    sort_pub_dependencies: false
+    # Conflicts with the required Freezed private-constructor placement.
+    sort_unnamed_constructors_first: false
+    # `$runtimeType` in Exception.toString() is a deliberate debugging aid.
+    no_runtimetype_tostring: false
+    # Reusing a local after its first method call reads clearer than a cascade.
+    cascade_invocations: false

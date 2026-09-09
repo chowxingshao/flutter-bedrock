@@ -1,0 +1,43 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Keys used in the key-value store. Centralised to avoid typos/collisions.
+abstract final class PrefKeys {
+  static const localeCode = 'locale_code';
+  static const themeColor = 'theme_color';
+  static const appFont = 'app_font';
+  static const onboardingComplete = 'onboarding_complete';
+
+  /// The resolved API base URL, mirrored here at startup so the FCM background
+  /// isolate — which has no loaded `Env` — can build requests when running a
+  /// notification action from the tray. See `notification_action_executor.dart`.
+  static const apiBaseUrl = 'api_base_url';
+}
+
+/// Lightweight wrapper over [SharedPreferences] for small, non-sensitive
+/// values (selected locale, theme mode, feature flags, "seen onboarding").
+///
+/// For sensitive data use `SecureStorage`; for structured/relational offline
+/// data use the Drift `AppDatabase`.
+class KeyValueStore {
+  KeyValueStore(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  /// Creates a store with the platform-backed [SharedPreferences] instance.
+  static Future<KeyValueStore> create() async =>
+      KeyValueStore(await SharedPreferences.getInstance());
+
+  String? getString(String key) => _prefs.getString(key);
+
+  Future<void> setString(String key, String value) =>
+      _prefs.setString(key, value);
+
+  bool? getBool(String key) => _prefs.getBool(key);
+
+  Future<void> setBool(String key, {required bool value}) =>
+      _prefs.setBool(key, value);
+
+  Future<void> remove(String key) => _prefs.remove(key);
+
+  Future<void> clear() => _prefs.clear();
+}

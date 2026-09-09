@@ -1,0 +1,12 @@
+import 'package:app_template/shared/theme/resources/app_colors.dart';
+import 'package:app_template/shared/theme/resources/app_dimens.dart';
+import 'package:flutter/material.dart';
+
+abstract final class AppScrollbarTheme {
+  static ScrollbarThemeData build(AppColors c) => ScrollbarThemeData(
+    thumbColor: WidgetStatePropertyAll(c.outline.withValues(alpha: 0.5)),
+    thickness: const WidgetStatePropertyAll(6),
+    radius: const Radius.circular(AppRadius.pill),
+    thumbVisibility: const WidgetStatePropertyAll(false),
+  );
+}
