@@ -12,9 +12,9 @@ import 'package:flutter/material.dart';
 ///
 /// [contentPadding] and [minTileHeight] are set **per-instance**, not in
 /// [ListTileTheme] — both are global knobs. Setting them centrally would also
-/// collapse the chat action sheets, the payroll employee picker, and
-/// `AppBanner`, all of which rely on `ListTile`'s default padding and 48px tap
-/// target.
+/// collapse other `ListTile`-based surfaces (e.g. an action sheet or a
+/// picker list) and `AppBanner`, all of which rely on `ListTile`'s default
+/// padding and 48px tap target.
 class AppInfoTile extends StatelessWidget {
   const AppInfoTile({
     required this.title,
