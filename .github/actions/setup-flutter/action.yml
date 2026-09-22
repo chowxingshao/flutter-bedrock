@@ -1,0 +1,64 @@
+name: Set up Flutter
+description: >-
+  Installs the Flutter SDK pinned by .flutter-version, restores the pub cache,
+  and resolves dependencies. Used by every job so the version pin lives in
+  exactly one place.
+
+inputs:
+  cache-key-suffix:
+    description: >-
+      Appended to the pub cache key. Set it per-job when a job needs its own
+      cache entry; the default shares one cache across jobs.
+    required: false
+    default: shared
+  run-pub-get:
+    description: Run `flutter pub get` after setup. Set to 'false' to skip.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    # Assumes the caller has already run actions/checkout — .flutter-version
+    # has to be on disk before this step can read it.
+    - name: Verify .flutter-version is present
+      shell: bash
+      run: |
+        if [ ! -s .flutter-version ]; then
+          echo "::error file=.flutter-version::.flutter-version is missing or empty. It is the single source of truth for the Flutter SDK version (see docs/15-ci-cd.md)."
+          exit 1
+        fi
+        echo "Pinned Flutter version: $(cat .flutter-version)"
+
+    - name: Install Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      with:
+        flutter-version-file: .flutter-version
+        channel: stable
+        cache: true
+
+    # pubspec.lock is committed and deps are deliberately pinned, so the
+    # lockfile hash is an exact cache key — a hit means byte-identical deps.
+    - name: Restore pub cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: |
+          ~/.pub-cache
+          ~/AppData/Local/Pub/Cache
+        key: pub-${{ runner.os }}-${{ inputs.cache-key-suffix }}-${{ hashFiles('pubspec.lock') }}
+        restore-keys: |
+          pub-${{ runner.os }}-${{ inputs.cache-key-suffix }}-
+          pub-${{ runner.os }}-
+
+    - name: Resolve dependencies
+      if: inputs.run-pub-get == 'true'
+      shell: bash
+      # Never `pub upgrade` here: the pins in pubspec.lock are load-bearing
+      # (Flutter's `meta` caps the analyzer — see docs/12-developer-guide.md).
+      run: flutter pub get
+
+    - name: Report toolchain
+      shell: bash
+      run: |
+        flutter --version
+        dart --version

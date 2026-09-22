@@ -47,6 +47,7 @@ documented extension point you fill in once you have a backend — see
 | --- | -------- | --------------- |
 | 12 | [Developer Guide](12-developer-guide.md) | Setup, flavors, code-gen, dependency pins, troubleshooting |
 | 13 | [Deployment](13-deployment.md) | Build/release process, flavors, environment config, adding Firebase for push |
+| 15 | [CI/CD](15-ci-cd.md) | GitHub Actions pipeline, the native toolchain contract, signing secrets, release tagging |
 
 ## Quick links
 

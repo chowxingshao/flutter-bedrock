@@ -1,4 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Declared here (not only in the debug/profile manifests) so release
+         builds do not depend on a plugin's manifest merge to grant it. Any
+         app that talks to a backend needs it; remove it only if yours does
+         not. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Push is opt-in in this template (no google-services.json ships).
+         Uncomment when you enable FCM: Android 13+ requires it before any
+         notification is shown, and it must be requested at runtime. -->
+    <!-- <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/> -->
     <application
         android:label="App Template"
         android:name="${applicationName}"

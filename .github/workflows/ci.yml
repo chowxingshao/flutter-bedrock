@@ -1,0 +1,416 @@
+# Continuous integration.
+#
+# Design rule: every job here is green on a fresh clone with ZERO repository
+# secrets configured. Secrets only ever ADD capability (a signed artifact);
+# their absence never fails a job. That keeps the pipeline working on forks,
+# and in a project copied from this template before any setup is done.
+#
+# See docs/15-ci-cd.md for the job-by-job reference and the secrets table.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A second push to the same PR cancels the first. Runs on `main` are not
+# cancelled — those gate the release artifacts.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Correctness: generated output is in sync, formatting is clean, the analyzer
+  # is silent, tests pass.
+  # ---------------------------------------------------------------------------
+  verify:
+    name: Analyze & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-flutter
+
+      # Codegen output is COMMITTED in this repo, which makes regenerate-then-
+      # diff the strongest correctness gate available: it proves the checked-in
+      # *.g.dart / *.freezed.dart files actually match their sources. Order
+      # matters — build_runner before gen-l10n before analyze, because analyze
+      # reads the output of both.
+      - name: Regenerate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Regenerate localizations
+        run: flutter gen-l10n
+
+      - name: Check generated output is committed
+        run: |
+          if ! git diff --exit-code; then
+            {
+              echo "### Generated output is stale"
+              echo
+              echo "Regenerating produced a diff, so the committed generated files do not match their sources."
+              echo
+              echo "Fix locally, then commit the result:"
+              echo '```bash'
+              echo "dart run build_runner build --delete-conflicting-outputs && flutter gen-l10n"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      # Scoped to the source directories rather than `.`: `dart format .`
+      # walks build/ too, and on a machine that has already run a Gradle build
+      # it crashes on the deep paths under build/*/.transforms/.
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Test
+        run: flutter test --coverage
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ ! -f coverage/lcov.info ]; then
+            echo "No coverage/lcov.info produced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          hit=$(grep -c '^DA:.*,[1-9]' coverage/lcov.info || true)
+          total=$(grep -c '^DA:' coverage/lcov.info || true)
+          if [ "${total:-0}" -gt 0 ]; then
+            echo "### Coverage: $(( 100 * hit / total ))% (${hit}/${total} lines)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # ---------------------------------------------------------------------------
+  # The repo's own golden-rule guards. CLAUDE.md says these "fail the build";
+  # from here they actually do.
+  # ---------------------------------------------------------------------------
+  guards:
+    name: Golden-rule guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Icons go through AppIcon
+        run: dart run tool/check_material_icons.dart
+
+      # Report-only, NOT --strict. This template ships a shared-widget
+      # catalog (lib/shared/widgets, lib/shared/utils) that the demo app
+      # deliberately does not import — those widgets exist for the project
+      # you build from it. ~45 files are "unreachable" on a clean checkout, so
+      # --strict would fail on day one and teach everyone to ignore it.
+      # Switch to --strict once your app actually uses the catalog.
+      - name: Unreachable Dart files (report only)
+        run: dart run tool/find_unused_dart.dart
+
+      - name: Native toolchain matches the contract
+        run: dart run tool/check_native_config.dart
+
+      # Codegen and l10n output are committed, so doctor's generated-output
+      # checks pass here without running build_runner first.
+      - name: Environment doctor
+        run: dart run tool/doctor.dart
+
+      # Report-only: a PR is not expected to carry signing secrets. The release
+      # workflow runs this same script with --strict.
+      - name: Release readiness (report only)
+        run: dart run tool/check_release_readiness.dart
+
+  # ---------------------------------------------------------------------------
+  # CLAUDE.md's first golden rule: every change gets a CHANGELOG.md entry.
+  # ---------------------------------------------------------------------------
+  changelog:
+    name: Changelog entry
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - name: CHANGELOG.md must be touched
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qx 'CHANGELOG.md'; then
+            echo "CHANGELOG.md updated."
+            exit 0
+          fi
+          {
+            echo "### Missing CHANGELOG.md entry"
+            echo
+            echo "Every change gets one (CLAUDE.md, golden rules). Add a dated, user-facing entry describing what changed."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error file=CHANGELOG.md::This PR does not touch CHANGELOG.md."
+          exit 1
+
+  # ---------------------------------------------------------------------------
+  # Android. Debug APK on PRs; release AAB + APK on main. Signing secrets are
+  # optional — without them the job still runs, and the artifact name says the
+  # build is not publishable.
+  # ---------------------------------------------------------------------------
+  android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # Narrower than android/gradle.properties (-Xmx4G): a hosted runner has
+      # ~7 GB total and also hosts the Kotlin daemon.
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false -Dkotlin.daemon.jvmargs=-Xmx1g
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          # Kept equal to tool/native_contract.json's jdkMajor, which
+          # check_native_config asserts the Gradle files against.
+          java-version: '17'
+
+      - uses: ./.github/actions/setup-flutter
+        with:
+          cache-key-suffix: android
+
+      - name: Cache Gradle
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      # Writes android/key.properties and the keystore from secrets. Both are
+      # git-ignored. Nothing is echoed, and ::add-mask:: makes the values
+      # unprintable for the rest of the job even by accident.
+      - name: Configure signing
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set. Release builds will be DEBUG-SIGNED and are not publishable. See docs/15-ci-cd.md."
+            exit 0
+          fi
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          echo "::add-mask::$KEY_PASSWORD"
+          echo "::add-mask::$KEY_ALIAS"
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      # Flavors are Dart entrypoints, never Gradle product flavors — there is
+      # no --flavor to pass (docs/13-deployment.md).
+      - name: Build debug APK
+        if: github.event_name == 'pull_request'
+        run: flutter build apk --debug -t lib/main_dev.dart
+
+      - name: Build release AAB + APK
+        if: github.event_name != 'pull_request'
+        run: |
+          flutter build appbundle --release -t lib/main_prod.dart
+          flutter build apk --release -t lib/main_prod.dart
+
+      # always(): the credentials must go even when a build step failed.
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/key.properties android/app/upload-keystore.jks
+
+      - name: Upload debug APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: android-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload release artifacts
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          # The name carries the warning: an unsigned build is labelled so it
+          # cannot be mistaken for a publishable one once downloaded.
+          name: android-release-${{ steps.signing.outputs.signed == 'true' && 'signed' || 'debug-signed-UNRELEASABLE' }}
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # iOS. The --no-codesign build and the simulator test need no secrets at all,
+  # so this job is green on every PR and on forks. That is the point: it is the
+  # Swift/Xcode/CocoaPods compile safeguard, not a release step.
+  # ---------------------------------------------------------------------------
+  ios:
+    name: Build iOS
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-flutter
+        with:
+          cache-key-suffix: ios
+
+      - name: Select Xcode
+        # Pinned rather than "latest" so a runner-image update cannot change
+        # the compiler under the build without a commit here.
+        run: sudo xcode-select -switch /Applications/Xcode_16.4.app/Contents/Developer
+
+      - name: Cache CocoaPods
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile', 'pubspec.lock') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      # Unsigned: proves the Swift target, the bridging header, every plugin's
+      # pod and the deployment-target floor all compile. No secrets involved.
+      - name: Build (unsigned)
+        run: flutter build ios --release --no-codesign -t lib/main_prod.dart
+
+      # Runner.xcscheme is shared and its TestAction includes RunnerTests, so
+      # this runs the native test target — a second, independent check that the
+      # Xcode project itself is coherent.
+      - name: Run native tests on a simulator
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Check for signing secrets
+        id: ios-signing
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          if [ -n "$CERT" ] && [ -n "$PROFILE" ] && [ -n "$TEAM_ID" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::iOS signing secrets not set — skipping the IPA build. The unsigned build above already validated the Xcode/pod toolchain."
+          fi
+
+      # Everything below is skipped (not failed) when secrets are absent.
+      - name: Import certificate and profile
+        if: steps.ios-signing.outputs.signed == 'true'
+        env:
+          CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          EXPORT_METHOD: ${{ secrets.IOS_EXPORT_METHOD }}
+        run: |
+          echo "::add-mask::$CERT_PASSWORD"
+          echo "::add-mask::$TEAM_ID"
+          # A throwaway keychain, deleted in the cleanup step below, so these
+          # credentials never touch the runner's default login keychain.
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          echo "KEYCHAIN_CREATED=1" >> "$GITHUB_ENV"
+          security set-keychain-settings -lut 21600 build.keychain
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security list-keychains -d user -s build.keychain login.keychain-db
+
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k build.keychain \
+            -P "$CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" build.keychain > /dev/null
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILE_DIR"
+          echo "$PROFILE" | base64 --decode > "$PROFILE_DIR/build.mobileprovision"
+
+          {
+            echo "DEVELOPMENT_TEAM = $TEAM_ID"
+            echo "CODE_SIGN_STYLE = Manual"
+          } > ios/Flutter/Signing.xcconfig
+
+          # Built here rather than committed: teamID and method come from
+          # secrets, so nothing identifying reaches version control.
+          # ios/ExportOptions.plist.example documents the same shape.
+          python3 -c '
+          import os, plistlib
+          options = {
+              "method": os.environ.get("EXPORT_METHOD") or "app-store-connect",
+              "teamID": os.environ["TEAM_ID"],
+              "signingStyle": "manual",
+              "uploadSymbols": True,
+              "stripSwiftSymbols": True,
+          }
+          with open("ios/ExportOptions.plist", "wb") as handle:
+              plistlib.dump(options, handle)
+          '
+
+      - name: Build signed IPA
+        if: steps.ios-signing.outputs.signed == 'true'
+        run: |
+          flutter build ipa --release -t lib/main_prod.dart \
+            --export-options-plist=ios/ExportOptions.plist
+
+      - name: Upload IPA
+        if: steps.ios-signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: ios-release-ipa
+          path: build/ios/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      # always(): the keychain and profile must go even when the build failed.
+      - name: Clean up signing material
+        if: always()
+        run: |
+          rm -f ios/Flutter/Signing.xcconfig ios/ExportOptions.plist
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/build.mobileprovision"
+          if [ "${KEYCHAIN_CREATED:-0}" = "1" ]; then
+            security delete-keychain build.keychain || true
+          fi
+
+  # ---------------------------------------------------------------------------
+  # Web: a compile check only. No artifact is uploaded — this template targets
+  # mobile, and the build exists to catch code that is accidentally
+  # platform-specific (a bare dart:io import in shared code, for instance).
+  # ---------------------------------------------------------------------------
+  web:
+    name: Build web (compile check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-flutter
+        with:
+          cache-key-suffix: web
+      - name: Build web
+        run: flutter build web --release -t lib/main_prod.dart

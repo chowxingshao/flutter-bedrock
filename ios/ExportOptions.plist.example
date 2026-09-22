@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Copy to `ios/ExportOptions.plist` (git-ignored) and set teamID to your own
+  before running `flutter build ipa`. CI generates the real file from the
+  IOS_TEAM_ID / IOS_EXPORT_METHOD secrets — see docs/15-ci-cd.md#ios-signing.
+
+  `method` values: app-store-connect (TestFlight/App Store), release-testing
+  (ad hoc), enterprise, debugging (development).
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+
+	<key>teamID</key>
+	<string>ABCDE12345</string>
+
+	<!-- Manual signing is what CI uses: it imports an explicit certificate
+	     and profile rather than asking Xcode to fetch one. Switch to
+	     `automatic` for a local export with your own Apple ID signed in. -->
+	<key>signingStyle</key>
+	<string>manual</string>
+
+	<!-- Upload dSYMs so App Store Connect can symbolicate release crashes. -->
+	<key>uploadSymbols</key>
+	<true/>
+
+	<key>stripSwiftSymbols</key>
+	<true/>
+
+	<!-- Manual signing: map each bundle id to its provisioning profile name.
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.example.appTemplate</key>
+		<string>My App Store Profile</string>
+	</dict>
+	-->
+</dict>
+</plist>

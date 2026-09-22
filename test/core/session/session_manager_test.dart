@@ -54,7 +54,9 @@ void main() {
       expect(session.isAuthenticated, isTrue);
       expect(session.currentUser, user);
       expect(notified, 1);
-      verify(() => storage.write(SecureStorageKeys.sessionToken, 'a')).called(1);
+      verify(
+        () => storage.write(SecureStorageKeys.sessionToken, 'a'),
+      ).called(1);
     },
   );
 

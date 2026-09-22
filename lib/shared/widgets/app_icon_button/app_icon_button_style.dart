@@ -41,20 +41,21 @@ abstract final class AppIconButtonStyle {
 
     // `shape` is passed arbitrarily since CircleBorder overrides it below
     // regardless.
-    var style = AppButtonStyle.resolve(
-      variant: variant,
-      tone: tone,
-      size: size,
-      shape: AppShape.rounded,
-      colors: colors,
-      texts: texts,
-    ).copyWith(
-      shape: const WidgetStatePropertyAll(CircleBorder()),
-      fixedSize: WidgetStatePropertyAll(Size.square(spec.box)),
-      minimumSize: WidgetStatePropertyAll(Size.square(spec.box)),
-      maximumSize: WidgetStatePropertyAll(Size.square(spec.box)),
-      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-    );
+    var style =
+        AppButtonStyle.resolve(
+          variant: variant,
+          tone: tone,
+          size: size,
+          shape: AppShape.rounded,
+          colors: colors,
+          texts: texts,
+        ).copyWith(
+          shape: const WidgetStatePropertyAll(CircleBorder()),
+          fixedSize: WidgetStatePropertyAll(Size.square(spec.box)),
+          minimumSize: WidgetStatePropertyAll(Size.square(spec.box)),
+          maximumSize: WidgetStatePropertyAll(Size.square(spec.box)),
+          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        );
 
     // A one-off colour (e.g. a neutral glyph outside the tone palette) wins
     // over the tone when set — mirrors AppButton's foregroundColor override.

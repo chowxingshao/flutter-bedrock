@@ -1,0 +1,11 @@
+# Default reviewers for everything. Replace with your own team or usernames
+# when you adopt this template — an unmatched CODEOWNERS entry silently
+# requests review from nobody.
+# * @your-org/your-team
+
+# Changes to the build contract deserve a second pair of eyes: these files
+# decide whether a release artifact is publishable.
+# /.github/workflows/   @your-org/your-team
+# /android/app/build.gradle.kts   @your-org/your-team
+# /ios/Runner.xcodeproj/          @your-org/your-team
+# /tool/native_contract.json      @your-org/your-team

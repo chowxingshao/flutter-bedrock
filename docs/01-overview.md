@@ -87,7 +87,7 @@ are in [11 · UI Conventions](11-ui-conventions.md).
 
 | Concern                 | Choice                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
-| Framework                | Flutter 3.41.6 / Dart 3.11.4                                        |
+| Framework                | Flutter 3.44.6 / Dart 3.12.2 (pinned in `.flutter-version`)         |
 | State management         | Riverpod **+ code-gen** (`@riverpod`)                               |
 | Dependency injection     | GetIt (services) + Riverpod (state & exposure)                     |
 | Routing                  | go_router (auth-aware redirects)                                   |

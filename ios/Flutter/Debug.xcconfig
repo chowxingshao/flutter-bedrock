@@ -1,1 +1,5 @@
 #include "Generated.xcconfig"
+// `#include?` is an optional include: the build still succeeds when
+// Signing.xcconfig is absent (a fresh clone, or a PR build that is
+// deliberately unsigned). See ios/Flutter/Signing.example.xcconfig.
+#include? "Signing.xcconfig"

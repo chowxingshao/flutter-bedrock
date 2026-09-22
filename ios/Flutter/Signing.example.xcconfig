@@ -1,0 +1,23 @@
+// Copy to `ios/Flutter/Signing.xcconfig` (git-ignored) to sign local device
+// and archive builds:
+//
+//   cp ios/Flutter/Signing.example.xcconfig ios/Flutter/Signing.xcconfig
+//
+// Keeping signing here instead of in project.pbxproj means team IDs and
+// profile names never reach version control, every contributor can use their
+// own team, and CI can write this file from a secret. Debug/Release/Profile
+// xcconfigs all `#include?` it, so its absence is not an error.
+//
+// Find your team ID in Xcode > Settings > Accounts, or at
+// developer.apple.com/account (Membership details).
+
+// Your 10-character Apple Developer Team ID.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Automatic lets Xcode manage profiles — right for local development.
+// CI sets this to Manual and supplies PROVISIONING_PROFILE_SPECIFIER below.
+CODE_SIGN_STYLE = Automatic
+
+// Manual signing only — leave commented out for Automatic.
+// CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+// PROVISIONING_PROFILE_SPECIFIER = My App Store Profile

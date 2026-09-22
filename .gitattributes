@@ -1,0 +1,30 @@
+# Normalize line endings. Without this, a contributor whose Git has
+# `core.autocrlf=false` commits CRLF, and `dart format
+# --set-exit-if-changed` then disagrees between a Windows laptop and a Linux
+# CI runner. LF in the index is the contract; checkout conversion is each
+# developer's local business.
+* text=auto eol=lf
+
+# Binary — never touch, never diff.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.jks binary
+*.keystore binary
+*.p12 binary
+*.mobileprovision binary
+
+# Xcode. `-merge` makes Git refuse to auto-merge a conflicted project file
+# rather than producing a syntactically corrupt one — a recurring way iOS
+# builds break "randomly" after a merge.
+*.pbxproj text eol=lf -merge
+*.xcscheme text eol=lf
+*.xcconfig text eol=lf
+*.plist text eol=lf
+
+# Shell scripts must stay LF or they won't execute on Linux/macOS runners.
+*.sh text eol=lf
+gradlew text eol=lf

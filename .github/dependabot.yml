@@ -1,0 +1,23 @@
+# Dependabot is scoped to GitHub Actions ONLY — deliberately not `pub`.
+#
+# This template's Dart dependency versions are load-bearing: Flutter pins
+# `meta 1.17.0`, which caps the analyzer at 9.x, so several codegen packages
+# are held one minor behind their latest for `pub get` to resolve at all (see
+# docs/12-developer-guide.md#dependency-version-constraints). A `pub` ecosystem
+# entry would open a PR per package, each of which breaks resolution, and
+# would fight the pins every week. Bump those deliberately, together, by hand.
+#
+# Action SHAs are a different story: pinning them by commit is a supply-chain
+# measure, and Dependabot is what keeps a pinned SHA from going stale.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: 'ci'
+    groups:
+      # One PR a month for all of them, rather than five.
+      actions:
+        patterns: ['*']

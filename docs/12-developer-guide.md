@@ -4,8 +4,11 @@ Practical setup, workflows, and conventions for working in this repo.
 
 ## Prerequisites
 
-- Flutter **3.41.6** (stable), Dart **3.11.4** — match these; the dependency
-  pins below assume this SDK.
+- Flutter **3.44.6** (stable), Dart **3.12.2** — match these; the dependency
+  pins below assume this SDK. The Flutter version lives in
+  [`.flutter-version`](../.flutter-version) (read by CI and `tool/doctor.dart`);
+  run `dart run tool/doctor.dart` to check your machine against it.
+- **JDK 17** on `PATH` for Android builds (AGP 8.11 requires JDK 17+).
 - A device/emulator (Android, iOS, or Windows desktop for quick checks).
 
 ## First-time setup
@@ -84,7 +87,19 @@ violation.
 dart run tool/check_material_icons.dart   # bans raw Icon/HugeIcon(s).* outside AppIcon — see docs/10
 dart run tool/find_unused_dart.dart       # reports .dart files unreachable from the app's entry points
 dart run tool/find_unused_dart.dart --strict  # same, but exits 1 if any are found (CI)
+dart run tool/doctor.dart                 # is THIS machine set up? SDKs, JDK, codegen/l10n output
+dart run tool/check_native_config.dart    # does the repo match tool/native_contract.json? (exits 1 on drift)
+dart run tool/check_release_readiness.dart          # what a release build would actually produce
+dart run tool/check_release_readiness.dart --strict  # exits 1 when not publishable (release workflow)
+dart run tool/extract_changelog.dart v1.2.3  # CHANGELOG section -> GitHub Release notes
 ```
+
+`doctor.dart` checks your **machine**; `check_native_config.dart` checks the
+**repo**. The latter reads [`tool/native_contract.json`](../tool/native_contract.json),
+the single source of truth for the Gradle/AGP/Kotlin/JDK/iOS matrix — on a
+deliberate upgrade, edit that file and the native file it points at in the
+same commit. Xcode and CocoaPods checks report `SKIP` off macOS rather than
+failing. Full reference: [15 · CI/CD](15-ci-cd.md).
 
 `find_unused_dart.dart` walks `import`/`export`/`part` edges outward from
 `lib/main*.dart` + `lib/bootstrap.dart`; a `lib/` file never reached this way
@@ -99,7 +114,8 @@ where such intentional exceptions go — currently just the copy-to-scaffold
 
 - **Lints:** `very_good_analysis` (see [`analysis_options.yaml`](../analysis_options.yaml)).
   A few noisy rules are disabled with documented reasons. Run `dart fix --apply`
-  to auto-resolve most style lints; `dart format .` before committing.
+  to auto-resolve most style lints; `dart format lib test tool` before
+  committing (scope it rather than formatting `.`, which walks `build/`).
 - **Quotes:** single quotes (`prefer_single_quotes`).
 - **Imports:** `package:app_template/…` (absolute), ordered alphabetically.
 - **No thrown errors across layers** — return `Result<T>`.
@@ -121,7 +137,7 @@ and regenerate. Config is in [`l10n.yaml`](../l10n.yaml).
 
 ## Dependency version constraints
 
-Flutter 3.41.6 pins `meta 1.17.0`, which caps `analyzer` at 9.x. Several codegen
+Flutter 3.44.6 pins `meta 1.18.0`, which caps `analyzer` at 9.x. Several codegen
 packages are therefore held one minor behind their latest so `pub get` resolves:
 
 - `flutter_riverpod 3.2.1`, `riverpod_annotation 4.0.2`, `riverpod_generator 4.0.3`

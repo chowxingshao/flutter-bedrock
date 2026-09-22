@@ -72,11 +72,14 @@ void main() {
       expect(result.message, 'boom');
     });
 
-    test('falls back to an "error" field when "message"/"detail" are absent', () {
-      final result = mapDioException(
-        badResponse(500, data: {'error': 'boom'}),
-      );
-      expect(result.message, 'boom');
-    });
+    test(
+      'falls back to an "error" field when "message"/"detail" are absent',
+      () {
+        final result = mapDioException(
+          badResponse(500, data: {'error': 'boom'}),
+        );
+        expect(result.message, 'boom');
+      },
+    );
   });
 }

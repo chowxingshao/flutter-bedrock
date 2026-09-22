@@ -1,3 +1,6 @@
+// CupertinoPageTransitionsBuilder lives in cupertino.dart; material.dart
+// stopped re-exporting it in Flutter 3.44.
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 abstract final class AppPageTransitionsTheme {

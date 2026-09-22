@@ -50,6 +50,13 @@ start by copying `lib/features/_template/` — see
   Hand-built `Bone` layouts are a narrow fallback only for a private widget
   or one that reads a provider on build. See
   [docs/14](docs/14-skeleton-loading.md).
+- **The native toolchain contract lives in `tool/native_contract.json`.**
+  Gradle, AGP, Kotlin, JDK, minSdk, Java target, desugar, the iOS deployment
+  target and Swift version are pinned there, and
+  `dart run tool/check_native_config.dart` fails the build on any drift. On a
+  deliberate upgrade, edit that file and the native file it points at **in
+  the same commit**. The Flutter SDK version is pinned separately in
+  `.flutter-version`. See [docs/15](docs/15-ci-cd.md).
 - `Result<T>` everywhere — never throw across layers.
 - Riverpod providers in widgets/controllers — never `getIt` directly in UI.
 - `BaseApi`, never raw `Dio` (`postMultipart`/`putMultipart` for uploads —
@@ -76,13 +83,21 @@ flutter gen-l10n                      # localization
 flutter analyze                       # must stay clean (very_good_analysis)
 flutter run -t lib/main_dev.dart      # run (dev flavor)
 flutter test                          # tests — runs normally, no workaround needed
+dart run tool/doctor.dart             # is this machine set up correctly?
+dart run tool/check_native_config.dart      # native pins vs native_contract.json
+dart run tool/check_release_readiness.dart  # what a release build would produce
 ```
+
+CI runs all of the above on every PR (`.github/workflows/ci.yml`) and is green
+with zero repository secrets configured — see [docs/15](docs/15-ci-cd.md).
 
 ## Environment facts
 
-- Flutter **3.41.6** / Dart **3.11.4**.
+- Flutter **3.44.6** / Dart **3.12.2**. The Flutter version is pinned in
+  [`.flutter-version`](.flutter-version) — the single source of truth read by
+  CI and `tool/doctor.dart`. Change it there, not here.
 - ⚠️ **Dependency versions are deliberately pinned** one minor behind latest
-  because Flutter pins `meta 1.17.0` (caps analyzer at 9.x). Do **not** bump a
+  because Flutter pins `meta 1.18.0` (caps analyzer at 9.x). Do **not** bump a
   single codegen dep alone — `pub get` will fail. `custom_lint`/`riverpod_lint`
   are intentionally absent. See
   [docs/12-developer-guide.md](docs/12-developer-guide.md#dependency-version-constraints).
@@ -160,6 +175,7 @@ Full walkthrough: [docs/07-features.md](docs/07-features.md) and
 | Loading skeletons/shimmer         | [14 · Skeleton Loading](docs/14-skeleton-loading.md)        |
 | Setup, flavors, dependency pins   | [12 · Developer Guide](docs/12-developer-guide.md)          |
 | Build/release process             | [13 · Deployment](docs/13-deployment.md)                    |
+| CI, signing secrets, native pins  | [15 · CI/CD](docs/15-ci-cd.md)                        |
 
 ## Do / don't
 

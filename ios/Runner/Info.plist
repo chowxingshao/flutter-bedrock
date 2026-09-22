@@ -24,6 +24,22 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Permission prompts. iOS terminates the app if a capability is used
+	     without its usage string, so these ship even though this template only
+	     scaffolds the features that need them (image_picker, file_picker,
+	     local_auth). Reword them to describe what YOUR app actually does, and
+	     delete any whose capability you never use — App Review rejects both
+	     placeholder text and strings for unused capabilities. -->
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera so you can take a photo to attach to your account or to the content you are creating.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>This app uses Face ID to unlock your account quickly and securely without re-entering your password.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app uses the microphone to record audio for the content you choose to create or attach.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>This app saves images you download or create to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app accesses your photo library so you can choose an existing photo to attach to your account or to the content you are creating.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

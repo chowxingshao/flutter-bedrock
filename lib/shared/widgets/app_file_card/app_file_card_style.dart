@@ -18,8 +18,7 @@ enum AppFileKind {
   video('Video'),
   audio('Audio'),
   archive('ZIP'),
-  generic('File')
-  ;
+  generic('File');
 
   const AppFileKind(this.label);
 

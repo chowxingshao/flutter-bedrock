@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "Single source of truth for every pinned native toolchain value.",
+    "`tool/check_native_config.dart` asserts each entry against the file it",
+    "names, so a drifting Gradle/AGP/Kotlin/iOS setting fails CI with the",
+    "file, the expected value and the actual one. On a DELIBERATE upgrade,",
+    "edit this file and the native file it points at together, in one commit.",
+    "The Flutter SDK version lives in `.flutter-version` instead (CI reads",
+    "that file directly); it is mirrored here only so one file describes the",
+    "whole contract."
+  ],
+
+  "flutter": "3.44.6",
+  "dart": "3.12.2",
+  "jdkMajor": 17,
+
+  "android": {
+    "gradleWrapper": "8.14",
+    "androidGradlePlugin": "8.11.1",
+    "kotlin": "2.2.20",
+    "minSdk": 24,
+    "javaVersion": "17",
+    "desugarJdkLibs": "2.1.4"
+  },
+
+  "ios": {
+    "deploymentTarget": "15.0",
+    "podfilePlatform": "15.0",
+    "swiftVersion": "5.0"
+  }
+}

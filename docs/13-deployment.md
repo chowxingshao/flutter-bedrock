@@ -136,81 +136,58 @@ wants ≥23) and plugins in general. Core-library desugaring is on because
 `flutter_local_notifications` needs `java.time` APIs unavailable below API 26
 otherwise.
 
-### Signing: current state
+### Signing: it is wired — supply a keystore
 
-`android/app/build.gradle.kts`'s `release` build type currently signs with
-the **debug** key unconditionally:
+`android/app/build.gradle.kts` reads `android/key.properties` and signs the
+release build with your upload key when that file exists. When it does not, it
+falls back to the **debug** keystore and says so loudly:
 
-```kotlin
-buildTypes {
-    release {
-        // TODO: Add your own signing config for the release build (see
-        // docs/13-deployment.md). Signing with the debug keys for now, so
-        // `flutter run --release` works with no committed keystore.
-        signingConfig = signingConfigs.getByName("debug")
-    }
-}
+```
+WARNING: android/key.properties not found — signing the RELEASE build with the
+DEBUG keystore. The artifact is NOT publishable.
 ```
 
-This is intentional: it lets `flutter run --release` / `flutter build apk
---release` work out of the box with zero setup, at the cost of producing a
-debug-signed artifact that Play/App Store Connect will reject. There is no
-`android/key.properties.example` and no keystore-reading `signingConfigs`
-block in this template yet — wiring a real release signing config is a setup
-step you do once, before your first real release build:
+The fallback is deliberate: a fresh clone builds with zero setup. The danger it
+creates — a debug-signed AAB that Play rejects hours after you tagged a release
+— is handled by four safeguards: the Gradle warning above,
+`dart run tool/check_release_readiness.dart`, the CI artifact name
+(`android-release-debug-signed-UNRELEASABLE`), and the strict readiness gate
+that blocks the release workflow outright.
 
-1. Generate an upload keystore into `android/app` (never commit it —
-   `android/.gitignore` already ignores `key.properties`, `**/*.jks`, and
-   `**/*.keystore`):
+To produce a publishable artifact:
+
+1. Generate an upload keystore (never commit it — `android/.gitignore` already
+   ignores `key.properties`, `**/*.jks` and `**/*.keystore`):
    ```bash
-   cd android/app
-   keytool -genkey -v -keystore upload-keystore.jks \
-     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-   cd ../..
+   keytool -genkey -v -keystore android/app/upload-keystore.jks      -keyalg RSA -keysize 2048 -validity 10000 -alias upload
    ```
-2. Create `android/key.properties` (git-ignored) with the keystore path and
-   passwords:
-   ```properties
-   storePassword=<password>
-   keyPassword=<password>
-   keyAlias=upload
-   storeFile=upload-keystore.jks
+2. Copy the committed example and fill it in:
+   ```bash
+   cp android/key.properties.example android/key.properties
    ```
-3. In `android/app/build.gradle.kts`, read that file and add a `release`
-   signing config, e.g.:
-   ```kotlin
-   import java.util.Properties
-   import java.io.FileInputStream
+   `storeFile` is resolved relative to `android/app/`.
+3. Confirm the result:
+   ```bash
+   dart run tool/check_release_readiness.dart --platform=android
+   ```
 
-   val keystoreProperties = Properties()
-   val keystorePropertiesFile = rootProject.file("key.properties")
-   if (keystorePropertiesFile.exists()) {
-       keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-   }
+Back the keystore and its passwords up somewhere safe **outside** the repo —
+losing them permanently blocks all future updates to a published app.
 
-   android {
-       signingConfigs {
-           create("release") {
-               keyAlias = keystoreProperties["keyAlias"] as String?
-               keyPassword = keystoreProperties["keyPassword"] as String?
-               storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-               storePassword = keystoreProperties["storePassword"] as String?
-           }
-       }
-       buildTypes {
-           release {
-               signingConfig = if (keystorePropertiesFile.exists())
-                   signingConfigs.getByName("release")
-               else
-                   signingConfigs.getByName("debug")
-           }
-       }
-   }
-   ```
-   Keep the debug fallback so the repo still builds for contributors who
-   haven't set up signing. Back up the keystore and its passwords somewhere
-   safe outside the repo — losing them blocks all future updates to a
-   published app.
+In CI these four values come from the `ANDROID_KEYSTORE_*` repository secrets;
+nothing is committed. See [15 · CI/CD](15-ci-cd.md#android-signing).
+
+### R8 / ProGuard
+
+Minification is **off** (`isMinifyEnabled = false`, `isShrinkResources =
+false`). This template ships no backend, so there is little app code to shrink,
+and minification obscures stack traces for anyone evaluating the template.
+
+`android/app/proguard-rules.pro` is committed and already carries keep rules
+for the Flutter embedding, Drift/SQLite, Firebase Messaging,
+`flutter_local_notifications` (Gson `TypeToken` reflection), `local_auth`, and
+Kotlin coroutines. Flip `isMinifyEnabled` to `true` when you have app code
+worth shrinking — the rules are there so that one line is the whole change.
 
 ### Build commands
 
@@ -287,10 +264,50 @@ settings / signing & capabilities, not by hand-editing the plist) and shows
 `CFBundleDisplayName` = `App Template` (`CFBundleName` = `app_template`).
 Rename both when you rename the app.
 
+### Signing and export
+
+Signing lives in **`ios/Flutter/Signing.xcconfig`** (git-ignored), not in
+`project.pbxproj`. That keeps team IDs out of version control, lets every
+contributor use their own team, and lets CI write the file from a secret. All
+three xcconfigs (`Debug`, `Release`, `Profile`) pull it in with `#include?` —
+an *optional* include, so its absence is not an error and an unsigned
+simulator or `--no-codesign` build still works on a fresh clone.
+
+```bash
+cp ios/Flutter/Signing.example.xcconfig ios/Flutter/Signing.xcconfig
+cp ios/ExportOptions.plist.example ios/ExportOptions.plist
+# then set DEVELOPMENT_TEAM and teamID to your 10-character Apple team ID
+```
+
+The project-level `CODE_SIGN_IDENTITY[sdk=iphoneos*] = "iPhone Developer"` was
+removed: it no longer names a valid identity and forced manual-signing
+semantics onto every build.
+
+Confirm before archiving:
+
+```bash
+dart run tool/check_release_readiness.dart --platform=ios
+```
+
+In CI these come from the `IOS_*` repository secrets, are imported into a
+throwaway keychain, and are deleted in an `always()` step. See
+[15 · CI/CD](15-ci-cd.md#ios-signing).
+
+### Deployment target and Podfile.lock
+
+The Xcode project and `ios/Podfile` both target **iOS 15.0**; the two must stay
+equal or the pods build against a different floor than the app.
+`tool/check_native_config.dart` asserts this on every CI run.
+
+**Commit `ios/Podfile.lock`.** Run `cd ios && pod install` on a Mac and commit
+the result. Without it every CI run re-resolves pods, and an upstream pod
+release can break a build that passed an hour earlier. `dart run
+tool/doctor.dart` warns about this on macOS.
+
 ### Build commands
 
 ```bash
-flutter build ipa --release -t lib/main_prod.dart
+flutter build ipa --release -t lib/main_prod.dart   --export-options-plist=ios/ExportOptions.plist
 ```
 
 **macOS + Xcode required** — cannot build on Windows/Linux. Output:
@@ -347,10 +364,13 @@ To actually enable push:
 
 | File | Status | Add your own |
 | --- | --- | --- |
-| `android/app/upload-keystore.jks` | Absent; `**/*.jks` git-ignored | Generate per "Signing: current state" above |
-| `android/key.properties` | Absent; git-ignored | Same section |
-| `android/app/google-services.json` | Absent, not yet in `.gitignore` | Firebase console → project settings → your Android app |
-| `ios/Runner/GoogleService-Info.plist` | Absent, not yet in `.gitignore` | Firebase console → project settings → your iOS app |
+| `android/app/upload-keystore.jks` | Absent; `**/*.jks` git-ignored | Generate per "Signing: it is wired" above |
+| `android/key.properties` | Absent; git-ignored | `cp android/key.properties.example android/key.properties` |
+| `ios/Flutter/Signing.xcconfig` | Absent; git-ignored | `cp ios/Flutter/Signing.example.xcconfig ios/Flutter/Signing.xcconfig` |
+| `ios/ExportOptions.plist` | Absent; git-ignored | `cp ios/ExportOptions.plist.example ios/ExportOptions.plist` |
+| `ios/Podfile.lock` | Absent | `cd ios && pod install` on a Mac, then commit it |
+| `android/app/google-services.json` | Absent; git-ignored | Firebase console → project settings → your Android app |
+| `ios/Runner/GoogleService-Info.plist` | Absent; git-ignored | Firebase console → project settings → your iOS app |
 
 None of these are required for a debug build or for `flutter run` in any
 flavor — the app runs with zero config. They matter once you want a
@@ -365,8 +385,10 @@ config).
 3. Rename the application id / bundle id away from `com.example.app_template`,
    and the display name away from "App Template" (`AndroidManifest.xml`
    `android:label`, `Info.plist` `CFBundleDisplayName`).
-4. Wire a real Android signing config (see above) — don't ship a
-   debug-signed release build.
+4. Supply the signing material — `android/key.properties` + keystore, and
+   `ios/Flutter/Signing.xcconfig` + `ios/ExportOptions.plist`. Verify with
+   `dart run tool/check_release_readiness.dart`, which tells you exactly what
+   a release build would produce; never ship a debug-signed build.
 5. Swap `assets/logo/app-logo.png` for your own icon and re-run
    `dart run flutter_launcher_icons` (config lives in `pubspec.yaml`'s
    `flutter_launcher_icons:` block).
@@ -374,3 +396,6 @@ config).
    device-registration endpoint.
 7. Build: `flutter build appbundle --release -t lib/main_prod.dart` (Android)
    and `flutter build ipa --release -t lib/main_prod.dart` (iOS, macOS only).
+8. Or let CI do it: push a `v*` tag and the release workflow builds, verifies
+   the artifact is not debug-signed, and publishes a GitHub Release with the
+   changelog section as its notes — see [15 · CI/CD](15-ci-cd.md).

@@ -37,7 +37,7 @@ dialogs/sheets use the shared overlay chrome.
 | Push (optional)    | Firebase Cloud Messaging, opt-in and guarded                |
 | Lints              | very_good_analysis                                          |
 
-> **Note on package versions:** Flutter 3.41.6 pins `meta 1.17.0`, which caps
+> **Note on package versions:** Flutter 3.44.6 pins `meta 1.18.0`, which caps
 > `analyzer` at 9.x. Several codegen packages are therefore held one minor
 > behind their absolute latest (`riverpod_generator 4.0.3`, `drift 2.31`,
 > `flutter_riverpod 3.2.1`) so the toolchain resolves cleanly. Don't bump a

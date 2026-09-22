@@ -58,5 +58,13 @@ android/app/upload-keystore.jks
 android/key.properties
 **/google-services.json
 **/GoogleService-Info.plist
+# iOS signing. The `.example` twins of these ARE committed; the real files
+# carry a team ID / profile name and are written locally or by CI from a
+# secret. See docs/15-ci-cd.md.
+ios/Flutter/Signing.xcconfig
+ios/ExportOptions.plist
+*.mobileprovision
+*.p12
+*.cer
 
 # Note: CLAUDE.md is intentionally NOT ignored — it ships with the template.

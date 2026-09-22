@@ -11,8 +11,7 @@ typedef IconContainerSizeSpec = ({double containerSize, double iconSize});
 abstract final class AppIconWithContainerStyle {
   // Figma doesn't name this tier's box; reproduces the widget's former
   // default look (a 24px glyph padded by 8px on each side).
-  static const double _mediumContainerSize =
-      AppIconSize.md + AppSpacing.sm * 2;
+  static const double _mediumContainerSize = AppIconSize.md + AppSpacing.sm * 2;
 
   static IconContainerSizeSpec specFor(AppSize size) => switch (size) {
     AppSize.small => (
@@ -23,9 +22,6 @@ abstract final class AppIconWithContainerStyle {
       containerSize: _mediumContainerSize,
       iconSize: AppIconSize.md,
     ),
-    AppSize.large => (
-      containerSize: AppIconSize.xl,
-      iconSize: AppIconSize.md
-    ),
+    AppSize.large => (containerSize: AppIconSize.xl, iconSize: AppIconSize.md),
   };
 }

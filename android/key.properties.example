@@ -1,0 +1,21 @@
+# Copy to `android/key.properties` (git-ignored) and fill in real values to
+# produce a publishable, release-signed Android artifact.
+#
+#   cp android/key.properties.example android/key.properties
+#
+# Generate the keystore first (from the repo root):
+#
+#   keytool -genkey -v -keystore android/app/upload-keystore.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# `storeFile` is resolved relative to `android/app/`. Back the keystore and
+# these passwords up somewhere safe OUTSIDE the repo — losing them permanently
+# blocks updates to an already-published app.
+#
+# In CI these four values come from repository secrets; nothing is committed.
+# See docs/15-ci-cd.md#android-signing.
+
+storePassword=changeme
+keyPassword=changeme
+keyAlias=upload
+storeFile=upload-keystore.jks
