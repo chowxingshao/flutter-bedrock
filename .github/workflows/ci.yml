@@ -267,6 +267,9 @@ jobs:
     name: Build iOS
     runs-on: macos-15
     timeout-minutes: 60
+    # macOS runners bill 10x the Linux rate. The PR run already guards the
+    # Xcode/pod toolchain, so skip the repeat build on the merge push to main.
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/setup-flutter
@@ -276,7 +279,7 @@ jobs:
       - name: Select Xcode
         # Pinned rather than "latest" so a runner-image update cannot change
         # the compiler under the build without a commit here.
-        run: sudo xcode-select -switch /Applications/Xcode_16.4.app/Contents/Developer
+        run: sudo xcode-select -switch /Applications/Xcode_26.3.app/Contents/Developer
 
       - name: Cache CocoaPods
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -352,9 +355,22 @@ jobs:
           mkdir -p "$PROFILE_DIR"
           echo "$PROFILE" | base64 --decode > "$PROFILE_DIR/build.mobileprovision"
 
+          # CODE_SIGN_STYLE = Manual with no PROVISIONING_PROFILE_SPECIFIER
+          # makes Xcode guess which installed profile to use, which fails with
+          # "No Provisioning Profile found" as soon as more than one is
+          # present. Read the UUID and bundle id out of the profile itself
+          # instead of hardcoding either.
+          security cms -D -i "$PROFILE_DIR/build.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          APP_ID="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")"
+          export PROFILE_UUID
+          export BUNDLE_ID="${APP_ID#*.}"
+
           {
             echo "DEVELOPMENT_TEAM = $TEAM_ID"
             echo "CODE_SIGN_STYLE = Manual"
+            echo "CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution"
+            echo "PROVISIONING_PROFILE_SPECIFIER = $PROFILE_UUID"
           } > ios/Flutter/Signing.xcconfig
 
           # Built here rather than committed: teamID and method come from
@@ -368,6 +384,7 @@ jobs:
               "signingStyle": "manual",
               "uploadSymbols": True,
               "stripSwiftSymbols": True,
+              "provisioningProfiles": {os.environ["BUNDLE_ID"]: os.environ["PROFILE_UUID"]},
           }
           with open("ios/ExportOptions.plist", "wb") as handle:
               plistlib.dump(options, handle)

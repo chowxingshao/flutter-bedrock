@@ -3,6 +3,52 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-09-24
+
+### Fixed
+
+- **`.flutter-version` was never actually pinning the SDK.**
+  `subosito/flutter-action`'s `flutter-version-file` input doesn't parse a
+  bare version-only file — it silently fell back to latest stable.
+  `setup-flutter/action.yml` now reads the file itself and passes the value
+  via `flutter-version`.
+- **iOS signing could fail with "No Provisioning Profile found."**
+  `CODE_SIGN_STYLE = Manual` with no `PROVISIONING_PROFILE_SPECIFIER` left
+  Xcode to guess which installed profile to use. `ci.yml` and `release.yml`
+  now extract the profile's UUID and bundle id from the `.mobileprovision`
+  itself (no bundle id hardcoded) and set both
+  `PROVISIONING_PROFILE_SPECIFIER` and the `ExportOptions.plist`
+  `provisioningProfiles` mapping.
+- **Release artifacts could ship with no attachments.** `release.yml`'s
+  `publish` step globbed `artifacts/*.aab`/`*.apk`/`*.ipa`, but
+  `download-artifact`'s `merge-multiple` nests each artifact under its own
+  subdirectory — the glob matched nothing and, with
+  `fail_on_unmatched_files: false`, the Release silently published without
+  its files. Changed to `artifacts/**/*.{aab,apk,ipa}`.
+- **`ios` CI job pinned to Xcode 16.4**, which no longer satisfies Apple's SDK
+  floor for App Store Connect / TestFlight. Bumped to `Xcode_26.3` in both
+  `ci.yml` and `release.yml`. This pin is time-sensitive — see
+  [15 · CI/CD](docs/15-ci-cd.md#ios).
+
+### Changed
+
+- The CI `ios` job now runs on pull requests only
+  (`if: github.event_name == 'pull_request'`) instead of also re-running on
+  the push to `main` that follows a merge — macOS runners bill at 10x the
+  Linux rate, and the PR run already verified the merged commit.
+- `release.yml` gains an optional `VERSION_CODE_OFFSET` repository variable
+  (default `0`, no behavior change for a fresh project) so a project
+  migrating onto existing store history can avoid a run-number/version-code
+  collision without editing the workflow. See
+  [15 · CI/CD](docs/15-ci-cd.md#releasing).
+
+### Added
+
+- **`docs/ci-secrets/`** — a committed, generic "how do I get this value"
+  runbook for every CI secret and variable (14 files + an index), linked
+  from [15 · CI/CD](docs/15-ci-cd.md#secrets). No real values are ever
+  written into these files.
+
 ## 2026-09-22
 
 ### Added
