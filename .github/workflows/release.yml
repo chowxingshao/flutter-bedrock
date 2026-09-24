@@ -52,18 +52,24 @@ jobs:
         env:
           RAW_TAG: ${{ inputs.tag || github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
+          # Optional repository variable, default 0 (no behavior change for a
+          # fresh project). Set it from the GitHub UI — not by editing this
+          # workflow — when migrating onto a project that already has store
+          # history and run_number would collide with an existing version code.
+          VERSION_CODE_OFFSET: ${{ vars.VERSION_CODE_OFFSET || '0' }}
         run: |
           if ! printf '%s' "$RAW_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$'; then
             echo "::error::Tag '$RAW_TAG' is not of the form v<major>.<minor>.<patch>[-suffix]."
             exit 1
           fi
           # build-name is the tag without its leading v; build-number is the
-          # run number, which is monotonic per repository — Play and App Store
-          # Connect both reject a build number they have already seen.
+          # run number (plus the optional offset), which is monotonic per
+          # repository — Play and App Store Connect both reject a build
+          # number they have already seen.
           {
             echo "tag=$RAW_TAG"
             echo "build-name=${RAW_TAG#v}"
-            echo "build-number=$RUN_NUMBER"
+            echo "build-number=$((RUN_NUMBER + VERSION_CODE_OFFSET))"
           } >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup-flutter
@@ -236,7 +242,7 @@ jobs:
           cache-key-suffix: ios
 
       - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode_16.4.app/Contents/Developer
+        run: sudo xcode-select -switch /Applications/Xcode_26.3.app/Contents/Developer
 
       - name: Cache CocoaPods
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -276,9 +282,22 @@ jobs:
           mkdir -p "$PROFILE_DIR"
           echo "$PROFILE" | base64 --decode > "$PROFILE_DIR/build.mobileprovision"
 
+          # CODE_SIGN_STYLE = Manual with no PROVISIONING_PROFILE_SPECIFIER
+          # makes Xcode guess which installed profile to use, which fails with
+          # "No Provisioning Profile found" as soon as more than one is
+          # present. Read the UUID and bundle id out of the profile itself
+          # instead of hardcoding either.
+          security cms -D -i "$PROFILE_DIR/build.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          APP_ID="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")"
+          export PROFILE_UUID
+          export BUNDLE_ID="${APP_ID#*.}"
+
           {
             echo "DEVELOPMENT_TEAM = $TEAM_ID"
             echo "CODE_SIGN_STYLE = Manual"
+            echo "CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution"
+            echo "PROVISIONING_PROFILE_SPECIFIER = $PROFILE_UUID"
           } > ios/Flutter/Signing.xcconfig
 
           python3 -c '
@@ -289,6 +308,7 @@ jobs:
               "signingStyle": "manual",
               "uploadSymbols": True,
               "stripSwiftSymbols": True,
+              "provisioningProfiles": {os.environ["BUNDLE_ID"]: os.environ["PROFILE_UUID"]},
           }
           with open("ios/ExportOptions.plist", "wb") as handle:
               plistlib.dump(options, handle)
@@ -347,10 +367,15 @@ jobs:
           draft: false
           # A tag with a suffix (v1.2.3-rc1) is published as a pre-release.
           prerelease: ${{ contains(needs.prepare.outputs.tag, '-') }}
+          # download-artifact's merge-multiple nests each artifact under its
+          # own directory (artifacts/bundle/release/*.aab,
+          # artifacts/flutter-apk/*.apk), so a flat artifacts/*.aab glob
+          # matches nothing and — with fail_on_unmatched_files: false — the
+          # Release silently ships with no attachments.
           files: |
-            artifacts/*.aab
-            artifacts/*.apk
-            artifacts/*.ipa
+            artifacts/**/*.aab
+            artifacts/**/*.apk
+            artifacts/**/*.ipa
           fail_on_unmatched_files: false
 
   # ---------------------------------------------------------------------------
@@ -382,6 +407,9 @@ jobs:
 
       # Deliberately the last manual step: choosing an upload action and a
       # track is a per-project decision. See docs/15-ci-cd.md#store-uploads.
+      # Whatever action you add here, point it at artifacts/**/*.aab, not
+      # artifacts/*.aab — download-artifact's merge-multiple nests the file
+      # under artifacts/bundle/release/.
       - name: Upload
         run: |
           echo "::notice::Play upload is enabled but not wired. Add your chosen upload step here."

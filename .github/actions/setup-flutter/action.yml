@@ -22,18 +22,25 @@ runs:
     # Assumes the caller has already run actions/checkout — .flutter-version
     # has to be on disk before this step can read it.
     - name: Verify .flutter-version is present
+      id: pin
       shell: bash
       run: |
         if [ ! -s .flutter-version ]; then
           echo "::error file=.flutter-version::.flutter-version is missing or empty. It is the single source of truth for the Flutter SDK version (see docs/15-ci-cd.md)."
           exit 1
         fi
-        echo "Pinned Flutter version: $(cat .flutter-version)"
+        # subosito/flutter-action's flutter-version-file input does not parse
+        # a bare `.flutter-version` file (no YAML key) — it silently falls
+        # back to latest stable instead of the pinned version. Read the
+        # version ourselves and pass it via flutter-version instead.
+        version="$(tr -d '[:space:]' < .flutter-version)"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "Pinned Flutter version: $version"
 
     - name: Install Flutter
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
       with:
-        flutter-version-file: .flutter-version
+        flutter-version: ${{ steps.pin.outputs.version }}
         channel: stable
         cache: true
 
