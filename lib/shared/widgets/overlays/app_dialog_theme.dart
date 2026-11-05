@@ -1,7 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
 
 /// Theme for centred Material dialogs — both system dialogs (e.g.
 /// `showDatePicker`) and the app's own (`showAppConfirmDialog`,

@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 
 /// One row inside an [AppInfoCard] (Figma "Info Card" row): an icon + a
 /// value/field-name pair, e.g. `Annual Leave` over `Leave type`.

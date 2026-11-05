@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_border_width.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_avatar/app_avatar.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
-import 'package:flutter/material.dart';
 
 /// One person in an [AppAvatarGroup].
 class AvatarGroupItem {

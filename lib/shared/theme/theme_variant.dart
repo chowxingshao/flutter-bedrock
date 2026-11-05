@@ -1,22 +1,21 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
 
 /// The app-wide font. Any Google Fonts family name works (e.g. 'Inter',
 /// 'Nunito', 'Roboto'); set to `null` for the platform default. Change this one
 /// line to restyle every text in the app. A world can override it per skin.
 //
 // Nullable by design so it can be flipped to `null` for the platform font.
-// ignore: unnecessary_nullable_for_final_variable_declarations
-const String? kAppFontFamily = 'Montserrat'; // Figma design system font.
+const String? kAppFontFamily = null; // Figma design system font.
 // 'Elms Sans'
 // 'Fredoka'
 // 'Geomini'
 
 /// A complete description of one theme world: palette + type scale.
 /// `AppTheme.build` turns this into a [ThemeData]. There is no separate
-/// light/dark axis — each [AppColorScheme] world already carries its own
+/// light/dark axis â€” each [AppColorScheme] world already carries its own
 /// brightness (see [AppColorScheme.colors]).
 @immutable
 class AppThemeSpec {

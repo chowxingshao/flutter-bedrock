@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 
 /// Fills at least the viewport height and vertically **centres** its [child],
 /// and — when [onRefresh] is given — makes it pull-to-refreshable. The standard

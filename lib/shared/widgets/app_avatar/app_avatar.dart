@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_chart_color.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
@@ -9,7 +10,6 @@ import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
-import 'package:flutter/material.dart';
 
 export 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
 

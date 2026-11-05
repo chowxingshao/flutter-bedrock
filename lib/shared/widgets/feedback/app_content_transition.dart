@@ -1,7 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
-import 'package:flutter/material.dart';
 
 // The incoming child holds fully transparent for this fraction of its own
 // duration before it starts fading in, so the (shorter) outgoing child is

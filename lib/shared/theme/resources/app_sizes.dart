@@ -2,7 +2,7 @@
 abstract final class AppSizes {
   /// Minimum tappable height for buttons/fields (accessibility).
   static const double controlHeight = 48;
-  static const double minTapTarget = 32;
+  static const double minTapTarget = 48;
 }
 
 // NOTE: component-specific sizes (button heights, icon-button box, nav-bar

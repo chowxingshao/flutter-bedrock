@@ -1,6 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/shared/widgets/app_badge/app_badge.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon_data.dart';
-import 'package:flutter/widgets.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 export 'package:flutter_bedrock/shared/widgets/app_icon/app_icon_data.dart'

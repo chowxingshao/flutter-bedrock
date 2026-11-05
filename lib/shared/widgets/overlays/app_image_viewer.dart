@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon_button/app_icon_button.dart';
-import 'package:flutter/material.dart';
 
 /// Opens [url] full-screen in a pinch-to-zoom / pan viewer over a dark scrim,
 /// with a close button. The shared way to "enlarge" any remote image (moment

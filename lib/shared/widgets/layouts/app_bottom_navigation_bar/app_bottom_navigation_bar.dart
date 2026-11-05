@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/widgets/app_badge/app_badge.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
-import 'package:flutter/material.dart';
 
 /// One destination in an [AppBottomNavigationBar] — an [AppIcon] glyph over a
 /// [label], with an optional count badge (e.g. unread items).

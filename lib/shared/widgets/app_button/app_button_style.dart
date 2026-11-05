@@ -1,10 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
-import 'package:flutter/material.dart';
 
 /// Per-size geometry for a button (Figma `AppButton` · size): height + horizontal
 /// padding vary per size (from [AppSizes] / [AppSpacing]); the corner radius
@@ -67,6 +67,9 @@ abstract final class AppButtonStyle {
     required AppShape shape,
     required AppColors colors,
     required AppTextStyles texts,
+    double radius = AppRadius.md,
+    double borderWidth = 1,
+    double density = 1,
   }) {
     final spec = specFor(size);
     final c = tone.resolve(colors);
@@ -82,7 +85,7 @@ abstract final class AppButtonStyle {
       AppButtonVariant.outlined => (
         Colors.transparent,
         c.color,
-        BorderSide(color: c.color),
+        BorderSide(color: c.color, width: borderWidth),
       ),
       AppButtonVariant.text => (Colors.transparent, c.color, null),
     };
@@ -99,7 +102,7 @@ abstract final class AppButtonStyle {
     final shapeBorder = shape == AppShape.pill
         ? const StadiumBorder()
         : RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(spec.radius),
+            borderRadius: BorderRadius.circular(radius),
           );
 
     return ButtonStyle(
@@ -126,9 +129,13 @@ abstract final class AppButtonStyle {
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: spec.hPadding),
       ),
-      minimumSize: WidgetStatePropertyAll(Size(0, spec.height)),
-      maximumSize: WidgetStatePropertyAll(Size(double.infinity, spec.height)),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: WidgetStatePropertyAll(
+        Size(48, (spec.height * density).clamp(48, 120)),
+      ),
+      maximumSize: const WidgetStatePropertyAll(
+        Size.infinite,
+      ),
+      tapTargetSize: MaterialTapTargetSize.padded,
       // The platform's own tap feedback is handed over to AppHaptics (see
       // shared/utils/app_haptics.dart) so every button doesn't double-buzz.
       enableFeedback: false,

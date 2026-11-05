@@ -1,7 +1,7 @@
-import 'package:flutter_bedrock/shared/widgets/feedback/app_skeletonizer_scope.dart';
-import 'package:flutter_bedrock/shared/widgets/feedback/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_skeletonizer_scope.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

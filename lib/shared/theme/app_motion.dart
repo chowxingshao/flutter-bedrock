@@ -1,7 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
-import 'package:flutter/widgets.dart';
 import 'package:motor/motor.dart';
 
 /// The single motion vocabulary, spanning both motion engines plus the

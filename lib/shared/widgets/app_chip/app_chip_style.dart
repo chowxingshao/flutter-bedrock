@@ -1,8 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_icon_size.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
 
 /// Per-size geometry for an [AppChip] (Figma `size`): [AppChipTheme] can only
 /// express one size (the shape/border/fill stay theme-driven), so padding,

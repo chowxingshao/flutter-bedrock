@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 
 /// Humanises a sub-day [duration] as localized text — e.g. `"45 minutes"`,
 /// `"2 hours"`, or `"2 hours 30 minutes"`. For multi-day spans, callers show a

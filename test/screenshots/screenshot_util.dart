@@ -1,8 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/theme_variant.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the element type of `ProviderScope.overrides`) lives here in
 // Riverpod 3.x — it isn't re-exported by the main barrel.
@@ -16,11 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 const AppColorScheme _lightWorld = AppColorScheme.sage;
 const AppColorScheme _darkWorld = AppColorScheme.charcoal;
 
-/// The app theme, but with **no custom font** — the real theme uses a Google
-/// Font, which google_fonts tries to fetch over the network; under
-/// `flutter test` there's no network, so it throws and breaks capture.
-/// Building the spec with `fontFamily: null` uses the platform default font and
-/// never touches google_fonts. Colours/layout are identical to production.
+/// Uses the system font and local palette for deterministic capture.
 ThemeData _screenshotTheme(AppColorScheme scheme) =>
     AppTheme.build(AppThemeSpec(colors: scheme.colors));
 
@@ -35,7 +31,7 @@ ThemeData _screenshotTheme(AppColorScheme scheme) =>
 /// ```
 ///
 /// These are *screenshots*, not pixel-regression goldens — text renders in a
-/// fallback font (the app's Google Font isn't fetched under `flutter test`), so
+/// system font, so
 /// don't treat a diff as a failure; just re-run with `--update-goldens`.
 ///
 /// NOTE: if your checkout path contains an apostrophe, `flutter test` breaks —

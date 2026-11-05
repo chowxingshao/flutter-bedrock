@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
-import 'package:flutter/material.dart';
 
 /// A labelled checkbox row (tap anywhere to toggle), with an optional
 /// [subtitle]. Styling comes from the checkbox theme.

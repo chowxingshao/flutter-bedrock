@@ -1,8 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
 
 /// Central styling for form inputs (Figma text-input system): fill, thin
 /// `border` → `primary` when focused / `error` on error, M3 label/hint/helper

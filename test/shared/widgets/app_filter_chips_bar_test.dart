@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/widgets/app_chip/app_chip.dart';
 import 'package:flutter_bedrock/shared/widgets/app_filter_chips/app_filter_chips_bar.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/pump_app.dart';

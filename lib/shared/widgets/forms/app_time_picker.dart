@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_field_label.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_input_theme.dart';
-import 'package:flutter/material.dart';
 
 /// A time field styled like [AppTextField] (it reuses the input decoration
 /// theme): an external state-coloured [label] above a read-only box that opens
@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 ///
 /// ```dart
 /// AppTimePicker(
-///   label: l10n.attendanceScheduleStart,
+///   label: l10n.catalogTime,
 ///   value: _start,
 ///   onChanged: (t) => setState(() => _start = t),
 /// )

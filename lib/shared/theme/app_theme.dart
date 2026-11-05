@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
+import 'package:flutter_bedrock/shared/theme/app_design_tokens.dart';
+import 'package:flutter_bedrock/shared/theme/brand_config.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
 import 'package:flutter_bedrock/shared/theme/theme_data/app_bottom_sheet_theme.dart';
@@ -27,7 +30,6 @@ import 'package:flutter_bedrock/shared/widgets/app_segmented_button/app_segmente
 import 'package:flutter_bedrock/shared/widgets/forms/app_input_theme.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_app_bar/app_app_bar_theme.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog_theme.dart';
-import 'package:flutter/material.dart';
 
 /// Assembles a complete [ThemeData] for a theme world.
 ///
@@ -37,6 +39,93 @@ import 'package:flutter/material.dart';
 /// `context.appColors` / `context.appText`), and every component sub-theme is
 /// wired from the tokens.
 abstract final class AppTheme {
+  /// Builds light and dark variants of the same project brand.
+  static ThemeData forBrightness(
+    Brightness brightness, {
+    BrandConfig brand = const BrandConfig(),
+  }) {
+    final material = ColorScheme.fromSeed(
+      seedColor: brand.primary,
+      brightness: brightness,
+    );
+    final base = brightness == Brightness.dark
+        ? AppColors.dark
+        : AppColors.light;
+    final colors = base.copyWith(
+      primary: material.primary,
+      onPrimary: material.onPrimary,
+      primaryContainer: material.primaryContainer,
+      onPrimaryContainer: material.onPrimaryContainer,
+      background: material.surface,
+      surface: material.surface,
+      surfaceVariant: material.surfaceContainerHighest,
+      surfaceContainer: material.surfaceContainer,
+      border: material.outlineVariant,
+      divider: material.outlineVariant,
+      outline: material.outline,
+      textPrimary: material.onSurface,
+      textSecondary: material.onSurfaceVariant,
+    );
+    final theme = build(
+      AppThemeSpec(colors: colors, fontFamily: brand.fontFamily),
+    );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(brand.radius),
+    );
+    OutlineInputBorder border(Color color, [double? width]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(brand.radius),
+          borderSide: BorderSide(
+            color: color,
+            width: width ?? brand.borderWidth,
+          ),
+        );
+    final style = ButtonStyle(
+      shape: WidgetStatePropertyAll(shape),
+      minimumSize: WidgetStatePropertyAll(
+        Size(48, (48 * brand.density).clamp(48, 96)),
+      ),
+      tapTargetSize: MaterialTapTargetSize.padded,
+    );
+    return theme.copyWith(
+      extensions: [...theme.extensions.values, AppDesignTokens.from(brand)],
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      cardTheme: theme.cardTheme.copyWith(shape: shape),
+      dialogTheme: theme.dialogTheme.copyWith(shape: shape),
+      bottomSheetTheme: theme.bottomSheetTheme.copyWith(shape: shape),
+      filledButtonTheme: FilledButtonThemeData(
+        style: theme.filledButtonTheme.style?.merge(style),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: theme.elevatedButtonTheme.style?.merge(style),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: theme.textButtonTheme.style?.merge(style),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: theme.outlinedButtonTheme.style
+            ?.merge(style)
+            .copyWith(
+              side: WidgetStatePropertyAll(
+                BorderSide(color: colors.outline, width: brand.borderWidth),
+              ),
+            ),
+      ),
+      floatingActionButtonTheme: theme.floatingActionButtonTheme.copyWith(
+        shape: shape,
+      ),
+      inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+        border: border(colors.border),
+        enabledBorder: border(colors.border),
+        focusedBorder: border(colors.primary, brand.borderWidth + 1),
+        errorBorder: border(colors.error),
+        focusedErrorBorder: border(colors.error, brand.borderWidth + 1),
+        disabledBorder: border(colors.disabled),
+      ),
+    );
+  }
+
   static ThemeData of([
     AppColorScheme scheme = AppColorScheme.sage,
     String? fontFamily = kAppFontFamily,

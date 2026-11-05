@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_icon_size.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
-import 'package:flutter/material.dart';
 
 /// One choice in an [AppChoiceChips].
 class AppChoice<T> {

@@ -1,11 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/app_design_tokens.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button_style.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
-import 'package:flutter/material.dart';
 
 export 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
 
@@ -42,7 +43,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.filled,
     this.tone = AppTone.primary,
     this.size = AppSize.medium,
-    this.shape = AppShape.pill,
+    this.shape = AppShape.rounded,
     this.isLoading = false,
     this.icon,
     this.fullWidth = true,
@@ -91,7 +92,11 @@ class AppButton extends StatelessWidget {
     final effectiveOnPressed = isLoading ? null : onPressed;
     final iconSize = AppButtonStyle.specFor(size).iconSize;
 
+    final tokens = AppDesignTokens.of(context);
     var style = AppButtonStyle.resolve(
+      radius: tokens.radius,
+      borderWidth: tokens.borderWidth,
+      density: tokens.density,
       variant: variant,
       tone: tone,
       size: size,

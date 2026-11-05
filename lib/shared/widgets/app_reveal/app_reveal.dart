@@ -1,8 +1,8 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 /// Reveals a subtree on mount: a fade + a small rise, house-timed. Fire and
 /// forget — plays once to completion and stays put across rebuilds. For

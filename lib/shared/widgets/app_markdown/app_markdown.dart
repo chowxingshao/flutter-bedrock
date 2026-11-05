@@ -1,8 +1,8 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/utils/open_media.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 
 /// Renders a small, safe subset of Markdown as themed text — matching what the
 /// web handbook editor supports:

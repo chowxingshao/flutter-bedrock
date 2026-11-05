@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog_motion.dart';
-import 'package:flutter/material.dart';
 
 /// Shows [builder] as a centred dialog with `useSafeArea: false` (the dialog's
 /// own [AppDialogLayout] already gets its insets from

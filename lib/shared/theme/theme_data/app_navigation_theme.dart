@@ -1,7 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
 
 /// Themes for the navigation surfaces (bottom nav bar, M3 navigation bar/rail/
 /// drawer, drawer, bottom app bar).
@@ -9,21 +9,21 @@ abstract final class AppNavigationTheme {
   static NavigationBarThemeData navigationBar(AppColors c, AppTextStyles t) =>
       NavigationBarThemeData(
         backgroundColor: c.surface,
-        indicatorColor: Colors.transparent,
+        indicatorColor: c.primaryContainer,
         indicatorShape: const StadiumBorder(),
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         surfaceTintColor: Colors.transparent,
         elevation: AppElevation.none,
         labelTextStyle: WidgetStatePropertyAll(
-          t.bodyLarge.copyWith(color: c.textSecondary),
+          t.labelMedium.copyWith(color: c.textSecondary),
         ),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: AppIconSize.md,
             color: states.contains(WidgetState.selected)
-                ? c.textInverse
-                : c.textDisabled,
+                ? c.onPrimaryContainer
+                : c.textSecondary,
           ),
         ),
       );

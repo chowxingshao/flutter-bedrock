@@ -1,10 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_images.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_state_view.dart';
-import 'package:flutter/widgets.dart';
 
 /// A friendly placeholder for "there's nothing here yet" situations
 /// (empty lists, no results) — Figma `AppEmptyState` (`127:3`): a circular

@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
-import 'package:flutter/material.dart';
 
 /// A small `labelSmall` group label stacked above [child] (Figma `Frame`:
-/// e.g. "New" / "Earlier" above a notification, a date above an attendance
+/// e.g. "New" / "Earlier" above a notification, a date above an activity
 /// day's card).
 ///
 /// Distinct from [AppSection] (a `titleSmall` heading with an optional

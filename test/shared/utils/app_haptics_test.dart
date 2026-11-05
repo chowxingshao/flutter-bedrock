@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
 import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button_style.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

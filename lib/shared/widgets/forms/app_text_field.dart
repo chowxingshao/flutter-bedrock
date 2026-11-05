@@ -1,10 +1,10 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_field_label.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_input_theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// A labelled text field with consistent styling and built-in support for the
 /// common form needs: an external state-coloured [label] (Figma text-input
@@ -19,7 +19,7 @@ class AppTextField extends StatefulWidget {
     this.hint,
     this.helperText,
     this.errorText,
-    this.shape = AppShape.pill,
+    this.shape = AppShape.rounded,
     this.obscureText = false,
     this.enabled = true,
     this.autofocus = false,

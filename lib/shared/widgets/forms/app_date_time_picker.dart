@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_field_label.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_input_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 /// A date-and-time field styled like [AppTextField] (it reuses the input
@@ -19,7 +19,7 @@ import 'package:intl/intl.dart';
 ///
 /// ```dart
 /// AppDateTimePicker(
-///   label: l10n.attendanceAdjustClockIn,
+///   label: l10n.catalogDate,
 ///   value: _clockInAt,
 ///   onChanged: (dt) => setState(() => _clockInAt = dt),
 /// )

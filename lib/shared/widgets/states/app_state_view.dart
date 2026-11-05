@@ -1,6 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
-import 'package:flutter/widgets.dart';
 
 /// The shared centred layout behind [AppEmptyState] and [AppErrorView]
 /// (Figma page `127:2`): an optional [graphic], a bold [title], an optional

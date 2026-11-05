@@ -1,8 +1,8 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
-import 'package:flutter/widgets.dart';
 
 /// Coarse file category, used to pick a type-specific icon, accent colour, and
 /// short label (e.g. "PDF") for a file attachment — so a document reads as a
@@ -18,7 +18,8 @@ enum AppFileKind {
   video('Video'),
   audio('Audio'),
   archive('ZIP'),
-  generic('File');
+  generic('File')
+  ;
 
   const AppFileKind(this.label);
 

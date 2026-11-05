@@ -1,10 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/app_design_tokens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
-import 'package:flutter/material.dart';
 
 /// The card's surface treatment (Figma `AppCard` · Variant):
 /// - [elevated] — surface + drop shadow, no border (default).
@@ -87,7 +88,10 @@ class AppCard extends StatelessWidget {
       AppCardVariant.outlined => (
         AppElevation.none,
         backgroundColor ?? colors.surface,
-        BorderSide(color: colors.border),
+        BorderSide(
+          color: colors.border,
+          width: AppDesignTokens.of(context).borderWidth,
+        ),
       ),
       AppCardVariant.filled => (
         AppElevation.none,
@@ -101,7 +105,7 @@ class AppCard extends StatelessWidget {
       elevation: elevation,
       clipBehavior: Clip.antiAlias, // Rounds the ripple to the card's corners.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppDesignTokens.of(context).radius),
         side: side,
       ),
       child: controller == null
@@ -115,7 +119,9 @@ class AppCard extends StatelessWidget {
                       AppHaptics.longPress();
                       onLongPress!();
                     },
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: BorderRadius.circular(
+                AppDesignTokens.of(context).radius,
+              ),
               enableFeedback: false,
               child: body,
             ),

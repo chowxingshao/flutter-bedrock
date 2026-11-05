@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 
 /// One of the six categorical chart/tag accents (`AppColors.chart1`…`chart6`).
 ///

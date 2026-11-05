@@ -1,7 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
 
 /// Themes for menu surfaces (popup menu, M3 menu/menu bar/menu button). The
 /// dropdown-field menu lives in `forms/app_input_theme.dart` instead — it

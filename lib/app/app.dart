@@ -1,20 +1,19 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
-import 'package:flutter_bedrock/shared/theme/color_scheme_controller.dart';
-import 'package:flutter_bedrock/shared/theme/font_controller.dart';
+import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_skeletonizer_scope.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/loading_overlay.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Root widget. Wires together theming, localization, routing, and the global
-/// loading overlay. Kept deliberately thin — all wiring lives in providers.
+/// loading overlay. Kept deliberately thin â€” all wiring lives in providers.
 class App extends ConsumerStatefulWidget {
   const App({super.key});
 
@@ -46,16 +45,14 @@ class _AppState extends ConsumerState<App> {
   Widget build(BuildContext context) {
     final router = ref.watch(goRouterProvider);
     final locale = ref.watch(localeControllerProvider);
-    final colorScheme = ref.watch(colorSchemeControllerProvider);
-    final font = ref.watch(fontControllerProvider);
+    final mode = ref.watch(themeModeControllerProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      // No `darkTheme`/`themeMode`: each selectable world already carries its
-      // own brightness (see AppColorScheme), so there's nothing for the OS
-      // light/dark setting to drive.
-      theme: AppTheme.of(colorScheme, font.googleName),
+      theme: AppTheme.forBrightness(Brightness.light),
+      darkTheme: AppTheme.forBrightness(Brightness.dark),
+      themeMode: mode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -73,16 +70,9 @@ class _AppState extends ConsumerState<App> {
             systemNavigationBarColor: Colors.transparent,
             systemNavigationBarIconBrightness: iconBrightness,
           ),
-          // Ignore the OS text-size setting so layouts stay consistent across
-          // devices; the app has its own in-app type scale instead.
-          child: MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.noScaling),
-            child: LoadingOverlay(
-              child: AppSkeletonizerScope(
-                child: child ?? const SizedBox.shrink(),
-              ),
+          child: LoadingOverlay(
+            child: AppSkeletonizerScope(
+              child: child ?? const SizedBox.shrink(),
             ),
           ),
         );

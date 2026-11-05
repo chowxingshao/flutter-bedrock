@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button_style.dart';
-import 'package:flutter/material.dart';
 
 /// Per-size geometry for [AppIconButton] (Figma `AppIconButton` · size): box +
 /// glyph size vary per tier; small/large box reuse the shared [AppSizes] scale,

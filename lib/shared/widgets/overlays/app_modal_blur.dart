@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 
 /// Blurs whatever is painted behind a modal, full-bleed, then paints [child] on
 /// top. `BackdropFilter` only blurs within its own paint bounds, so the filter

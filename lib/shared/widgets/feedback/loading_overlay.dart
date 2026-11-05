@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_modal_blur.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motor/motor.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

@@ -23,7 +23,7 @@ environment:
 
 # Dependencies specify other packages that your package needs in order to work.
 #
-# Version pins (exact versions, no `^`) are DELIBERATE — see CLAUDE.md's
+# Version pins (exact versions, no `^`) are DELIBERATE â€” see CLAUDE.md's
 # version-lock rule. Don't bump a pinned package without checking there first.
 dependencies:
   flutter:
@@ -47,20 +47,19 @@ dependencies:
   intl: ^0.20.2
   flutter_localizations:
     sdk: flutter
-  # Push is opt-in and guarded (see bootstrap.dart) — the app runs fine with
+  # Push is opt-in and guarded (see bootstrap.dart) â€” the app runs fine with
   # no Firebase config at all; add your own to enable it.
   firebase_core: ^4.11.0
   firebase_messaging: ^16.4.1
   flutter_local_notifications: ^22.0.1
-  google_fonts: ^8.1.0
-  # App icon set — see lib/shared/widgets/app_icon/app_icon.dart (use AppIcon, never HugeIcon directly).
+  # App icon set â€” see lib/shared/widgets/app_icon/app_icon.dart (use AppIcon, never HugeIcon directly).
   hugeicons: ^1.1.7
   # Biometric (fingerprint / Face ID) authentication for quick re-login.
   local_auth: ^2.3.0
   # Image + video selection for AppMediaPicker (the shared attachment picker behind
   # multipart uploads).
   image_picker: ^1.1.2
-  # Document/file picking (PDF/etc.) — AppMediaPicker's allowFiles mode.
+  # Document/file picking (PDF/etc.) â€” AppMediaPicker's allowFiles mode.
   file_picker: ^12.2.0
   # Opens attachment URLs (PDF/video/doc/etc.) in the device's default handler,
   # for media the app can't render inline. See shared/utils/open_media.dart.
@@ -69,23 +68,23 @@ dependencies:
   share_plus: 13.1.0
   path_provider: 2.1.6
   lottie: ^3.3.3
-  # Response motion (press feedback, animated counters/bars) — a Motion describes
+  # Response motion (press feedback, animated counters/bars) â€” a Motion describes
   # how a value moves (curve or spring) and retargets mid-flight with velocity
   # preserved when the target changes.
   motor: ^1.1.0
-  # Reveal motion (entrance/stagger, one-shot celebration effects) — a declarative
+  # Reveal motion (entrance/stagger, one-shot celebration effects) â€” a declarative
   # effect chain played once on mount or trigger.
   flutter_animate: ^4.5.2
   # Renders skeleton/shimmer loading placeholders by boning the real widget
   # tree in place, so a skeleton can't visually drift from the card it stands
-  # for. Depends only on flutter — resolves cleanly under the pins above.
+  # for. Depends only on flutter â€” resolves cleanly under the pins above.
   skeletonizer: ^2.1.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # Static analysis — stricter, widely-adopted rule set (replaces flutter_lints).
+  # Static analysis â€” stricter, widely-adopted rule set (replaces flutter_lints).
   very_good_analysis: 10.2.0
 
   # Code generation
@@ -124,7 +123,7 @@ flutter:
     - assets/images/
     - assets/animations/
 
-# Launcher icons — run `dart run flutter_launcher_icons` after changing.
+# Launcher icons â€” run `dart run flutter_launcher_icons` after changing.
 # Ships a neutral placeholder icon; swap assets/logo/app-logo.png for your own.
 flutter_launcher_icons:
   image_path: "assets/logo/app-logo.png"

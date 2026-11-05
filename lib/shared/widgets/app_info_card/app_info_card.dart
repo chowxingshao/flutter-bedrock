@@ -1,7 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
-import 'package:flutter/material.dart';
 
 /// An [AppCard] holding a list of [children] (typically [AppInfoTile]s)
 /// separated by hairline dividers, with an optional [label] heading above.

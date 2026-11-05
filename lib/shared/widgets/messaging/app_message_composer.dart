@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/messaging/emoji_picker_panel.dart';
-import 'package:flutter/material.dart';
 
 /// Builds the GIF tab body for [AppMessageComposer]'s picker panel. The composer
 /// stays decoupled from any feature's GIF backend: the caller (e.g. chat)

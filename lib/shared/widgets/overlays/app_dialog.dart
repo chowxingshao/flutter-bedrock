@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon_button/app_icon_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_modal_blur.dart';
-import 'package:flutter/material.dart';
 
 /// The shared visual shell for the app's centred dialogs (Figma redesign): an
 /// icon badge overhanging the top edge, a corner close button, a centred

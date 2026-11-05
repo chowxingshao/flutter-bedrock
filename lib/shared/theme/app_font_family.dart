@@ -14,7 +14,8 @@ enum AppFontFamily {
 
   /// The OS default font — `googleName` is `null` so no Google Fonts lookup
   /// runs.
-  system;
+  system
+  ;
 
   /// Human-readable name for the picker sheet. [system]'s label is localized
   /// separately by the picker (see `FontPickerSheet`) — the rest are proper

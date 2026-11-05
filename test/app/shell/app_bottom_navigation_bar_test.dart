@@ -1,10 +1,40 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_bottom_navigation_bar/app_bottom_navigation_bar.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('selected destination stays legible in both appearances', () {
+    for (final brightness in Brightness.values) {
+      final theme = AppTheme.forBrightness(brightness).navigationBarTheme;
+      final foreground = theme.iconTheme!.resolve({
+        WidgetState.selected,
+      })!.color!;
+      final background = Color.alphaBlend(
+        theme.indicatorColor!,
+        theme.backgroundColor!,
+      );
+      final ratio =
+          (math.max(
+                foreground.computeLuminance(),
+                background.computeLuminance(),
+              ) +
+              .05) /
+          (math.min(
+                foreground.computeLuminance(),
+                background.computeLuminance(),
+              ) +
+              .05);
+      expect(ratio, greaterThanOrEqualTo(3));
+      expect(
+        theme.labelBehavior,
+        NavigationDestinationLabelBehavior.alwaysShow,
+      );
+    }
+  });
+
   Widget host({
     required int currentIndex,
     required ValueChanged<int> onSelect,

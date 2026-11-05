@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/messaging/emoji_data.dart';
-import 'package:flutter/material.dart';
 
 /// The emoji picker body — search + category tabs + grid — with no sheet chrome
 /// so it can be embedded inline or inside a bottom sheet (e.g. the shared

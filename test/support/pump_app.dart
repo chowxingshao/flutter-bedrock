@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the element type of `ProviderScope.overrides`) lives here in
 // Riverpod 3.x — it isn't re-exported by the main barrel.

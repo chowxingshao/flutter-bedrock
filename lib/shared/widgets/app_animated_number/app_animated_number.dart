@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
-import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
 /// A number that counts (decelerating, no bounce) to its new [value] instead

@@ -1,11 +1,10 @@
-import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 
 /// Semantic text styles for one theme variant, exposed as a [ThemeExtension].
 ///
 /// The canonical scale is the **Material-3 type scale** migrated from Figma
-/// (`display` / `headline` / `title` / `body` / `label` × `large` / `medium` /
+/// (`display` / `headline` / `title` / `body` / `label` Ã— `large` / `medium` /
 /// `small`), in Montserrat. Colours track the active theme (built from an
 /// [AppColors] palette via [AppTextStyles.from]); a per-skin [fontFamily] can be
 /// supplied. `AppTheme` projects these onto Material's [TextTheme] 1:1 so
@@ -51,8 +50,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
           letterSpacing: letterSpacing,
         );
       }
-      return GoogleFonts.getFont(
-        fontFamily,
+      return TextStyle(
+        fontFamily: fontFamily,
         fontSize: size,
         fontWeight: weight,
         color: color,
@@ -61,7 +60,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
       );
     }
 
-    // Material-3 scale — Figma metrics (letterSpacing 0; line-height as a
+    // Material-3 scale â€” Figma metrics (letterSpacing 0; line-height as a
     // multiple of font size). Colour defaults to [textPrimary]; callers tint
     // with `.copyWith(color:)` where a muted/secondary tone is needed.
     final tp = colors.textPrimary;
@@ -132,7 +131,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     );
   }
 
-  // ── Material-3 scale (canonical) ────────────────────────────────────────────
+  // â”€â”€ Material-3 scale (canonical) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   final TextStyle displayLarge;
   final TextStyle displayMedium;
   final TextStyle displaySmall;

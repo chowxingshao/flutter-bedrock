@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog_motion.dart';
-import 'package:flutter/material.dart';
 
 /// Shows a standard confirm/cancel dialog and resolves to `true` only if the
 /// user confirms (dismissing returns `false`).

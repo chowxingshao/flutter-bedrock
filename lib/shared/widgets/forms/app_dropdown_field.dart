@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_field_label.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_input_theme.dart';
-import 'package:flutter/material.dart';
 
 /// One option in an [AppDropdownField].
 class AppDropdownItem<T> {
@@ -42,7 +42,7 @@ class AppDropdownField<T> extends StatelessWidget {
     this.isRequired = false,
     this.hint,
     this.prefixIcon,
-    this.shape = AppShape.pill,
+    this.shape = AppShape.rounded,
     this.enabled = true,
     super.key,
   });

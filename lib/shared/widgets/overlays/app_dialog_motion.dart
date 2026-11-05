@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 
 /// The house dialog entrance/exit timing — pass as `animationStyle:` to
 /// `showDialog` (both [showAppConfirmDialog] and [showAppCustomDialog] do)

@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_elevation.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_icon_size.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Chrome for the app bar. The bar is **transparent** (no fill, no elevation)
 /// so the app's full-page background gradient shows through behind it; the

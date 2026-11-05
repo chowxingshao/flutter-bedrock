@@ -1,6 +1,6 @@
-import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 
 /// Wraps [child] so that a back gesture/button on a root screen (nothing left
 /// to pop) doesn't immediately leave the app: the first back shows a "swipe

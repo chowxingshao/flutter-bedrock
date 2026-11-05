@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/widgets/feedback/app_content_transition.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_content_transition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

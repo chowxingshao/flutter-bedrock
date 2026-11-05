@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/utils/pick_media.dart' as pick_media;
@@ -10,7 +11,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon_button/app_icon_button.d
 import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_field_label.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_image_viewer.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// A reusable attachment picker for forms that upload files (the multipart

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_icon_size.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
 import 'package:flutter_bedrock/shared/widgets/app_menu/app_menu.dart';
-import 'package:flutter/material.dart';
 
 /// A trailing action in an [AppAppBar] — either a single icon button, or (via
 /// [AppBarAction.menu]) an overflow trigger that opens an [AppMenu] of

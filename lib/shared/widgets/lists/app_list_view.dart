@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 
 /// A thin wrapper over Material's [ListView] whose only job is to make
 /// **zero padding the default** — the app's screens sit inside [AppScaffold],

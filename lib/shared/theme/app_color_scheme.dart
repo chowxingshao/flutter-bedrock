@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 
 /// Alpha of the base palette's `primaryContainer` relative to its `primary`
 /// (`0x4D` / `0xFF` in [AppColors.light]/[AppColors.dark]) — reused so every
@@ -44,7 +44,8 @@ enum AppColorScheme {
   midnight,
   lilac,
   plum,
-  charcoal;
+  charcoal
+  ;
 
   /// This world's complete palette.
   AppColors get colors => switch (this) {

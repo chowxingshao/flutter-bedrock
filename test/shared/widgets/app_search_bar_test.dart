@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/shared/widgets/app_search/app_search_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/widgets/app_search/app_search_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/pump_app.dart';

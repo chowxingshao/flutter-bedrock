@@ -18,12 +18,8 @@ import 'package:hugeicons/hugeicons.dart';
 /// Sections are fixed order: Navigation & chrome · Core actions · Status &
 /// feedback · Media · File kinds · People & identity.
 ///
-/// This is a trimmed catalog: the source project's domain-specific sections
-/// (leave/ticket/payroll/attendance/handbook/moments feature entry points,
-/// clock in/out, …) were dropped along with their features. Add your own
-/// entries here as you build features — keep the one-name-per-concept
-/// discipline and the `check_material_icons` tool will keep raw glyphs out of
-/// the rest of the codebase.
+/// Add semantic names here as your application grows. Changing the icon set
+/// should not require editing feature screens.
 abstract final class AppIcons {
   // ---------------------------------------------------------------------
   // Navigation & chrome

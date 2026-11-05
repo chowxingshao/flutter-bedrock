@@ -1,7 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter_bedrock/shared/widgets/app_chip/app_chip.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
-import 'package:flutter/widgets.dart';
 
 /// One chip in an [AppFilterChipsBar] — a **descriptor**, not a widget itself
 /// (mirrors [AppChoice]'s pairing with `AppChoiceChips`). Note this is a

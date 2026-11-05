@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/core/navigation/push_back_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
@@ -11,7 +12,6 @@ import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_app_bar/app_app_bar.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motor/motor.dart';
 
@@ -88,15 +88,10 @@ class AppScaffold extends StatelessWidget {
   /// put the bottom on that app bar instead.
   final PreferredSizeWidget? appBarBottom;
 
-  /// A solid fill for the page background. Opts **out** of the default brand
-  /// bottom-glow gradient. Ignored when [backgroundGradient] is set.
+  /// Overrides the neutral semantic page background.
   final Color? backgroundColor;
 
-  /// A gradient fill for the page background. Takes precedence over
-  /// [backgroundColor]. When neither this nor [backgroundColor] is set, the
-  /// scaffold defaults to `context.appColors.brandGradient` — a soft brand glow
-  /// anchored to the bottom of every screen. Pass a solid [backgroundColor] to
-  /// opt out.
+  /// Explicit optional gradient; takes precedence over [backgroundColor].
   final Gradient? backgroundGradient;
 
   /// Passthrough to [Scaffold.resizeToAvoidBottomInset]. Leave null for the
@@ -134,13 +129,8 @@ class AppScaffold extends StatelessWidget {
     // A sticky footer goes in the bottomNavigationBar slot (not
     // Scaffold.bottomSheet): that slot reserves layout space, so the footer
     // never overlaps/blocks the body.
-    final colors = context.appColors;
-    // Every screen defaults to the brand bottom-glow background
-    // (`colors.brandGradient`), unless the caller opted into a solid
-    // [backgroundColor] or supplied its own [backgroundGradient].
-    final effectiveGradient =
-        backgroundGradient ??
-        (backgroundColor == null ? colors.brandGradient : null);
+    // Neutral by default; gradients are an explicit project choice.
+    final effectiveGradient = backgroundGradient;
 
     final footer = bottomSheet == null
         ? null
