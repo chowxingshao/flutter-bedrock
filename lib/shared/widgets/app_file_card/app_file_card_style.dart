@@ -1,7 +1,7 @@
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_colors.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
 /// Coarse file category, used to pick a type-specific icon, accent colour, and

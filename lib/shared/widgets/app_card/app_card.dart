@@ -1,9 +1,9 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/utils/app_haptics.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
-import 'package:app_template/shared/widgets/app_pressable/app_pressable.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
+import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter/material.dart';
 
 /// The card's surface treatment (Figma `AppCard` · Variant):

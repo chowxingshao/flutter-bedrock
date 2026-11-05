@@ -1,8 +1,8 @@
-import 'package:app_template/core/result/result.dart';
-import 'package:app_template/core/utils/typedefs.dart';
-import 'package:app_template/features/_template/data/datasources/example_remote_data_source.dart';
-import 'package:app_template/features/_template/domain/entities/example.dart';
-import 'package:app_template/features/_template/domain/repositories/example_repository.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/features/_template/data/datasources/example_remote_data_source.dart';
+import 'package:flutter_bedrock/features/_template/domain/entities/example.dart';
+import 'package:flutter_bedrock/features/_template/domain/repositories/example_repository.dart';
 
 /// Concrete repository: orchestrates the remote data source (and, in a real
 /// feature, the local cache / Drift DB) and maps DTOs to domain entities.

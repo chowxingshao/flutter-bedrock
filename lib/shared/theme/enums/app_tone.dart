@@ -1,4 +1,4 @@
-import 'package:app_template/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter/widgets.dart';
 
 /// Semantic tone / intent, mapped to the theme's colour roles.

@@ -2,7 +2,7 @@
 
 ## What this is
 
-**App Template** (`app_template`) is a reusable Flutter starter template — the
+**Flutter Bedrock** (`flutter_bedrock`) is a reusable Flutter starter template — the
 cross-cutting architecture, design system, and tooling from a production app,
 extracted and genericized so a new project can start with real infrastructure
 already in place instead of a blank `flutter create`.

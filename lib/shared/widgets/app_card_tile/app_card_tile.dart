@@ -1,11 +1,11 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
-import 'package:app_template/shared/widgets/app_card/app_card.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
 import 'package:flutter/material.dart';
 
 // Re-export AppCard's pieces — every AppCardTile call site reaches for
 // AppCardLeading (the leading slot) and often AppCardVariant too.
-export 'package:app_template/shared/widgets/app_card/app_card.dart';
+export 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
 
 /// The repeated card-list structure (Figma's list-row cards: department,
 /// office location, venue, public holiday, work schedule, form, …): a

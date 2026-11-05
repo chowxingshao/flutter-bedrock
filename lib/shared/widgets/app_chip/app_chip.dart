@@ -1,15 +1,15 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_size.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
-import 'package:app_template/shared/widgets/app_chip/app_chip_style.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/widgets/app_chip/app_chip_style.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter/material.dart';
 
 // Re-export the tone so callers get it from the chip (the public entry), per the
 // component-first convention. The tone itself is the shared AppTone.
-export 'package:app_template/shared/theme/enums/app_tone.dart';
+export 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 
 /// A small, tinted pill for statuses, categories, types, and tags. Pick a
 /// [tone] and a [size]; an optional [icon] sits before the label. Pass

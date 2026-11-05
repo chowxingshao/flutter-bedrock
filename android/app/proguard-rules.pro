@@ -1,4 +1,4 @@
-# ProGuard / R8 keep rules for app_template.
+# ProGuard / R8 keep rules for flutter_bedrock.
 #
 # R8 is DISABLED by default (`isMinifyEnabled = false` in build.gradle.kts).
 # These rules exist so that flipping that one line to `true` works without a

@@ -1,5 +1,5 @@
-import 'package:app_template/shared/utils/app_haptics.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter/material.dart';
 
 /// A compact on/off switch that can show an icon inside the thumb —

@@ -117,7 +117,7 @@ where such intentional exceptions go — currently just the copy-to-scaffold
   to auto-resolve most style lints; `dart format lib test tool` before
   committing (scope it rather than formatting `.`, which walks `build/`).
 - **Quotes:** single quotes (`prefer_single_quotes`).
-- **Imports:** `package:app_template/…` (absolute), ordered alphabetically.
+- **Imports:** `package:flutter_bedrock/…` (absolute), ordered alphabetically.
 - **No thrown errors across layers** — return `Result<T>`.
 - **No `getIt` in widgets/controllers** — use Riverpod providers.
 - **Strings** are localized (add to the `.arb` files, never hard-code UI text).

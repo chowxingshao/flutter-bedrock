@@ -1,6 +1,6 @@
-import 'package:app_template/shared/theme/app_motion.dart';
-import 'package:app_template/shared/theme/resources/app_curve.dart';
-import 'package:app_template/shared/theme/resources/app_duration.dart';
+import 'package:flutter_bedrock/shared/theme/app_motion.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';

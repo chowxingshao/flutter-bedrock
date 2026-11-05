@@ -1,5 +1,5 @@
-import 'package:app_template/shared/theme/enums/app_size.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 
 /// Per-size geometry for an [AppIconWithContainer] (Figma `size`): the
 /// container box and its icon glyph scale together from one tier instead of

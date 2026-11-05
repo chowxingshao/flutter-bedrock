@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:app_template/app/router/app_router.dart';
-import 'package:app_template/core/di/providers.dart';
-import 'package:app_template/core/localization/locale_controller.dart';
-import 'package:app_template/l10n/generated/app_localizations.dart';
-import 'package:app_template/shared/theme/app_theme.dart';
-import 'package:app_template/shared/theme/color_scheme_controller.dart';
-import 'package:app_template/shared/theme/font_controller.dart';
-import 'package:app_template/shared/widgets/feedback/app_skeletonizer_scope.dart';
-import 'package:app_template/shared/widgets/feedback/loading_overlay.dart';
+import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/localization/locale_controller.dart';
+import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
+import 'package:flutter_bedrock/shared/theme/app_theme.dart';
+import 'package:flutter_bedrock/shared/theme/color_scheme_controller.dart';
+import 'package:flutter_bedrock/shared/theme/font_controller.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_skeletonizer_scope.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/loading_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

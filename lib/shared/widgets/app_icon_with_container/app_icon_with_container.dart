@@ -1,11 +1,11 @@
-import 'package:app_template/shared/theme/enums/app_size.dart';
-import 'package:app_template/shared/theme/resources/app_border_width.dart';
-import 'package:app_template/shared/theme/resources/app_radius.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon_with_container/app_icon_with_container_style.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_border_width.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_radius.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container_style.dart';
 import 'package:flutter/widgets.dart';
 
-export 'package:app_template/shared/theme/enums/app_size.dart';
+export 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
 
 /// An [AppIcon] wrapped in a decorated box — a tinted/outlined chip or
 /// avatar-style tile.

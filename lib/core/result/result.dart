@@ -1,4 +1,4 @@
-import 'package:app_template/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
 
 /// A type-safe wrapper around an operation that can either succeed with a
 /// value of type [T] or fail with an [AppException].

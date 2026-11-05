@@ -32,7 +32,7 @@
 	<!-- Manual signing: map each bundle id to its provisioning profile name.
 	<key>provisioningProfiles</key>
 	<dict>
-		<key>com.example.appTemplate</key>
+		<key>com.example.flutterbedrock</key>
 		<string>My App Store Profile</string>
 	</dict>
 	-->

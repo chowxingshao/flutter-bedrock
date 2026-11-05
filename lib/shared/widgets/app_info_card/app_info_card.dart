@@ -1,6 +1,6 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/widgets/app_card/app_card.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
 import 'package:flutter/material.dart';
 
 /// An [AppCard] holding a list of [children] (typically [AppInfoTile]s)

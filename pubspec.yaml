@@ -1,4 +1,4 @@
-name: app_template
+name: flutter_bedrock
 description: "A reusable Flutter starter template: feature-first + lite Clean Architecture, GetIt+Riverpod DI, Result error handling, theming, motion, and a runnable _template feature slice. Ships no backend."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_shape.dart';
-import 'package:app_template/shared/theme/resources/app_radius.dart';
-import 'package:app_template/shared/theme/resources/app_sizes.dart';
-import 'package:app_template/shared/widgets/app_badge/app_badge.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_radius.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_sizes.dart';
+import 'package:flutter_bedrock/shared/widgets/app_badge/app_badge.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter/material.dart';
 
 /// A debounced search field — a thin wrapper over Material's [SearchBar],

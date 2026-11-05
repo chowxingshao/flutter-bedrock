@@ -1,5 +1,5 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// Builds a plain inline label, appending a red `*` when the field

@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'App Template';
+  String get appTitle => 'Flutter Bedrock';
 
   @override
   String get tabHome => 'Home';
@@ -18,7 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabSettings => 'Settings';
 
   @override
-  String get homeWelcome => 'Welcome to App Template';
+  String get homeWelcome => 'Welcome to Flutter Bedrock';
 
   @override
   String get homeWelcomeSubtitle =>

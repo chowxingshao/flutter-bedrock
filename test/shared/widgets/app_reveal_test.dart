@@ -1,4 +1,4 @@
-import 'package:app_template/shared/widgets/app_reveal/app_reveal.dart';
+import 'package:flutter_bedrock/shared/widgets/app_reveal/app_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';

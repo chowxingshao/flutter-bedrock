@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:app_template/core/error/app_exception.dart';
-import 'package:app_template/core/error/error_mapper.dart';
-import 'package:app_template/core/network/sse_event.dart';
-import 'package:app_template/core/result/result.dart';
-import 'package:app_template/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/error/error_mapper.dart';
+import 'package:flutter_bedrock/core/network/sse_event.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:dio/dio.dart';
 
 /// A thin, testable abstraction over [Dio] that every remote data source uses

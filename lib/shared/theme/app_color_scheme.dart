@@ -1,4 +1,4 @@
-import 'package:app_template/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Alpha of the base palette's `primaryContainer` relative to its `primary`

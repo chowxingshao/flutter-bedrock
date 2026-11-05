@@ -1,16 +1,16 @@
 import 'dart:math' as math;
 
-import 'package:app_template/core/navigation/push_back_controller.dart';
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/app_motion.dart';
-import 'package:app_template/shared/theme/resources/app_curve.dart';
-import 'package:app_template/shared/theme/resources/app_duration.dart';
-import 'package:app_template/shared/theme/resources/app_radius.dart';
-import 'package:app_template/shared/theme/resources/app_scale.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/layouts/app_app_bar/app_app_bar.dart';
+import 'package:flutter_bedrock/core/navigation/push_back_controller.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/app_motion.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_radius.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_scale.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/layouts/app_app_bar/app_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motor/motor.dart';

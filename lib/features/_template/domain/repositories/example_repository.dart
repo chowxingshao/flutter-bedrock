@@ -1,5 +1,5 @@
-import 'package:app_template/core/utils/typedefs.dart';
-import 'package:app_template/features/_template/domain/entities/example.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/features/_template/domain/entities/example.dart';
 
 /// The domain-facing contract for this feature. The presentation layer depends
 /// only on this abstraction; the concrete implementation lives in `data/` and

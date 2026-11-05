@@ -1,12 +1,12 @@
 {
   "@@locale": "en",
 
-  "appTitle": "App Template",
+  "appTitle": "Flutter Bedrock",
 
   "tabHome": "Home",
   "tabSettings": "Settings",
 
-  "homeWelcome": "Welcome to App Template",
+  "homeWelcome": "Welcome to Flutter Bedrock",
   "homeWelcomeSubtitle": "Edit lib/app/screens/home_screen.dart to get started.",
   "homeViewExample": "View example feature",
 

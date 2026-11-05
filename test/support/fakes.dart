@@ -1,5 +1,5 @@
-import 'package:app_template/core/logging/app_logger.dart';
-import 'package:app_template/core/session/current_user.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/session/current_user.dart';
 
 /// A fake signed-in user — pass to `currentUserProvider` overrides so screens
 /// render as "logged in" without any auth flow. `roles` is an open string

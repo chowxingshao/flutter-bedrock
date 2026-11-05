@@ -1,4 +1,4 @@
-import 'package:app_template/shared/widgets/app_icon/app_icon_data.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon_data.dart';
 
 /// Bundled illustration assets — not glyphs. Reach for [AppImages] instead
 /// of a literal `assets/...` string, so every hand-drawn image path lives in

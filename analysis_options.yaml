@@ -1,4 +1,4 @@
-# Static analysis configuration for app_template.
+# Static analysis configuration for flutter_bedrock.
 #
 # Uses Very Good Analysis — a strict, widely-adopted lint rule set that
 # encourages consistent, safe, idiomatic Dart/Flutter code.

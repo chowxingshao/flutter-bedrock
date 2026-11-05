@@ -1,13 +1,13 @@
-import 'package:app_template/core/di/injector.dart';
-import 'package:app_template/core/logging/app_logger.dart';
-import 'package:app_template/core/network/base_api.dart';
-import 'package:app_template/core/notifications/push_notification_service.dart';
-import 'package:app_template/core/security/biometric_service.dart';
-import 'package:app_template/core/session/credential_store.dart';
-import 'package:app_template/core/session/session_manager.dart';
-import 'package:app_template/core/storage/app_database.dart';
-import 'package:app_template/core/storage/key_value_store.dart';
-import 'package:app_template/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
+import 'package:flutter_bedrock/core/security/biometric_service.dart';
+import 'package:flutter_bedrock/core/session/credential_store.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/storage/app_database.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod entry points for the GetIt-owned services.

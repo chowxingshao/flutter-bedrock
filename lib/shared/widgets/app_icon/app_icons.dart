@@ -1,4 +1,4 @@
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 /// The app's semantic icon vocabulary — one name per UI **concept**, not per

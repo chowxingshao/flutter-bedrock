@@ -1,5 +1,5 @@
-import 'package:app_template/shared/widgets/app_badge/app_badge.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_badge/app_badge.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter/material.dart';
 
 /// One destination in an [AppBottomNavigationBar] — an [AppIcon] glyph over a

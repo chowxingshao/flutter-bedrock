@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'App Template'**
+  /// **'Flutter Bedrock'**
   String get appTitle;
 
   /// No description provided for @tabHome.
@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeWelcome.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to App Template'**
+  /// **'Welcome to Flutter Bedrock'**
   String get homeWelcome;
 
   /// No description provided for @homeWelcomeSubtitle.

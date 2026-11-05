@@ -17,7 +17,7 @@
 //   dart run tool/find_unused_dart.dart --strict    # exit 1 if any found (CI)
 import 'dart:io';
 
-const _packageName = 'app_template';
+const _packageName = 'flutter_bedrock';
 
 /// Entry-point roots the reachability graph is built from. Everything the
 /// app can actually run reaches back to one of these.
@@ -55,7 +55,7 @@ bool _isAllowListed(String relative) {
   return _allowDirPrefixes.any(relative.startsWith);
 }
 
-/// Resolves a directive's URI (relative, or `package:app_template/...`) to a
+/// Resolves a directive's URI (relative, or `package:flutter_bedrock/...`) to a
 /// normalized `lib/...` path. Returns null for external packages / `dart:`.
 String? _resolve(String fromFile, String uri) {
   if (uri.startsWith('package:$_packageName/')) {

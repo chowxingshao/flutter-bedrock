@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:app_template/core/di/injector.dart';
-import 'package:app_template/core/network/base_api.dart';
-import 'package:app_template/core/result/result.dart';
-import 'package:app_template/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';

@@ -1,5 +1,5 @@
-import 'package:app_template/shared/theme/enums/app_shape.dart';
-import 'package:app_template/shared/widgets/forms/app_text_field.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter/material.dart';
 
 /// A multi-line text input (textarea) built on [AppTextField], for longer free

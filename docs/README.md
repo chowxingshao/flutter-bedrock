@@ -1,6 +1,6 @@
-# App Template — Documentation
+# Flutter Bedrock — Documentation
 
-Engineering documentation for the **App Template** Flutter starter. Jump to
+Engineering documentation for the **Flutter Bedrock** Flutter starter. Jump to
 whichever doc covers the concern you're working on — they're grouped below,
 not meant to be read start-to-front.
 

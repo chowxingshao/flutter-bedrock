@@ -1,6 +1,6 @@
-import 'package:app_template/core/session/current_user.dart';
-import 'package:app_template/core/session/session_manager.dart';
-import 'package:app_template/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/core/session/current_user.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

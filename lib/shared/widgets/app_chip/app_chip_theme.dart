@@ -1,7 +1,7 @@
-import 'package:app_template/shared/theme/resources/app_colors.dart';
-import 'package:app_template/shared/theme/resources/app_radius.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
-import 'package:app_template/shared/theme/resources/app_text_styles.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_radius.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 /// Central geometry/typography for Material [Chip]s (and the [AppChip] wrapper):

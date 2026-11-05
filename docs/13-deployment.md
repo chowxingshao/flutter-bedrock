@@ -1,14 +1,14 @@
 # 13 · Deployment
 
 This template ships **no backend** and a placeholder application identity —
-`com.example.app_template` / "App Template" / `http://localhost:8080`. Nothing
+`com.example.flutterbedrock` / "Flutter Bedrock" / `http://localhost:8080`. Nothing
 here is a real release target; it's the plumbing (flavors, signing hooks,
 push scaffolding) wired up so you can drop your own values in and ship.
 
 Before shipping anything for real, at minimum:
 
 - Rename the application id (Android) / bundle id (iOS) away from
-  `com.example.app_template`.
+  `com.example.flutterbedrock`.
 - Point each `.env.<flavor>` at your real backend(s).
 - Add your own signing config (Android keystore) and, if you want push, your
   own Firebase config.
@@ -68,11 +68,11 @@ directly.
 
 | | Value | Where |
 | --- | --- | --- |
-| Android application id | `com.example.app_template` | [`android/app/build.gradle.kts`](../android/app/build.gradle.kts) `defaultConfig.applicationId` (has a `// TODO: Specify your own unique Application ID` comment) |
-| Android display label | `App Template` | [`android/app/src/main/AndroidManifest.xml`](../android/app/src/main/AndroidManifest.xml) `android:label` |
+| Android application id | `com.example.flutterbedrock` | [`android/app/build.gradle.kts`](../android/app/build.gradle.kts) `defaultConfig.applicationId` (has a `// TODO: Specify your own unique Application ID` comment) |
+| Android display label | `Flutter Bedrock` | [`android/app/src/main/AndroidManifest.xml`](../android/app/src/main/AndroidManifest.xml) `android:label` |
 | iOS bundle id | `$(PRODUCT_BUNDLE_IDENTIFIER)` (Xcode build setting, not hard-coded) | `ios/Runner.xcodeproj` build settings |
-| iOS display name | `App Template` | [`ios/Runner/Info.plist`](../ios/Runner/Info.plist) `CFBundleDisplayName` (`CFBundleName` is `app_template`) |
-| Android package/namespace | `com.example.app_template` | `android/app/build.gradle.kts` `namespace`, and the Kotlin source path `android/app/src/main/kotlin/com/example/app_template/MainActivity.kt` |
+| iOS display name | `Flutter Bedrock` | [`ios/Runner/Info.plist`](../ios/Runner/Info.plist) `CFBundleDisplayName` (`CFBundleName` is `flutter_bedrock`) |
+| Android package/namespace | `com.example.flutterbedrock` | `android/app/build.gradle.kts` `namespace`, and the Kotlin source path `android/app/src/main/kotlin/com/example/flutter_bedrock/MainActivity.kt` |
 
 Renaming the application id touches all of the above plus the Kotlin package
 directory and the iOS bundle identifier build setting — there's no single
@@ -113,7 +113,7 @@ inside the app binary and is trivially extractable.
 
 ```kotlin
 defaultConfig {
-    applicationId = "com.example.app_template"
+    applicationId = "com.example.flutterbedrock"
     minSdk = maxOf(24, flutter.minSdkVersion)
     targetSdk = flutter.targetSdkVersion
     // ...
@@ -261,7 +261,7 @@ There are no iOS build flavors/schemes — `-t` alone selects the entry point,
 same as Android. `Info.plist` reads the bundle id from the Xcode build
 setting `$(PRODUCT_BUNDLE_IDENTIFIER)` (set it in the Runner target's build
 settings / signing & capabilities, not by hand-editing the plist) and shows
-`CFBundleDisplayName` = `App Template` (`CFBundleName` = `app_template`).
+`CFBundleDisplayName` = `Flutter Bedrock` (`CFBundleName` = `flutter_bedrock`).
 Rename both when you rename the app.
 
 ### Signing and export
@@ -382,8 +382,8 @@ config).
 1. Bump `version:` in `pubspec.yaml` (or pass `--build-name`/`--build-number`).
 2. Point `.env.<flavor>` at your real backend(s) — no more
    `http://localhost:8080`.
-3. Rename the application id / bundle id away from `com.example.app_template`,
-   and the display name away from "App Template" (`AndroidManifest.xml`
+3. Rename the application id / bundle id away from `com.example.flutterbedrock`,
+   and the display name away from "Flutter Bedrock" (`AndroidManifest.xml`
    `android:label`, `Info.plist` `CFBundleDisplayName`).
 4. Supply the signing material — `android/key.properties` + keystore, and
    `ios/Flutter/Signing.xcconfig` + `ios/ExportOptions.plist`. Verify with

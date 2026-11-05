@@ -1,4 +1,4 @@
-package com.example.app_template
+package com.example.flutterbedrock
 
 import io.flutter.embedding.android.FlutterActivity
 

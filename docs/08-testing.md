@@ -64,11 +64,11 @@ backend feature. Copy this shape for your own features' screens.
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app_template/core/result/result.dart';
-import 'package:app_template/features/_template/domain/entities/example.dart';
-import 'package:app_template/features/_template/domain/repositories/example_repository.dart';
-import 'package:app_template/features/_template/presentation/controllers/example_controller.dart';
-import 'package:app_template/features/_template/presentation/screens/example_screen.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/features/_template/domain/entities/example.dart';
+import 'package:flutter_bedrock/features/_template/domain/repositories/example_repository.dart';
+import 'package:flutter_bedrock/features/_template/presentation/controllers/example_controller.dart';
+import 'package:flutter_bedrock/features/_template/presentation/screens/example_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/fakes.dart';

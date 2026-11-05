@@ -1,5 +1,5 @@
-import 'package:app_template/shared/theme/resources/app_colors.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter/material.dart';
 
 /// Themes for the boolean selection controls (checkbox, radio, switch).

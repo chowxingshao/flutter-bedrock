@@ -1,5 +1,5 @@
-import 'package:app_template/core/session/current_user.dart';
-import 'package:app_template/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/core/session/current_user.dart';
+import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter/foundation.dart';
 
 /// High-level authentication state of the app.

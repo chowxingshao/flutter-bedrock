@@ -1,4 +1,4 @@
-import 'package:app_template/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

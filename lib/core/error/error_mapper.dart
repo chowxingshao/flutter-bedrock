@@ -1,4 +1,4 @@
-import 'package:app_template/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:dio/dio.dart';
 
 /// Translates low-level [DioException]s into the app's typed [AppException]

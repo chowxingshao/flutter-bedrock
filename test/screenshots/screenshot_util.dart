@@ -1,7 +1,7 @@
-import 'package:app_template/l10n/generated/app_localizations.dart';
-import 'package:app_template/shared/theme/app_color_scheme.dart';
-import 'package:app_template/shared/theme/app_theme.dart';
-import 'package:app_template/shared/theme/theme_variant.dart';
+import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
+import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
+import 'package:flutter_bedrock/shared/theme/app_theme.dart';
+import 'package:flutter_bedrock/shared/theme/theme_variant.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the element type of `ProviderScope.overrides`) lives here in

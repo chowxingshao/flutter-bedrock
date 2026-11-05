@@ -1,4 +1,4 @@
-import 'package:app_template/l10n/generated/app_localizations.dart';
+import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 /// A human "time ago" for a timestamp: within the same day it counts up elapsed

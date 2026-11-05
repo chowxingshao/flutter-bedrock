@@ -1,11 +1,11 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/widgets/app_button/app_button.dart';
-import 'package:app_template/shared/widgets/app_choice_chips/app_choice_chips.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/forms/app_text_field.dart';
-import 'package:app_template/shared/widgets/messaging/emoji_picker_panel.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/app_choice_chips/app_choice_chips.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
+import 'package:flutter_bedrock/shared/widgets/messaging/emoji_picker_panel.dart';
 import 'package:flutter/material.dart';
 
 /// Builds the GIF tab body for [AppMessageComposer]'s picker panel. The composer

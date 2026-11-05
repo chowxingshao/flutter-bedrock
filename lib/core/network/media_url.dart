@@ -1,4 +1,4 @@
-import 'package:app_template/core/config/env.dart';
+import 'package:flutter_bedrock/core/config/env.dart';
 
 /// Resolves a media [url] returned by the backend into an absolute URL the
 /// image loader (`Image.network` / `NetworkImage`) can fetch.

@@ -1,4 +1,4 @@
-# CLAUDE.md — agent guide for app_template
+# CLAUDE.md — agent guide for flutter_bedrock
 
 Guidance for AI agents (and humans) working in this repository. Read this
 first; it's a lean operating manual — depth lives in [`docs/`](docs/README.md).

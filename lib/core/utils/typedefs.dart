@@ -1,4 +1,4 @@
-import 'package:app_template/core/result/result.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
 
 /// JSON object shape used throughout the data layer.
 typedef Json = Map<String, dynamic>;

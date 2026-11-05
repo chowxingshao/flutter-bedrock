@@ -1,4 +1,4 @@
-import 'package:app_template/app/shell/shell_branch_container.dart';
+import 'package:flutter_bedrock/app/shell/shell_branch_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,6 +1,6 @@
-import 'package:app_template/shared/theme/app_theme.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/layouts/app_bottom_navigation_bar/app_bottom_navigation_bar.dart';
+import 'package:flutter_bedrock/shared/theme/app_theme.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/layouts/app_bottom_navigation_bar/app_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

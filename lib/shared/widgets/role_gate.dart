@@ -1,4 +1,4 @@
-import 'package:app_template/core/session/current_user.dart';
+import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

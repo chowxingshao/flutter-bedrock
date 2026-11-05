@@ -1,5 +1,5 @@
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/widgets/lists/app_list_view.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/widgets/lists/app_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

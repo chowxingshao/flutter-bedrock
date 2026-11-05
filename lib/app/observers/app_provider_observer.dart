@@ -1,4 +1,4 @@
-import 'package:app_template/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:talker_riverpod_logger/talker_riverpod_logger.dart';
 
 /// Builds a Riverpod [ProviderObserver] that funnels provider lifecycle events

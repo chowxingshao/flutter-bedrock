@@ -1,4 +1,4 @@
-# App Template
+# Flutter Bedrock
 
 A reusable Flutter starter template: feature-first + lite Clean Architecture,
 GetIt+Riverpod DI, `Result<T>` error handling, `BaseApi`/Dio networking, a

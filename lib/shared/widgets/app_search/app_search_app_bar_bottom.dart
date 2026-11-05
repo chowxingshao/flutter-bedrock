@@ -1,5 +1,5 @@
-import 'package:app_template/shared/theme/resources/app_sizes.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_sizes.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter/widgets.dart';
 
 /// The standard slot for a screen's search bar (plus any inline filter/scope

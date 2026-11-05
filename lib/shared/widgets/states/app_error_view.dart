@@ -1,11 +1,11 @@
-import 'package:app_template/core/error/app_exception.dart';
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/widgets/app_button/app_button.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
-import 'package:app_template/shared/widgets/states/app_state_view.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_state_view.dart';
 import 'package:flutter/widgets.dart';
 
 /// A centred error state — Figma `AppErrorView` (`127:18`): a solid-tone icon

@@ -8,10 +8,10 @@ import 'dart:convert';
 import 'dart:io' show HttpClient, Platform;
 import 'dart:ui' show DartPluginRegistrant;
 
-import 'package:app_template/core/logging/app_logger.dart';
-import 'package:app_template/core/notifications/notification_action_catalog.dart';
-import 'package:app_template/core/notifications/notification_action_executor.dart';
-import 'package:app_template/core/notifications/push_action.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/notifications/notification_action_catalog.dart';
+import 'package:flutter_bedrock/core/notifications/notification_action_executor.dart';
+import 'package:flutter_bedrock/core/notifications/push_action.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';

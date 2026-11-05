@@ -1,13 +1,13 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/widgets/app_card/app_card.dart';
-import 'package:app_template/shared/widgets/app_file_card/app_file_card_style.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
+import 'package:flutter_bedrock/shared/widgets/app_file_card/app_file_card_style.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon_with_container/app_icon_with_container.dart';
 import 'package:flutter/material.dart';
 
-export 'package:app_template/shared/widgets/app_file_card/app_file_card_style.dart'
+export 'package:flutter_bedrock/shared/widgets/app_file_card/app_file_card_style.dart'
     show
         AppFileKind,
         appFileKindColor,

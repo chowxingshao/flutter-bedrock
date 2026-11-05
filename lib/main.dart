@@ -1,5 +1,5 @@
-import 'package:app_template/bootstrap.dart';
-import 'package:app_template/core/config/flavor.dart';
+import 'package:flutter_bedrock/bootstrap.dart';
+import 'package:flutter_bedrock/core/config/flavor.dart';
 
 /// Default entry point — defaults to the development flavor so a plain
 /// `flutter run` works. Prefer the explicit flavor entry points for clarity:

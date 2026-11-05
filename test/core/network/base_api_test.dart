@@ -1,6 +1,6 @@
-import 'package:app_template/core/error/app_exception.dart';
-import 'package:app_template/core/network/base_api.dart';
-import 'package:app_template/core/result/result.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

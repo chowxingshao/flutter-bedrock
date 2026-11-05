@@ -1,6 +1,6 @@
-import 'package:app_template/core/navigation/push_back_controller.dart';
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/core/navigation/push_back_controller.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

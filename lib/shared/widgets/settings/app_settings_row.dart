@@ -1,9 +1,9 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/app_pressable/app_pressable.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter/material.dart';
 
 enum _AppSettingsRowKind { info, navigation, action }

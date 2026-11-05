@@ -1,6 +1,6 @@
-import 'package:app_template/shared/theme/app_color_scheme.dart';
-import 'package:app_template/shared/theme/resources/app_colors.dart';
-import 'package:app_template/shared/theme/resources/app_text_styles.dart';
+import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 /// The app-wide font. Any Google Fonts family name works (e.g. 'Inter',

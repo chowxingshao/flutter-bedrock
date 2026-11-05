@@ -1,8 +1,8 @@
-import 'package:app_template/core/network/api_endpoints.dart';
-import 'package:app_template/core/network/base_api.dart';
-import 'package:app_template/core/result/result.dart';
-import 'package:app_template/core/utils/typedefs.dart';
-import 'package:app_template/features/_template/data/models/example_dto.dart';
+import 'package:flutter_bedrock/core/network/api_endpoints.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/features/_template/data/models/example_dto.dart';
 
 /// Talks to the backend for this feature, using [BaseApi] (never raw Dio).
 /// Returns DTOs wrapped in [Result]; the repository decides on caching and

@@ -1,6 +1,6 @@
-import 'package:app_template/shared/theme/resources/app_duration.dart';
-import 'package:app_template/shared/widgets/feedback/app_loading_indicator.dart';
-import 'package:app_template/shared/widgets/feedback/loading_overlay.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/loading_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

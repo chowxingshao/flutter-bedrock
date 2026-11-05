@@ -1,5 +1,5 @@
-import 'package:app_template/core/utils/typedefs.dart';
-import 'package:app_template/features/_template/domain/entities/example.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/features/_template/domain/entities/example.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'example_dto.freezed.dart';

@@ -1,9 +1,9 @@
-import 'package:app_template/features/_template/domain/entities/example.dart';
-import 'package:app_template/features/_template/presentation/controllers/example_controller.dart';
-import 'package:app_template/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
-import 'package:app_template/shared/widgets/lists/app_async_view.dart';
-import 'package:app_template/shared/widgets/lists/app_list_view.dart';
-import 'package:app_template/shared/widgets/states/app_empty_state.dart';
+import 'package:flutter_bedrock/features/_template/domain/entities/example.dart';
+import 'package:flutter_bedrock/features/_template/presentation/controllers/example_controller.dart';
+import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:flutter_bedrock/shared/widgets/lists/app_async_view.dart';
+import 'package:flutter_bedrock/shared/widgets/lists/app_list_view.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

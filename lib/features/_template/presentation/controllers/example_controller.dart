@@ -1,9 +1,9 @@
-import 'package:app_template/core/di/providers.dart';
-import 'package:app_template/core/result/result.dart';
-import 'package:app_template/features/_template/data/datasources/example_remote_data_source.dart';
-import 'package:app_template/features/_template/data/repositories/example_repository_impl.dart';
-import 'package:app_template/features/_template/domain/entities/example.dart';
-import 'package:app_template/features/_template/domain/repositories/example_repository.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/features/_template/data/datasources/example_remote_data_source.dart';
+import 'package:flutter_bedrock/features/_template/data/repositories/example_repository_impl.dart';
+import 'package:flutter_bedrock/features/_template/domain/entities/example.dart';
+import 'package:flutter_bedrock/features/_template/domain/repositories/example_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

@@ -1,11 +1,11 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter/material.dart';
 
 // Re-export the tone so callers get it from the menu (the public entry).
-export 'package:app_template/shared/theme/enums/app_tone.dart';
+export 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 
 /// One row in an [AppMenu]. Figma shows two states: a neutral **default**
 /// (leave [tone] null — inherits the ambient menu colours) and a red

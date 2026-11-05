@@ -1,4 +1,4 @@
-import 'package:app_template/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
 
 /// One frame from a Server-Sent Events stream that multiplexes several event
 /// types on a single connection (e.g. the chat stream, whose `event:` line is

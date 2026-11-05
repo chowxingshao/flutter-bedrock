@@ -1,6 +1,6 @@
-import 'package:app_template/core/di/providers.dart';
-import 'package:app_template/core/storage/key_value_store.dart';
-import 'package:app_template/shared/theme/app_color_scheme.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'color_scheme_controller.g.dart';

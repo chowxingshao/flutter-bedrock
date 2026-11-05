@@ -1,4 +1,4 @@
-import 'package:app_template/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 
 /// Remembered sign-in credentials, persisted in [SecureStorage] (platform
 /// keystore, encrypted at rest).

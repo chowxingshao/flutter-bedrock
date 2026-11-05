@@ -1,9 +1,9 @@
-import 'package:app_template/shared/widgets/app_badge/app_badge.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon_data.dart';
+import 'package:flutter_bedrock/shared/widgets/app_badge/app_badge.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon_data.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-export 'package:app_template/shared/widgets/app_icon/app_icon_data.dart'
+export 'package:flutter_bedrock/shared/widgets/app_icon/app_icon_data.dart'
     show AppGlyphData, AppIconData, AppImageData;
 
 /// The shape of the container drawn by [AppIconWithContainer].

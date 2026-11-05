@@ -25,7 +25,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.app_template"
+    namespace = "com.example.flutterbedrock"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -43,7 +43,7 @@ android {
     defaultConfig {
         // Change this to your own unique Application ID before your first
         // release — it is permanent once published. See docs/13-deployment.md.
-        applicationId = "com.example.app_template"
+        applicationId = "com.example.flutterbedrock"
         // FlutterFire (firebase_core) requires a minimum SDK of 23; 24 is a
         // slightly safer floor for plugins in general, so it's the effective
         // minimum here regardless of Flutter's own default.

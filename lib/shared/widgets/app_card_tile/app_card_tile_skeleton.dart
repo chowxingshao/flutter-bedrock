@@ -1,5 +1,5 @@
-import 'package:app_template/shared/theme/resources/app_radius.dart';
-import 'package:app_template/shared/widgets/app_card_tile/app_card_tile.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_radius.dart';
+import 'package:flutter_bedrock/shared/widgets/app_card_tile/app_card_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

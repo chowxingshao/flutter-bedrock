@@ -1,4 +1,4 @@
-import 'package:app_template/core/config/flavor.dart';
+import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Strongly-typed access to runtime configuration loaded from the active

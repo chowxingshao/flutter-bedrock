@@ -1,9 +1,9 @@
-import 'package:app_template/core/error/app_exception.dart';
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/widgets/feedback/app_content_transition.dart';
-import 'package:app_template/shared/widgets/feedback/skeleton.dart';
-import 'package:app_template/shared/widgets/lists/app_refreshable_center.dart';
-import 'package:app_template/shared/widgets/states/app_error_view.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_content_transition.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/skeleton.dart';
+import 'package:flutter_bedrock/shared/widgets/lists/app_refreshable_center.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_error_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

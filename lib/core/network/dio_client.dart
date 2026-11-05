@@ -1,9 +1,9 @@
-import 'package:app_template/core/config/env.dart';
-import 'package:app_template/core/logging/app_logger.dart';
-import 'package:app_template/core/network/interceptors/auth_interceptor.dart';
-import 'package:app_template/core/network/interceptors/error_interceptor.dart';
-import 'package:app_template/core/network/interceptors/logging_interceptor.dart';
-import 'package:app_template/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/config/env.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/network/interceptors/auth_interceptor.dart';
+import 'package:flutter_bedrock/core/network/interceptors/error_interceptor.dart';
+import 'package:flutter_bedrock/core/network/interceptors/logging_interceptor.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:dio/dio.dart';
 
 /// Builds the app's configured [Dio] instance.

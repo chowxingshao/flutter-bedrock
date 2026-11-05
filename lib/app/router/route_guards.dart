@@ -1,5 +1,5 @@
-import 'package:app_template/app/router/routes.dart';
-import 'package:app_template/core/session/session_manager.dart';
+import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:go_router/go_router.dart';
 
 /// Central redirect logic, driven by [SessionManager.status].

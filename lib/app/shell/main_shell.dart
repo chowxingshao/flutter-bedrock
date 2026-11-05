@@ -1,8 +1,8 @@
-import 'package:app_template/app/shell/tab_reentry.dart';
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/widgets/app_double_back_to_exit.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/layouts/app_bottom_navigation_bar/app_bottom_navigation_bar.dart';
+import 'package:flutter_bedrock/app/shell/tab_reentry.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/widgets/app_double_back_to_exit.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/layouts/app_bottom_navigation_bar/app_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

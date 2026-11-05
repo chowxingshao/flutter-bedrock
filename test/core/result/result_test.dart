@@ -1,5 +1,5 @@
-import 'package:app_template/core/error/app_exception.dart';
-import 'package:app_template/core/result/result.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

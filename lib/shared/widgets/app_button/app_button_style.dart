@@ -1,9 +1,9 @@
-import 'package:app_template/shared/theme/enums/app_shape.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_colors.dart';
-import 'package:app_template/shared/theme/resources/app_dimens.dart';
-import 'package:app_template/shared/theme/resources/app_text_styles.dart';
-import 'package:app_template/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_shape.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_text_styles.dart';
+import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter/material.dart';
 
 /// Per-size geometry for a button (Figma `AppButton` · size): height + horizontal

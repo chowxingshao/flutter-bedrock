@@ -1,4 +1,4 @@
-import 'package:app_template/core/di/providers.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The app-side session identity — deliberately minimal and backend-agnostic.

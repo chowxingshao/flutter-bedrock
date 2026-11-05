@@ -1,4 +1,4 @@
-import 'package:app_template/shared/utils/app_haptics.dart';
+import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 import 'package:flutter/material.dart';
 
 /// Fills at least the viewport height and vertically **centres** its [child],

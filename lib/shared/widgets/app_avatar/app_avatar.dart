@@ -1,17 +1,17 @@
-import 'package:app_template/shared/extensions/context_x.dart';
-import 'package:app_template/shared/theme/enums/app_chart_color.dart';
-import 'package:app_template/shared/theme/enums/app_size.dart';
-import 'package:app_template/shared/theme/enums/app_tone.dart';
-import 'package:app_template/shared/theme/resources/app_border_width.dart';
-import 'package:app_template/shared/theme/resources/app_icon_size.dart';
-import 'package:app_template/shared/theme/resources/app_radius.dart';
-import 'package:app_template/shared/theme/resources/app_spacing.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icon.dart';
-import 'package:app_template/shared/widgets/app_icon/app_icons.dart';
-import 'package:app_template/shared/widgets/app_pressable/app_pressable.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_chart_color.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
+import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_border_width.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_icon_size.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_radius.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/app_pressable/app_pressable.dart';
 import 'package:flutter/material.dart';
 
-export 'package:app_template/shared/theme/enums/app_size.dart';
+export 'package:flutter_bedrock/shared/theme/enums/app_size.dart';
 
 /// A circular avatar showing the person's [name] initials on a coloured circle,
 /// or their [imageUrl] photo when provided (it paints over the initials).
