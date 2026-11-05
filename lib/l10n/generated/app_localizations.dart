@@ -454,18 +454,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong'**
   String get errorTitle;
 
-  /// No description provided for @attendanceAdjustClockIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Clock-in time'**
-  String get attendanceAdjustClockIn;
-
-  /// No description provided for @attendanceScheduleStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get attendanceScheduleStart;
-
   /// No description provided for @leaveAttachmentsLabel.
   ///
   /// In en, this message translates to:
@@ -615,6 +603,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {name}'**
   String mediaPickerRemove(String name);
+
+  /// No description provided for @itemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsTitle;
+
+  /// No description provided for @itemsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get itemsNew;
+
+  /// No description provided for @itemsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get itemsEdit;
+
+  /// No description provided for @itemsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get itemsSearch;
+
+  /// No description provided for @itemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get itemsEmpty;
+
+  /// No description provided for @itemsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get itemsRetry;
+
+  /// No description provided for @itemsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get itemsName;
+
+  /// No description provided for @itemsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get itemsDescription;
+
+  /// No description provided for @itemsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get itemsStatus;
+
+  /// No description provided for @itemsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get itemsActive;
+
+  /// No description provided for @itemsArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get itemsArchived;
+
+  /// No description provided for @itemsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get itemsAll;
+
+  /// No description provided for @itemsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get itemsSave;
+
+  /// No description provided for @itemsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get itemsCancel;
+
+  /// No description provided for @itemsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get itemsDelete;
+
+  /// No description provided for @itemsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item?'**
+  String get itemsDeleteConfirm;
+
+  /// No description provided for @itemsNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name between 1 and 120 characters'**
+  String get itemsNameInvalid;
+
+  /// No description provided for @itemsDescriptionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 2000 characters'**
+  String get itemsDescriptionInvalid;
+
+  /// No description provided for @itemsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this request. Please try again.'**
+  String get itemsError;
+
+  /// No description provided for @itemsConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'An item with this name already exists.'**
+  String get itemsConflict;
+
+  /// No description provided for @itemsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get itemsMore;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get appearanceSystem;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
+  /// No description provided for @catalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Component catalog'**
+  String get catalogTitle;
+
+  /// No description provided for @catalogActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get catalogActions;
+
+  /// No description provided for @catalogInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get catalogInputs;
+
+  /// No description provided for @catalogSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get catalogSelection;
+
+  /// No description provided for @catalogSurfaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Surfaces'**
+  String get catalogSurfaces;
+
+  /// No description provided for @catalogNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get catalogNavigation;
+
+  /// No description provided for @catalogOverlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlays'**
+  String get catalogOverlays;
+
+  /// No description provided for @catalogFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get catalogFeedback;
+
+  /// No description provided for @catalogLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists and tables'**
+  String get catalogLists;
+
+  /// No description provided for @catalogAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get catalogAttachments;
+
+  /// No description provided for @catalogRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner radius'**
+  String get catalogRadius;
+
+  /// No description provided for @catalogBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Border width'**
+  String get catalogBorder;
+
+  /// No description provided for @catalogDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Density'**
+  String get catalogDensity;
+
+  /// No description provided for @catalogTextScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Text scale'**
+  String get catalogTextScale;
+
+  /// No description provided for @catalogRtl.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get catalogRtl;
+
+  /// No description provided for @catalogReducedMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get catalogReducedMotion;
+
+  /// No description provided for @catalogDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get catalogDisabled;
+
+  /// No description provided for @catalogLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get catalogLoading;
+
+  /// No description provided for @catalogSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get catalogSample;
+
+  /// No description provided for @catalogDialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open dialog'**
+  String get catalogDialog;
+
+  /// No description provided for @catalogSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open sheet'**
+  String get catalogSheet;
+
+  /// No description provided for @catalogSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get catalogSnackbar;
+
+  /// No description provided for @catalogDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get catalogDate;
+
+  /// No description provided for @catalogTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose time'**
+  String get catalogTime;
+
+  /// No description provided for @catalogRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date range'**
+  String get catalogRange;
+
+  /// No description provided for @catalogTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful information'**
+  String get catalogTooltip;
+
+  /// No description provided for @catalogAttachmentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable media integration in your app before picking files.'**
+  String get catalogAttachmentHelp;
+
+  /// No description provided for @authDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo authentication only. Use admin@example.com or viewer@example.com with demo1234.'**
+  String get authDemoNotice;
+
+  /// No description provided for @itemsForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to change items.'**
+  String get itemsForbidden;
+
+  /// No description provided for @catalogApi.
+  ///
+  /// In en, this message translates to:
+  /// **'API scenarios'**
+  String get catalogApi;
+
+  /// No description provided for @catalogDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (milliseconds)'**
+  String get catalogDelay;
 }
 
 class _AppLocalizationsDelegate

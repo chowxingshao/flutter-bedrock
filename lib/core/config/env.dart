@@ -1,13 +1,10 @@
+import 'package:flutter_bedrock/core/config/app_capabilities.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Strongly-typed access to runtime configuration loaded from the active
-/// `.env` file.
-///
-/// [Env.load] is called once during bootstrap with the selected [Flavor];
-/// afterwards the rest of the app reads values through the [Env.instance]
-/// getters rather than touching [dotenv] directly. This keeps key names in
-/// one place and gives us defaults + parsing in a single spot.
+enum ApiMode { mock, remote }
+
+/// Validated, non-secret application configuration.
 class Env {
   Env._({
     required this.flavor,
@@ -15,59 +12,94 @@ class Env {
     required this.connectTimeout,
     required this.receiveTimeout,
     required this.enableLogging,
+    required this.apiMode,
+    required this.capabilities,
   });
 
-  static Env? _instance;
-
-  /// The loaded environment. Throws if accessed before [load].
-  static Env get instance {
-    final env = _instance;
-    if (env == null) {
-      throw StateError('Env.load() must be called before Env.instance.');
+  factory Env.fromMap(Flavor flavor, Map<String, String> values) {
+    bool flag(String key, {required bool fallback}) {
+      final value = values[key];
+      if (value == null || value.isEmpty) return fallback;
+      return switch (value.toLowerCase()) {
+        'true' || '1' => true,
+        'false' || '0' => false,
+        _ => throw FormatException('$key must be true or false'),
+      };
     }
+
+    int timeout(String key) {
+      final raw = values[key];
+      if (raw == null) return 20000;
+      final value = int.tryParse(raw);
+      if (value == null || value <= 0) {
+        throw FormatException('$key must be positive');
+      }
+      return value;
+    }
+
+    final mode = switch (values['API_MODE'] ??
+        (flavor.isProd ? 'remote' : 'mock')) {
+      'mock' => ApiMode.mock,
+      'remote' => ApiMode.remote,
+      _ => throw const FormatException('API_MODE must be mock or remote'),
+    };
+    final env = Env._(
+      flavor: flavor,
+      apiBaseUrl:
+          values['API_BASE_URL'] ??
+          (mode == ApiMode.mock ? 'https://mock.bedrock.invalid' : ''),
+      connectTimeout: Duration(milliseconds: timeout('CONNECT_TIMEOUT_MS')),
+      receiveTimeout: Duration(milliseconds: timeout('RECEIVE_TIMEOUT_MS')),
+      enableLogging: flag('ENABLE_LOGGING', fallback: !flavor.isProd),
+      apiMode: mode,
+      capabilities: AppCapabilities(
+        auth: flag('ENABLE_AUTH', fallback: false),
+        push: flag('ENABLE_PUSH', fallback: false),
+        biometrics: flag('ENABLE_BIOMETRICS', fallback: false),
+        database: flag('ENABLE_DATABASE', fallback: false),
+        media: flag('ENABLE_MEDIA', fallback: false),
+      ),
+    );
+    env.validate();
     return env;
   }
 
-  /// The loaded environment, or `null` if [load] hasn't run yet — for the rare
-  /// caller that must degrade gracefully instead of throwing (e.g. mapping a
-  /// DTO in a unit test that didn't bootstrap).
+  static Env? _instance;
+  static Env get instance =>
+      _instance ?? (throw StateError('Env.load() must be called first.'));
   static Env? get maybeInstance => _instance;
-
   final Flavor flavor;
   final String apiBaseUrl;
   final Duration connectTimeout;
   final Duration receiveTimeout;
   final bool enableLogging;
+  final ApiMode apiMode;
+  final AppCapabilities capabilities;
 
-  /// Loads and parses the `.env` file for [flavor]. Safe to call once.
+  void validate() {
+    if (flavor.isProd && apiMode == ApiMode.mock) {
+      throw const FormatException('Production cannot use mock transport.');
+    }
+    if (capabilities.auth && apiMode == ApiMode.remote) {
+      throw const FormatException(
+        'Configure a real AuthRepository and its restoration policy before enabling remote auth.',
+      );
+    }
+    final uri = Uri.tryParse(apiBaseUrl);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        !{'https', 'http'}.contains(uri.scheme)) {
+      throw const FormatException(
+        'API_BASE_URL must be an absolute HTTP(S) URL.',
+      );
+    }
+    if (flavor.isProd && uri.scheme != 'https') {
+      throw const FormatException('Production API_BASE_URL must use HTTPS.');
+    }
+  }
+
   static Future<Env> load(Flavor flavor) async {
     await dotenv.load(fileName: flavor.envFileName);
-
-    _instance = Env._(
-      flavor: flavor,
-      apiBaseUrl: _string('API_BASE_URL', fallback: ''),
-      connectTimeout: Duration(
-        milliseconds: _int('CONNECT_TIMEOUT_MS', fallback: 20000),
-      ),
-      receiveTimeout: Duration(
-        milliseconds: _int('RECEIVE_TIMEOUT_MS', fallback: 20000),
-      ),
-      enableLogging: _bool('ENABLE_LOGGING', fallback: !flavor.isProd),
-    );
-    return _instance!;
-  }
-
-  static String _string(String key, {required String fallback}) {
-    final value = dotenv.maybeGet(key);
-    return (value == null || value.isEmpty) ? fallback : value;
-  }
-
-  static int _int(String key, {required int fallback}) =>
-      int.tryParse(dotenv.maybeGet(key) ?? '') ?? fallback;
-
-  static bool _bool(String key, {required bool fallback}) {
-    final value = dotenv.maybeGet(key)?.toLowerCase();
-    if (value == null) return fallback;
-    return value == 'true' || value == '1';
+    return _instance = Env.fromMap(flavor, dotenv.env);
   }
 }

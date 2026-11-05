@@ -188,12 +188,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorTitle => '出了点问题';
 
   @override
-  String get attendanceAdjustClockIn => '上班时间';
-
-  @override
-  String get attendanceScheduleStart => '开始';
-
-  @override
   String get leaveAttachmentsLabel => '附件（选填）';
 
   @override
@@ -313,4 +307,170 @@ class AppLocalizationsZh extends AppLocalizations {
   String mediaPickerRemove(String name) {
     return '移除$name';
   }
+
+  @override
+  String get itemsTitle => '物品';
+
+  @override
+  String get itemsNew => '新建物品';
+
+  @override
+  String get itemsEdit => '编辑物品';
+
+  @override
+  String get itemsSearch => '搜索物品';
+
+  @override
+  String get itemsEmpty => '暂无物品';
+
+  @override
+  String get itemsRetry => '重试';
+
+  @override
+  String get itemsName => '名称';
+
+  @override
+  String get itemsDescription => '描述';
+
+  @override
+  String get itemsStatus => '状态';
+
+  @override
+  String get itemsActive => '启用';
+
+  @override
+  String get itemsArchived => '已归档';
+
+  @override
+  String get itemsAll => '全部';
+
+  @override
+  String get itemsSave => '保存';
+
+  @override
+  String get itemsCancel => '取消';
+
+  @override
+  String get itemsDelete => '删除';
+
+  @override
+  String get itemsDeleteConfirm => '删除此物品？';
+
+  @override
+  String get itemsNameInvalid => '请输入1至120个字符的名称';
+
+  @override
+  String get itemsDescriptionInvalid => '请勿超过2000个字符';
+
+  @override
+  String get itemsError => '无法完成请求，请重试。';
+
+  @override
+  String get itemsConflict => '已存在同名物品。';
+
+  @override
+  String get itemsMore => '加载更多';
+
+  @override
+  String get appearanceSystem => '跟随系统';
+
+  @override
+  String get appearanceLight => '浅色';
+
+  @override
+  String get appearanceDark => '深色';
+
+  @override
+  String get catalogTitle => '组件目录';
+
+  @override
+  String get catalogActions => '操作';
+
+  @override
+  String get catalogInputs => '输入';
+
+  @override
+  String get catalogSelection => '选择';
+
+  @override
+  String get catalogSurfaces => '容器';
+
+  @override
+  String get catalogNavigation => '导航';
+
+  @override
+  String get catalogOverlays => '弹层';
+
+  @override
+  String get catalogFeedback => '反馈';
+
+  @override
+  String get catalogLists => '列表与表格';
+
+  @override
+  String get catalogAttachments => '附件';
+
+  @override
+  String get catalogRadius => '圆角';
+
+  @override
+  String get catalogBorder => '边框宽度';
+
+  @override
+  String get catalogDensity => '密度';
+
+  @override
+  String get catalogTextScale => '文字缩放';
+
+  @override
+  String get catalogRtl => '从右到左';
+
+  @override
+  String get catalogReducedMotion => '减少动态效果';
+
+  @override
+  String get catalogDisabled => '禁用';
+
+  @override
+  String get catalogLoading => '加载中';
+
+  @override
+  String get catalogSample => '示例';
+
+  @override
+  String get catalogDialog => '打开对话框';
+
+  @override
+  String get catalogSheet => '打开底部弹层';
+
+  @override
+  String get catalogSnackbar => '显示消息';
+
+  @override
+  String get catalogDate => '选择日期';
+
+  @override
+  String get catalogTime => '选择时间';
+
+  @override
+  String get catalogRange => '选择日期范围';
+
+  @override
+  String get catalogTooltip => '提示信息';
+
+  @override
+  String get catalogAttachmentHelp => '选择文件前，请在应用中启用媒体集成。';
+
+  @override
+  String get authDemoNotice =>
+      '仅用于演示。使用 admin@example.com 或 viewer@example.com，密码为 demo1234。';
+
+  @override
+  String get itemsForbidden => '您没有修改物品的权限。';
+
+  @override
+  String get catalogApi => 'API 场景';
+
+  @override
+  String get catalogDelay => '延迟（毫秒）';
 }

@@ -6,7 +6,8 @@
 enum Flavor {
   dev,
   staging,
-  prod;
+  prod
+  ;
 
   /// The `.env` asset filename for this flavor.
   String get envFileName => switch (this) {

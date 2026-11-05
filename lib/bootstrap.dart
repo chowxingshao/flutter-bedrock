@@ -1,24 +1,26 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/observers/app_provider_observer.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
-import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/demo/mock_backend.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
+import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Single, flavor-parameterised entry point used by every `main_*.dart`.
 ///
@@ -34,7 +36,7 @@ Future<void> bootstrap(Flavor flavor) async {
       WidgetsFlutterBinding.ensureInitialized();
 
       // House-timed defaults for every flutter_animate effect chain (the
-      // reveal-motion engine — see AppMotion / AppReveal). Individual effects
+      // reveal-motion engine â€” see AppMotion / AppReveal). Individual effects
       // may still override duration/curve, but the convention is not to.
       Animate.defaultDuration = AppDuration.moderate;
       Animate.defaultCurve = AppCurve.enter;
@@ -43,28 +45,18 @@ Future<void> bootstrap(Flavor flavor) async {
       // theme via the AnnotatedRegion in `app.dart`.
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
-      // Push is opt-in and guarded: this template ships no committed
-      // `google-services.json` / `GoogleService-Info.plist`, so
-      // `Firebase.initializeApp()` would throw without one. The app must run
-      // fine either way — add your own Firebase config to enable push.
-      try {
+      final env = await Env.load(flavor);
+      if (env.capabilities.push) {
         await Firebase.initializeApp();
         FirebaseMessaging.onBackgroundMessage(
           firebaseMessagingBackgroundHandler,
         );
-      } on Object catch (e) {
-        debugPrint('Push disabled (no Firebase config): $e');
       }
-
-      final env = await Env.load(flavor);
-      await configureDependencies(env);
-
-      // Mirror the API base URL into plain prefs so the FCM background isolate
-      // — which never loads `Env` — can run a tray notification action offline
-      // of the DI graph. See `notification_action_executor.dart`.
-      await (await SharedPreferences.getInstance()).setString(
-        PrefKeys.apiBaseUrl,
-        env.apiBaseUrl,
+      await configureDependencies(
+        env,
+        adapter: env.apiMode == ApiMode.mock
+            ? MockDioAdapter(MockBackend(requireAuth: env.capabilities.auth))
+            : null,
       );
 
       final logger = getIt<AppLogger>();
@@ -79,7 +71,12 @@ Future<void> bootstrap(Flavor flavor) async {
         return true;
       };
 
-      await getIt<SessionManager>().restore();
+      if (env.capabilities.auth && env.apiMode == ApiMode.mock) {
+        await DemoAuthRepository(
+          getIt<BaseApi>(),
+          getIt<SessionManager>(),
+        ).restore();
+      }
 
       runApp(
         ProviderScope(

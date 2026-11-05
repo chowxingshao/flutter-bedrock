@@ -193,12 +193,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTitle => 'Something went wrong';
 
   @override
-  String get attendanceAdjustClockIn => 'Clock-in time';
-
-  @override
-  String get attendanceScheduleStart => 'Start';
-
-  @override
   String get leaveAttachmentsLabel => 'Attachments (optional)';
 
   @override
@@ -324,4 +318,171 @@ class AppLocalizationsEn extends AppLocalizations {
   String mediaPickerRemove(String name) {
     return 'Remove $name';
   }
+
+  @override
+  String get itemsTitle => 'Items';
+
+  @override
+  String get itemsNew => 'New item';
+
+  @override
+  String get itemsEdit => 'Edit item';
+
+  @override
+  String get itemsSearch => 'Search items';
+
+  @override
+  String get itemsEmpty => 'No items yet';
+
+  @override
+  String get itemsRetry => 'Try again';
+
+  @override
+  String get itemsName => 'Name';
+
+  @override
+  String get itemsDescription => 'Description';
+
+  @override
+  String get itemsStatus => 'Status';
+
+  @override
+  String get itemsActive => 'Active';
+
+  @override
+  String get itemsArchived => 'Archived';
+
+  @override
+  String get itemsAll => 'All';
+
+  @override
+  String get itemsSave => 'Save';
+
+  @override
+  String get itemsCancel => 'Cancel';
+
+  @override
+  String get itemsDelete => 'Delete';
+
+  @override
+  String get itemsDeleteConfirm => 'Delete this item?';
+
+  @override
+  String get itemsNameInvalid => 'Enter a name between 1 and 120 characters';
+
+  @override
+  String get itemsDescriptionInvalid => 'Use at most 2000 characters';
+
+  @override
+  String get itemsError => 'Could not complete this request. Please try again.';
+
+  @override
+  String get itemsConflict => 'An item with this name already exists.';
+
+  @override
+  String get itemsMore => 'Load more';
+
+  @override
+  String get appearanceSystem => 'System';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get catalogTitle => 'Component catalog';
+
+  @override
+  String get catalogActions => 'Actions';
+
+  @override
+  String get catalogInputs => 'Inputs';
+
+  @override
+  String get catalogSelection => 'Selection';
+
+  @override
+  String get catalogSurfaces => 'Surfaces';
+
+  @override
+  String get catalogNavigation => 'Navigation';
+
+  @override
+  String get catalogOverlays => 'Overlays';
+
+  @override
+  String get catalogFeedback => 'Feedback';
+
+  @override
+  String get catalogLists => 'Lists and tables';
+
+  @override
+  String get catalogAttachments => 'Attachments';
+
+  @override
+  String get catalogRadius => 'Corner radius';
+
+  @override
+  String get catalogBorder => 'Border width';
+
+  @override
+  String get catalogDensity => 'Density';
+
+  @override
+  String get catalogTextScale => 'Text scale';
+
+  @override
+  String get catalogRtl => 'Right to left';
+
+  @override
+  String get catalogReducedMotion => 'Reduce motion';
+
+  @override
+  String get catalogDisabled => 'Disabled';
+
+  @override
+  String get catalogLoading => 'Loading';
+
+  @override
+  String get catalogSample => 'Example';
+
+  @override
+  String get catalogDialog => 'Open dialog';
+
+  @override
+  String get catalogSheet => 'Open sheet';
+
+  @override
+  String get catalogSnackbar => 'Show message';
+
+  @override
+  String get catalogDate => 'Choose date';
+
+  @override
+  String get catalogTime => 'Choose time';
+
+  @override
+  String get catalogRange => 'Choose date range';
+
+  @override
+  String get catalogTooltip => 'Helpful information';
+
+  @override
+  String get catalogAttachmentHelp =>
+      'Enable media integration in your app before picking files.';
+
+  @override
+  String get authDemoNotice =>
+      'Demo authentication only. Use admin@example.com or viewer@example.com with demo1234.';
+
+  @override
+  String get itemsForbidden => 'You do not have permission to change items.';
+
+  @override
+  String get catalogApi => 'API scenarios';
+
+  @override
+  String get catalogDelay => 'Delay (milliseconds)';
 }

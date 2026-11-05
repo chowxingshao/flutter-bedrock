@@ -1,15 +1,14 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/network/dio_client.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
-import 'package:flutter_bedrock/core/session/credential_store.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/app_database.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
 /// Global service locator. Holds long-lived infrastructure singletons (Dio,
@@ -21,37 +20,43 @@ import 'package:get_it/get_it.dart';
 final GetIt getIt = GetIt.instance;
 
 /// Registers all singletons. Call once during bootstrap, after [Env.load].
-Future<void> configureDependencies(Env env) async {
+Future<void> configureDependencies(
+  Env env, {
+  HttpClientAdapter? adapter,
+}) async {
   getIt
     ..registerSingleton<Env>(env)
     ..registerSingleton<AppLogger>(AppLogger())
-    ..registerSingleton<SecureStorage>(SecureStorage())
-    ..registerSingleton<AppDatabase>(AppDatabase());
+    ..registerSingleton<SecureStorage>(SecureStorage());
+  if (env.capabilities.database) {
+    getIt.registerSingleton<AppDatabase>(AppDatabase());
+  }
 
   // Async-initialised singletons.
   final keyValueStore = await KeyValueStore.create();
   getIt.registerSingleton<KeyValueStore>(keyValueStore);
 
   final sessionManager = SessionManager(getIt<SecureStorage>());
-  getIt
-    ..registerSingleton<SessionManager>(sessionManager)
-    ..registerSingleton<CredentialStore>(
-      CredentialStore(getIt<SecureStorage>()),
-    )
-    ..registerSingleton<BiometricService>(BiometricService());
+  getIt.registerSingleton<SessionManager>(sessionManager);
+  if (env.capabilities.biometrics) {
+    getIt.registerSingleton<BiometricService>(BiometricService());
+  }
 
   getIt
     ..registerSingleton<Dio>(
       buildDio(
         env: env,
+        adapter: adapter,
         sessionManager: sessionManager,
         logger: getIt<AppLogger>(),
       ),
     )
-    ..registerSingleton<BaseApi>(BaseApi(getIt<Dio>()))
-    ..registerSingleton<PushNotificationService>(
+    ..registerSingleton<BaseApi>(BaseApi(getIt<Dio>()));
+  if (env.capabilities.push) {
+    getIt.registerSingleton<PushNotificationService>(
       PushNotificationService(getIt<AppLogger>()),
     );
+  }
 
   // Feature repositories are registered here as features are added, e.g.:
   //   getIt.registerLazySingleton<ExampleRepository>(
@@ -61,6 +66,8 @@ Future<void> configureDependencies(Env env) async {
 
 /// Disposes singletons that hold native resources. Call on app shutdown.
 Future<void> disposeDependencies() async {
-  await getIt<AppDatabase>().close();
+  if (getIt.isRegistered<Dio>()) getIt<Dio>().close(force: true);
+  if (getIt.isRegistered<SessionManager>()) getIt<SessionManager>().dispose();
+  if (getIt.isRegistered<AppDatabase>()) await getIt<AppDatabase>().close();
   await getIt.reset();
 }

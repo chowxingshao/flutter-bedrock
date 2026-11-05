@@ -44,16 +44,16 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Environment overrides — committed .env.dev/.staging/.prod hold non-secret
+# Environment overrides â€” committed .env.dev/.staging/.prod hold non-secret
 # config only. Keep a machine-local override (with any secrets) out of
 # version control.
 .env.local
 *.env.local
 
-# Claude Code local settings — not part of the shipped template.
+# Claude Code local settings â€” not part of the shipped template.
 .claude/
 
-# Secrets — never commit real signing/push config. Add your own locally.
+# Secrets â€” never commit real signing/push config. Add your own locally.
 android/app/upload-keystore.jks
 android/key.properties
 **/google-services.json
@@ -67,4 +67,8 @@ ios/ExportOptions.plist
 *.p12
 *.cer
 
-# Note: CLAUDE.md is intentionally NOT ignored — it ships with the template.
+# Note: CLAUDE.md is intentionally NOT ignored â€” it ships with the template.
+
+# Local execution evidence and tooling caches
+.superpowers/
+.tool-cache/

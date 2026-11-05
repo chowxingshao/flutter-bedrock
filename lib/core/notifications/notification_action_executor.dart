@@ -9,11 +9,11 @@
 import 'dart:convert';
 import 'dart:ui' show DartPluginRegistrant;
 
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bedrock/core/notifications/notification_action_catalog.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

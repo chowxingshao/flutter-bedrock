@@ -1,6 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
-import 'package:flutter/foundation.dart';
 
 /// High-level authentication state of the app.
 enum AuthStatus {
@@ -29,10 +29,8 @@ enum AuthStatus {
 /// - Extends [ChangeNotifier] so it can be used directly as GoRouter's
 ///   `refreshListenable`, driving auth-based redirects.
 ///
-/// This template ships **no auth repository** — the login/forgot-password/
-/// otp/reset-password screens are UI scaffolding only. The login screen calls
-/// [markAuthenticated] directly with a placeholder [CurrentUser] so the guard
-/// flow (splash → login → shell) runs end-to-end without a backend.
+/// AuthRepository owns backend-specific sign-in/restoration policy. SessionManager
+/// stores its resolved identity; no passwords are persisted.
 class SessionManager extends ChangeNotifier {
   SessionManager(this._secureStorage);
 
@@ -93,13 +91,13 @@ class SessionManager extends ChangeNotifier {
 
   /// Clears the session (sign-out) and notifies listeners.
   ///
-  /// Only the session token + in-memory user are cleared — remembered
-  /// credentials (see `CredentialStore`) survive, so biometric quick-login
-  /// still works after signing out.
+  /// Clears the session and any legacy remembered credentials.
   Future<void> signOut() async {
     _sessionToken = null;
     _currentUser = null;
     await _secureStorage.delete(SecureStorageKeys.sessionToken);
+    await _secureStorage.delete(SecureStorageKeys.savedPassword);
+    await _secureStorage.delete(SecureStorageKeys.savedEmail);
     _status = AuthStatus.unauthenticated;
     notifyListeners();
   }

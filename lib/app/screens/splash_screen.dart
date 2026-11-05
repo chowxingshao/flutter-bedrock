@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/splash_gate.dart';
 import 'package:flutter_bedrock/shared/theme/color_scheme_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 

@@ -11,7 +11,7 @@ part 'app_database.g.dart';
 /// tables alongside this one and bump [AppDatabase.schemaVersion] with a
 /// migration.
 class CacheEntries extends Table {
-  /// Logical cache key (e.g. `profile`, `attendance:2026-06`).
+  /// Logical cache key (e.g. `profile`, `items:page:1`).
   TextColumn get key => text()();
 
   /// Raw cached payload, typically JSON-encoded.

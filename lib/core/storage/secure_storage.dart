@@ -12,13 +12,12 @@ abstract final class SecureStorageKeys {
   /// The opaque session token persisted by [SessionManager]. Swap this out —
   /// or add more keys alongside it (refresh token, expiry, …) — once you know
   /// your backend's token model.
-  static const sessionToken = 'session_token';
+  static const sessionToken = 'flutter_bedrock.session_token';
 
   /// Remembered sign-in email (saved after a successful login, for prefill).
   static const savedEmail = 'saved_email';
 
-  /// Remembered password, used for biometric quick re-login. Kept across
-  /// session expiry; cleared on explicit sign-out.
+  /// Legacy password key, retained only to delete obsolete credentials.
   static const savedPassword = 'saved_password';
 }
 

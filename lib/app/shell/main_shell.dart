@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/shell/tab_reentry.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/widgets/app_double_back_to_exit.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_bottom_navigation_bar/app_bottom_navigation_bar.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -42,7 +42,7 @@ class MainShell extends ConsumerWidget {
             );
           },
           items: [
-            AppBottomNavItem(icon: AppIcons.home, label: l10n.tabHome),
+            AppBottomNavItem(icon: AppIcons.home, label: l10n.itemsTitle),
             AppBottomNavItem(icon: AppIcons.settings, label: l10n.tabSettings),
           ],
         ),

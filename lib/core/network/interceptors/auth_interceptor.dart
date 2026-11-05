@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
 
 /// Attaches the bearer token to outgoing requests when a session exists.
 ///

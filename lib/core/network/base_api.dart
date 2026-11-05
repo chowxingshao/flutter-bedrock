@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/error/error_mapper.dart';
 import 'package:flutter_bedrock/core/network/sse_event.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
-import 'package:dio/dio.dart';
 
 /// A thin, testable abstraction over [Dio] that every remote data source uses
 /// instead of touching Dio directly.

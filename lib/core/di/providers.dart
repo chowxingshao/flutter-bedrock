@@ -3,7 +3,6 @@ import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
-import 'package:flutter_bedrock/core/session/credential_store.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/app_database.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
@@ -20,10 +19,6 @@ final loggerProvider = Provider<AppLogger>((ref) => getIt<AppLogger>());
 
 final sessionManagerProvider = Provider<SessionManager>(
   (ref) => getIt<SessionManager>(),
-);
-
-final credentialStoreProvider = Provider<CredentialStore>(
-  (ref) => getIt<CredentialStore>(),
 );
 
 final biometricServiceProvider = Provider<BiometricService>(

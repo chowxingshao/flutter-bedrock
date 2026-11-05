@@ -194,12 +194,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get errorTitle => 'Sesuatu telah berlaku';
 
   @override
-  String get attendanceAdjustClockIn => 'Masa daftar masuk';
-
-  @override
-  String get attendanceScheduleStart => 'Mula';
-
-  @override
   String get leaveAttachmentsLabel => 'Lampiran (pilihan)';
 
   @override
@@ -319,4 +313,173 @@ class AppLocalizationsMs extends AppLocalizations {
   String mediaPickerRemove(String name) {
     return 'Alih keluar $name';
   }
+
+  @override
+  String get itemsTitle => 'Item';
+
+  @override
+  String get itemsNew => 'Item baharu';
+
+  @override
+  String get itemsEdit => 'Edit item';
+
+  @override
+  String get itemsSearch => 'Cari item';
+
+  @override
+  String get itemsEmpty => 'Belum ada item';
+
+  @override
+  String get itemsRetry => 'Cuba lagi';
+
+  @override
+  String get itemsName => 'Nama';
+
+  @override
+  String get itemsDescription => 'Penerangan';
+
+  @override
+  String get itemsStatus => 'Status';
+
+  @override
+  String get itemsActive => 'Aktif';
+
+  @override
+  String get itemsArchived => 'Diarkibkan';
+
+  @override
+  String get itemsAll => 'Semua';
+
+  @override
+  String get itemsSave => 'Simpan';
+
+  @override
+  String get itemsCancel => 'Batal';
+
+  @override
+  String get itemsDelete => 'Padam';
+
+  @override
+  String get itemsDeleteConfirm => 'Padam item ini?';
+
+  @override
+  String get itemsNameInvalid => 'Masukkan nama antara 1 hingga 120 aksara';
+
+  @override
+  String get itemsDescriptionInvalid => 'Gunakan paling banyak 2000 aksara';
+
+  @override
+  String get itemsError =>
+      'Permintaan tidak dapat diselesaikan. Sila cuba lagi.';
+
+  @override
+  String get itemsConflict => 'Item dengan nama ini sudah wujud.';
+
+  @override
+  String get itemsMore => 'Muat lagi';
+
+  @override
+  String get appearanceSystem => 'Sistem';
+
+  @override
+  String get appearanceLight => 'Cerah';
+
+  @override
+  String get appearanceDark => 'Gelap';
+
+  @override
+  String get catalogTitle => 'Katalog komponen';
+
+  @override
+  String get catalogActions => 'Tindakan';
+
+  @override
+  String get catalogInputs => 'Input';
+
+  @override
+  String get catalogSelection => 'Pilihan';
+
+  @override
+  String get catalogSurfaces => 'Permukaan';
+
+  @override
+  String get catalogNavigation => 'Navigasi';
+
+  @override
+  String get catalogOverlays => 'Dialog dan helaian';
+
+  @override
+  String get catalogFeedback => 'Maklum balas';
+
+  @override
+  String get catalogLists => 'Senarai dan jadual';
+
+  @override
+  String get catalogAttachments => 'Lampiran';
+
+  @override
+  String get catalogRadius => 'Jejari sudut';
+
+  @override
+  String get catalogBorder => 'Lebar sempadan';
+
+  @override
+  String get catalogDensity => 'Kepadatan';
+
+  @override
+  String get catalogTextScale => 'Skala teks';
+
+  @override
+  String get catalogRtl => 'Kanan ke kiri';
+
+  @override
+  String get catalogReducedMotion => 'Kurangkan gerakan';
+
+  @override
+  String get catalogDisabled => 'Dilumpuhkan';
+
+  @override
+  String get catalogLoading => 'Memuatkan';
+
+  @override
+  String get catalogSample => 'Contoh';
+
+  @override
+  String get catalogDialog => 'Buka dialog';
+
+  @override
+  String get catalogSheet => 'Buka helaian';
+
+  @override
+  String get catalogSnackbar => 'Papar mesej';
+
+  @override
+  String get catalogDate => 'Pilih tarikh';
+
+  @override
+  String get catalogTime => 'Pilih masa';
+
+  @override
+  String get catalogRange => 'Pilih julat tarikh';
+
+  @override
+  String get catalogTooltip => 'Maklumat berguna';
+
+  @override
+  String get catalogAttachmentHelp =>
+      'Aktifkan integrasi media sebelum memilih fail.';
+
+  @override
+  String get authDemoNotice =>
+      'Pengesahan demo sahaja. Gunakan admin@example.com atau viewer@example.com dengan demo1234.';
+
+  @override
+  String get itemsForbidden =>
+      'Anda tidak mempunyai kebenaran untuk mengubah item.';
+
+  @override
+  String get catalogApi => 'Senario API';
+
+  @override
+  String get catalogDelay => 'Lengah (milisaat)';
 }

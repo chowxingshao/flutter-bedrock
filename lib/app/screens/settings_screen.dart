@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
+import 'package:flutter_bedrock/core/session/current_user.dart';
+import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
+import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Minimal preferences; branding is a developer configuration, not a product feature.
 class SettingsScreen extends ConsumerWidget {
@@ -11,6 +17,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final user = ref.watch(currentUserProvider);
     final mode = ref.watch(themeModeControllerProvider);
     final locale = ref.watch(localeControllerProvider);
     return AppScaffold(
@@ -54,7 +61,19 @@ class SettingsScreen extends ConsumerWidget {
                 .read(localeControllerProvider.notifier)
                 .setLocale(value == 'system' ? null : Locale(value!)),
           ),
-
+          if (Env.maybeInstance?.capabilities.auth ?? false) ...[
+            const SizedBox(height: 24),
+            AppButton(
+              label: user == null ? l.loginSignIn : l.logout,
+              onPressed: () async {
+                if (user == null) {
+                  await context.push<void>(Routes.login);
+                } else {
+                  await ref.read(authRepositoryProvider).signOut();
+                }
+              },
+            ),
+          ],
         ],
       ),
     );

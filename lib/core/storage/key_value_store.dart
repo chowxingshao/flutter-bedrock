@@ -2,15 +2,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Keys used in the key-value store. Centralised to avoid typos/collisions.
 abstract final class PrefKeys {
-  static const localeCode = 'locale_code';
-  static const themeColor = 'theme_color';
-  static const appFont = 'app_font';
-  static const onboardingComplete = 'onboarding_complete';
+  static const localeCode = 'flutter_bedrock.locale_code';
+  static const themeColor = 'flutter_bedrock.theme_color';
+  static const appFont = 'flutter_bedrock.app_font';
+  static const onboardingComplete = 'flutter_bedrock.onboarding_complete';
 
   /// The resolved API base URL, mirrored here at startup so the FCM background
   /// isolate — which has no loaded `Env` — can build requests when running a
   /// notification action from the tray. See `notification_action_executor.dart`.
-  static const apiBaseUrl = 'api_base_url';
+  static const apiBaseUrl = 'flutter_bedrock.api_base_url';
 }
 
 /// Lightweight wrapper over [SharedPreferences] for small, non-sensitive

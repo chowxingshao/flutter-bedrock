@@ -16,8 +16,13 @@ TalkerDioLogger buildLoggingInterceptor({
     settings: TalkerDioLoggerSettings(
       enabled: enabled,
       printRequestHeaders: true,
+      // Bodies may contain credentials, tokens or personal data in any endpoint.
+      printRequestData: false,
+      printResponseData: false,
+      printErrorData: false,
+      printErrorHeaders: false,
       // Never log the bearer token.
-      hiddenHeaders: {'Authorization'},
+      hiddenHeaders: {'Authorization', 'Cookie', 'Set-Cookie', 'X-Api-Key'},
       responseDataConverter: _summarizeResponseData,
     ),
   );

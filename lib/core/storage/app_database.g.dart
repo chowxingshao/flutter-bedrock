@@ -107,7 +107,7 @@ class $CacheEntriesTable extends CacheEntries
 }
 
 class CacheEntry extends DataClass implements Insertable<CacheEntry> {
-  /// Logical cache key (e.g. `profile`, `attendance:2026-06`).
+  /// Logical cache key (e.g. `profile`, `items:page:1`).
   final String key;
 
   /// Raw cached payload, typically JSON-encoded.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
@@ -31,7 +32,11 @@ class _AppState extends ConsumerState<App> {
     // outside the widget tree (e.g. a background isolate handling a
     // notification action) may have changed it since the app paused.
     _lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(ref.read(sessionManagerProvider).reload()),
+      onResume: () {
+        if (Env.maybeInstance?.capabilities.auth ?? false) {
+          unawaited(ref.read(sessionManagerProvider).reload());
+        }
+      },
     );
   }
 

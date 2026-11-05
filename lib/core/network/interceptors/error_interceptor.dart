@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/core/error/error_mapper.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/core/error/error_mapper.dart';
 
 /// Converts transport-level [DioException]s into the app's typed
 /// `AppException` and stashes it on [DioException.error].

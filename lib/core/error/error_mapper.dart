@@ -1,5 +1,5 @@
-import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
 
 /// Translates low-level [DioException]s into the app's typed [AppException]
 /// hierarchy. This is the single place that knows about HTTP/transport
