@@ -35,7 +35,6 @@ const _allowList = <String>{};
 /// Directory prefixes that are intentionally unreferenced.
 const _allowDirPrefixes = <String>[
   // Copy-to-scaffold feature template — never imported by the live app.
-  'lib/features/_template/',
 ];
 
 final _directiveRe = RegExp(
