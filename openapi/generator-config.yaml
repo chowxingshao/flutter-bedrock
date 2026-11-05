@@ -1,0 +1,8 @@
+pubName: bedrock_api
+pubVersion: 0.1.0
+pubPublishTo: none
+serializationLibrary: json_serializable
+finalProperties: true
+enumUnknownDefaultCase: true
+hideGenerationTimestamp: true
+skipCopyWith: true
