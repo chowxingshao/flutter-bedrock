@@ -7,7 +7,7 @@ import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
 /// Reveals a subtree on mount: a fade + a small rise, house-timed. Fire and
 /// forget — plays once to completion and stays put across rebuilds. For
 /// *response* motion (press, counters) that must retarget mid-flight, use
-/// Motor (`AppPressable`, `AppAnimatedNumber`) instead — this is `flutter_animate`'s
+/// Motor (`AppPressable`, `SingleMotionBuilder`) instead — this is `flutter_animate`'s
 /// home, for a fixed timeline played once on a trigger.
 ///
 /// ```dart
@@ -19,7 +19,7 @@ import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
 /// ```
 ///
 /// **Not inside a `ListView.builder` row** — a recycled element re-reveals on
-/// scroll-in (the same recycling hazard as `AppAnimatedNumber`). Use it on
+/// scroll-in (recycled elements restart mount effects). Use it on
 /// finite/above-the-fold content, or on the children of a bounded
 /// `Column`/`Wrap`.
 class AppReveal extends StatelessWidget {

@@ -7,6 +7,9 @@ import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_text_area.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,7 +115,7 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
                     : null,
               ),
               const SizedBox(height: 16),
-              AppTextField(
+              AppTextArea(
                 controller: _description,
                 label: l.itemsDescription,
                 enabled: !_saving,
@@ -126,15 +129,12 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
                     : null,
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                initialValue: _status,
-                decoration: InputDecoration(labelText: l.itemsStatus),
+              AppDropdownField<String>(
+                value: _status,
+                label: l.itemsStatus,
                 items: [
-                  DropdownMenuItem(value: 'active', child: Text(l.itemsActive)),
-                  DropdownMenuItem(
-                    value: 'archived',
-                    child: Text(l.itemsArchived),
-                  ),
+                  AppDropdownItem(value: 'active', label: l.itemsActive),
+                  AppDropdownItem(value: 'archived', label: l.itemsArchived),
                 ],
                 onChanged: _saving
                     ? null
@@ -177,7 +177,7 @@ class ItemEditRoute extends ConsumerWidget {
       .when(
         loading: () => AppScaffold(
           title: context.l10n.itemsEdit,
-          body: const Center(child: CircularProgressIndicator()),
+          body: const AppLoadingIndicator(),
         ),
         error: (_, _) => AppScaffold(
           title: context.l10n.itemsEdit,

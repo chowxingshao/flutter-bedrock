@@ -7,6 +7,7 @@ import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,22 +25,16 @@ class SettingsScreen extends ConsumerWidget {
       title: l.settingsTitle,
       body: ListView(
         children: [
-          DropdownButtonFormField<ThemeMode>(
-            initialValue: mode,
-            decoration: InputDecoration(labelText: l.settingsTheme),
+          AppDropdownField<ThemeMode>(
+            value: mode,
+            label: l.settingsTheme,
             items: [
-              DropdownMenuItem(
+              AppDropdownItem(
                 value: ThemeMode.system,
-                child: Text(l.appearanceSystem),
+                label: l.appearanceSystem,
               ),
-              DropdownMenuItem(
-                value: ThemeMode.light,
-                child: Text(l.appearanceLight),
-              ),
-              DropdownMenuItem(
-                value: ThemeMode.dark,
-                child: Text(l.appearanceDark),
-              ),
+              AppDropdownItem(value: ThemeMode.light, label: l.appearanceLight),
+              AppDropdownItem(value: ThemeMode.dark, label: l.appearanceDark),
             ],
             onChanged: (value) {
               if (value != null) {
@@ -48,14 +43,14 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 24),
-          DropdownButtonFormField<String>(
-            initialValue: locale?.languageCode ?? 'system',
-            decoration: InputDecoration(labelText: l.settingsLanguage),
+          AppDropdownField<String>(
+            value: locale?.languageCode ?? 'system',
+            label: l.settingsLanguage,
             items: [
-              DropdownMenuItem(value: 'system', child: Text(l.languageSystem)),
-              DropdownMenuItem(value: 'en', child: Text(l.languageEnglish)),
-              DropdownMenuItem(value: 'ms', child: Text(l.languageMalay)),
-              DropdownMenuItem(value: 'zh', child: Text(l.languageChinese)),
+              AppDropdownItem(value: 'system', label: l.languageSystem),
+              AppDropdownItem(value: 'en', label: l.languageEnglish),
+              AppDropdownItem(value: 'ms', label: l.languageMalay),
+              AppDropdownItem(value: 'zh', label: l.languageChinese),
             ],
             onChanged: (value) => ref
                 .read(localeControllerProvider.notifier)

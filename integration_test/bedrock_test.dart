@@ -11,6 +11,7 @@ import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -90,7 +91,7 @@ void main() {
     await tap(
       tester,
       find.byWidgetPredicate(
-        (widget) => widget is DropdownButtonFormField<ThemeMode>,
+        (widget) => widget is AppDropdownField<ThemeMode>,
       ),
     );
     await tap(tester, find.text('Dark').last);
@@ -101,7 +102,7 @@ void main() {
     await tap(
       tester,
       find.byWidgetPredicate(
-        (widget) => widget is DropdownButtonFormField<String>,
+        (widget) => widget is AppDropdownField<String>,
       ),
     );
     await tap(tester, find.text('Chinese').last);

@@ -7,6 +7,6 @@ enum CatalogSection {
   overlays,
   feedback,
   lists,
-  attachments,
+  motion,
   api,
 }

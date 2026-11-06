@@ -3,7 +3,14 @@ import 'package:flutter_bedrock/features/items/presentation/controllers/items_co
 import 'package:flutter_bedrock/features/items/presentation/screens/item_detail_screen.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
+import 'package:flutter_bedrock/shared/widgets/app_list_tile/app_list_tile.dart';
+import 'package:flutter_bedrock/shared/widgets/app_search/app_search_bar.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_progress_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_empty_state.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,25 +36,22 @@ class ItemsScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 16),
-            TextField(
-              decoration: InputDecoration(labelText: l.itemsSearch),
+            AppSearchBar(
+              hintText: l.itemsSearch,
+              initialValue: state.query.search,
               onChanged: (value) => controller.setQuery(
                 search: value,
                 status: state.query.status,
               ),
             ),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: state.query.status ?? 'all',
-              decoration: InputDecoration(labelText: l.itemsStatus),
+            AppDropdownField<String>(
+              value: state.query.status ?? 'all',
+              label: l.itemsStatus,
               items: [
-                DropdownMenuItem(value: 'all', child: Text(l.itemsAll)),
-                DropdownMenuItem(value: 'active', child: Text(l.itemsActive)),
-                DropdownMenuItem(
-                  value: 'archived',
-                  child: Text(l.itemsArchived),
-                ),
+                AppDropdownItem(value: 'all', label: l.itemsAll),
+                AppDropdownItem(value: 'active', label: l.itemsActive),
+                AppDropdownItem(value: 'archived', label: l.itemsArchived),
               ],
               onChanged: (value) => controller.setQuery(
                 search: state.query.search,
@@ -55,31 +59,30 @@ class ItemsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
-            if (state.loading) const LinearProgressIndicator(),
-            if (state.error != null) ...[
-              Text(l.itemsError),
-              AppButton(label: l.itemsRetry, onPressed: controller.refresh),
-            ],
+            if (state.loading) const AppProgressIndicator(),
+            if (state.error != null)
+              AppErrorView(message: l.itemsError, onRetry: controller.refresh),
             if (!state.loading && state.error == null && state.items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(l.itemsEmpty),
-              ),
+              AppEmptyState(title: l.itemsEmpty),
             for (final item in state.items)
-              Card(
-                child: ListTile(
-                  title: Text(item.name),
-                  subtitle: Text(
-                    item.status == 'active' ? l.itemsActive : l.itemsArchived,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  padding: EdgeInsets.zero,
+                  child: AppListTile(
+                    title: item.name,
+                    subtitle: item.status == 'active'
+                        ? l.itemsActive
+                        : l.itemsArchived,
+                    onTap: () async {
+                      await Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => ItemDetailScreen(id: item.id),
+                        ),
+                      );
+                      await controller.refresh();
+                    },
                   ),
-                  onTap: () async {
-                    await Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => ItemDetailScreen(id: item.id),
-                      ),
-                    );
-                    await controller.refresh();
-                  },
                 ),
               ),
             if (state.items.length < state.total)

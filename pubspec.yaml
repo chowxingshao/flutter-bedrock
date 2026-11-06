@@ -58,10 +58,9 @@ dependencies:
   hugeicons: ^1.1.7
   # Biometric (fingerprint / Face ID) authentication for quick re-login.
   local_auth: ^2.3.0
-  # Image + video selection for AppMediaPicker (the shared attachment picker behind
-  # multipart uploads).
+  # Optional native image/video selection utilities; consumers own their picker UI.
   image_picker: ^1.1.2
-  # Document/file picking (PDF/etc.) — AppMediaPicker's allowFiles mode.
+  # Optional native document/file picking (PDF/etc.).
   file_picker: ^12.2.0
   # Opens attachment URLs (PDF/video/doc/etc.) in the device's default handler,
   # for media the app can't render inline. See shared/utils/open_media.dart.

@@ -408,9 +408,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catalogLists => '列表与表格';
 
   @override
-  String get catalogAttachments => '附件';
-
-  @override
   String get catalogRadius => '圆角';
 
   @override
@@ -459,9 +456,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catalogTooltip => '提示信息';
 
   @override
-  String get catalogAttachmentHelp => '选择文件前，请在应用中启用媒体集成。';
-
-  @override
   String get authDemoNotice =>
       '仅用于演示。使用 admin@example.com 或 viewer@example.com，密码为 demo1234。';
 
@@ -479,4 +473,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scrollToTop => '滚动到顶部';
+
+  @override
+  String get catalogMotion => '动效';
+
+  @override
+  String get catalogMotionHelp => '使用共享动效引擎构建弹簧、数值和入场动画。减少动态效果模式会跳过动画。';
+
+  @override
+  String get catalogAnimate => '播放动画';
 }

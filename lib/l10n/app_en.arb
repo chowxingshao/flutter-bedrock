@@ -180,7 +180,6 @@
   "catalogOverlays": "Overlays",
   "catalogFeedback": "Feedback",
   "catalogLists": "Lists and tables",
-  "catalogAttachments": "Attachments",
   "catalogRadius": "Corner radius",
   "catalogBorder": "Border width",
   "catalogDensity": "Density",
@@ -197,11 +196,13 @@
   "catalogTime": "Choose time",
   "catalogRange": "Choose date range",
   "catalogTooltip": "Helpful information",
-  "catalogAttachmentHelp": "Enable media integration in your app before picking files.",
   "authDemoNotice": "Demo authentication only. Use admin@example.com or viewer@example.com with demo1234.",
   "itemsForbidden": "You do not have permission to change items.",
   "catalogApi": "API scenarios",
   "catalogDelay": "Delay (milliseconds)",
   "itemsFieldInvalid": "The server could not accept this value.",
-  "scrollToTop": "Scroll to top"
+  "scrollToTop": "Scroll to top",
+  "catalogMotion": "Motion",
+  "catalogMotionHelp": "Build your own spring, value and entrance animations with the shared motion engine. Reduced motion skips the animation.",
+  "catalogAnimate": "Animate"
 }

@@ -19,7 +19,7 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 /// there is text) are built in; clearing empties the field and fires
 /// `onChanged('')` immediately. Pass [onFilterPressed] to add a filter icon
 /// after the clear button — the chip row for the filters it opens is a
-/// sibling widget, `AppFilterChipsBar`, placed directly below.
+/// sibling row of shared `AppFilterChip` controls, placed directly below.
 ///
 /// On mount it also fires [onChanged] once with its (usually empty) initial
 /// term. List feed controllers often outlive the screen — e.g. the announcements
@@ -78,7 +78,7 @@ class AppSearchBar extends StatefulWidget {
   final VoidCallback? onFilterPressed;
 
   /// Shows a status dot on the filter icon when true — the single source of
-  /// truth is a screen's `filters.hasClearable` (see `AppFilterChipsBar`).
+  /// truth is the owning feature's filter state.
   /// Ignored when [onFilterPressed] is null.
   final bool hasActiveFilters;
 

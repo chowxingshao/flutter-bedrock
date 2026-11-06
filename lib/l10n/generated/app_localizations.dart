@@ -802,12 +802,6 @@ abstract class AppLocalizations {
   /// **'Lists and tables'**
   String get catalogLists;
 
-  /// No description provided for @catalogAttachments.
-  ///
-  /// In en, this message translates to:
-  /// **'Attachments'**
-  String get catalogAttachments;
-
   /// No description provided for @catalogRadius.
   ///
   /// In en, this message translates to:
@@ -904,12 +898,6 @@ abstract class AppLocalizations {
   /// **'Helpful information'**
   String get catalogTooltip;
 
-  /// No description provided for @catalogAttachmentHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable media integration in your app before picking files.'**
-  String get catalogAttachmentHelp;
-
   /// No description provided for @authDemoNotice.
   ///
   /// In en, this message translates to:
@@ -945,6 +933,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scroll to top'**
   String get scrollToTop;
+
+  /// No description provided for @catalogMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion'**
+  String get catalogMotion;
+
+  /// No description provided for @catalogMotionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own spring, value and entrance animations with the shared motion engine. Reduced motion skips the animation.'**
+  String get catalogMotionHelp;
+
+  /// No description provided for @catalogAnimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Animate'**
+  String get catalogAnimate;
 }
 
 class _AppLocalizationsDelegate

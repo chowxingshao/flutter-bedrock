@@ -180,7 +180,6 @@
   "catalogOverlays": "弹层",
   "catalogFeedback": "反馈",
   "catalogLists": "列表与表格",
-  "catalogAttachments": "附件",
   "catalogRadius": "圆角",
   "catalogBorder": "边框宽度",
   "catalogDensity": "密度",
@@ -197,11 +196,13 @@
   "catalogTime": "选择时间",
   "catalogRange": "选择日期范围",
   "catalogTooltip": "提示信息",
-  "catalogAttachmentHelp": "选择文件前，请在应用中启用媒体集成。",
   "authDemoNotice": "仅用于演示。使用 admin@example.com 或 viewer@example.com，密码为 demo1234。",
   "itemsForbidden": "您没有修改物品的权限。",
   "catalogApi": "API 场景",
   "catalogDelay": "延迟（毫秒）",
   "itemsFieldInvalid": "服务器无法接受此值。",
-  "scrollToTop": "滚动到顶部"
+  "scrollToTop": "滚动到顶部",
+  "catalogMotion": "动效",
+  "catalogMotionHelp": "使用共享动效引擎构建弹簧、数值和入场动画。减少动态效果模式会跳过动画。",
+  "catalogAnimate": "播放动画"
 }

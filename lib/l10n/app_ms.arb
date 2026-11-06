@@ -180,7 +180,6 @@
   "catalogOverlays": "Dialog dan helaian",
   "catalogFeedback": "Maklum balas",
   "catalogLists": "Senarai dan jadual",
-  "catalogAttachments": "Lampiran",
   "catalogRadius": "Jejari sudut",
   "catalogBorder": "Lebar sempadan",
   "catalogDensity": "Kepadatan",
@@ -197,11 +196,13 @@
   "catalogTime": "Pilih masa",
   "catalogRange": "Pilih julat tarikh",
   "catalogTooltip": "Maklumat berguna",
-  "catalogAttachmentHelp": "Aktifkan integrasi media sebelum memilih fail.",
   "authDemoNotice": "Pengesahan demo sahaja. Gunakan admin@example.com atau viewer@example.com dengan demo1234.",
   "itemsForbidden": "Anda tidak mempunyai kebenaran untuk mengubah item.",
   "catalogApi": "Senario API",
   "catalogDelay": "Lengah (milisaat)",
   "itemsFieldInvalid": "Pelayan tidak dapat menerima nilai ini.",
-  "scrollToTop": "Tatal ke atas"
+  "scrollToTop": "Tatal ke atas",
+  "catalogMotion": "Gerakan",
+  "catalogMotionHelp": "Bina animasi spring, nilai dan kemunculan dengan enjin gerakan dikongsi. Mod kurang gerakan melangkau animasi.",
+  "catalogAnimate": "Animasikan"
 }

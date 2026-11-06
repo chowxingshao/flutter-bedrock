@@ -4,7 +4,11 @@ import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_snack_bar.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:flutter_bedrock/shared/widgets/overlays/app_confirm_dialog.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,26 +33,14 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
 
   Future<void> _delete() async {
     final l = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.itemsDeleteConfirm),
-        actions: [
-          AppButton(
-            label: l.itemsCancel,
-            fullWidth: false,
-            variant: AppButtonVariant.text,
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          AppButton(
-            label: l.itemsDelete,
-            fullWidth: false,
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l.itemsDeleteConfirm,
+      message: l.itemsDeleteConfirm,
+      confirmLabel: l.itemsDelete,
+      destructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() => _deleting = true);
     final result = await ref.read(itemsRepositoryProvider).delete(widget.id);
     if (!mounted) return;
@@ -56,9 +48,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
       Navigator.pop(context);
     } else {
       setState(() => _deleting = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.itemsError)));
+      showAppSnackBar(context, message: l.itemsError);
     }
   }
 
@@ -72,18 +62,10 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
         builder: (context, snapshot) {
           final result = snapshot.data;
           if (result == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoadingIndicator();
           }
           if (result case Failure()) {
-            return Column(
-              children: [
-                Text(l.itemsError),
-                AppButton(
-                  label: l.itemsRetry,
-                  onPressed: _reload,
-                ),
-              ],
-            );
+            return AppErrorView(message: l.itemsError, onRetry: _reload);
           }
           final item = (result as Success<Item>).value;
           return ListView(

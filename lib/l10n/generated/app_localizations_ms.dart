@@ -415,9 +415,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get catalogLists => 'Senarai dan jadual';
 
   @override
-  String get catalogAttachments => 'Lampiran';
-
-  @override
   String get catalogRadius => 'Jejari sudut';
 
   @override
@@ -466,10 +463,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get catalogTooltip => 'Maklumat berguna';
 
   @override
-  String get catalogAttachmentHelp =>
-      'Aktifkan integrasi media sebelum memilih fail.';
-
-  @override
   String get authDemoNotice =>
       'Pengesahan demo sahaja. Gunakan admin@example.com atau viewer@example.com dengan demo1234.';
 
@@ -488,4 +481,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scrollToTop => 'Tatal ke atas';
+
+  @override
+  String get catalogMotion => 'Gerakan';
+
+  @override
+  String get catalogMotionHelp =>
+      'Bina animasi spring, nilai dan kemunculan dengan enjin gerakan dikongsi. Mod kurang gerakan melangkau animasi.';
+
+  @override
+  String get catalogAnimate => 'Animasikan';
 }

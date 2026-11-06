@@ -6,6 +6,8 @@ import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_slider.dart';
 
 class ApiScenarioExample extends StatefulWidget {
   const ApiScenarioExample({super.key});
@@ -49,19 +51,18 @@ class _ApiScenarioExampleState extends State<ApiScenarioExample> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<MockScenario>(
-          initialValue: _adapter.scenario,
-          isExpanded: true,
+        AppDropdownField<MockScenario>(
+          value: _adapter.scenario,
           items: [
             for (final scenario in MockScenario.values)
-              DropdownMenuItem(value: scenario, child: Text(scenario.name)),
+              AppDropdownItem(value: scenario, label: scenario.name),
           ],
           onChanged: _loading
               ? null
               : (value) => setState(() => _adapter.scenario = value!),
         ),
         Text(l.catalogDelay),
-        Slider(
+        AppSlider(
           value: _adapter.latency.inMilliseconds.toDouble(),
           max: 2000,
           onChanged: _loading

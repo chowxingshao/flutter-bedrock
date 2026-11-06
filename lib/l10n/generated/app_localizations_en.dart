@@ -419,9 +419,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogLists => 'Lists and tables';
 
   @override
-  String get catalogAttachments => 'Attachments';
-
-  @override
   String get catalogRadius => 'Corner radius';
 
   @override
@@ -470,10 +467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogTooltip => 'Helpful information';
 
   @override
-  String get catalogAttachmentHelp =>
-      'Enable media integration in your app before picking files.';
-
-  @override
   String get authDemoNotice =>
       'Demo authentication only. Use admin@example.com or viewer@example.com with demo1234.';
 
@@ -491,4 +484,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scrollToTop => 'Scroll to top';
+
+  @override
+  String get catalogMotion => 'Motion';
+
+  @override
+  String get catalogMotionHelp =>
+      'Build your own spring, value and entrance animations with the shared motion engine. Reduced motion skips the animation.';
+
+  @override
+  String get catalogAnimate => 'Animate';
 }

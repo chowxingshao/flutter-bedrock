@@ -22,11 +22,9 @@ enum AppCardVariant { elevated, outlined, filled }
 /// structured slots — this keeps the card free to lay out however the design
 /// calls for.
 ///
-/// For a tile-shaped card, [AppCardTile]'s matching loading placeholder is
-/// `AppCardTileSkeleton` — give it the same regions and the skeleton reads
-/// identically to the real card. A bespoke card's skeleton renders the real
-/// card with sample data under a `Skeletonizer` instead (see e.g. the
-/// meeting/event skeletons) — that way it can't drift from the real layout.
+/// Compose shared list rows or feature-owned content inside the card. For
+/// skeleton loading, render that same composition with sample data under
+/// Skeletonizer so loading and loaded layouts stay aligned.
 ///
 /// ```dart
 /// AppCard(
