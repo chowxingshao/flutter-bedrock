@@ -1,24 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
-import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
-import 'package:flutter_bedrock/shared/theme/theme_variant.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` (the element type of `ProviderScope.overrides`) lives here in
 // Riverpod 3.x — it isn't re-exported by the main barrel.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-/// The two worlds screenshots are captured in — one light, one hue-neutral
-/// dark — standing in for "light mode"/"dark mode" now that there's no
-/// separate brightness axis. Golden filenames keep using `-light`/`-dark` (see
-/// [captureScreen]) for continuity with the existing goldens.
-const AppColorScheme _lightWorld = AppColorScheme.sage;
-const AppColorScheme _darkWorld = AppColorScheme.charcoal;
+/// Capture both appearances of the same neutral project brand.
+const Brightness _lightWorld = Brightness.light;
+const Brightness _darkWorld = Brightness.dark;
 
 /// Uses the system font and local palette for deterministic capture.
-ThemeData _screenshotTheme(AppColorScheme scheme) =>
-    AppTheme.build(AppThemeSpec(colors: scheme.colors));
+ThemeData _screenshotTheme(Brightness scheme) => AppTheme.forBrightness(scheme);
 
 /// Renders [screen] full-frame at a phone size and writes a PNG to
 /// `test/screenshots/goldens/<name>-<variant>.png` — a screenshot of the screen
@@ -41,7 +35,7 @@ Future<void> captureScreen(
   String name,
   Widget screen, {
   List<Override> overrides = const [],
-  AppColorScheme scheme = _lightWorld,
+  Brightness scheme = _lightWorld,
   Size size = const Size(430, 920),
   // Screens with a continuous animation (e.g. the dashboard's looping Lottie)
   // never quiesce — pass `settle: false` so we pump a bounded number of frames
@@ -54,45 +48,31 @@ Future<void> captureScreen(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  // Cosmetic RenderFlex overflows are expected here: the fallback font is wider
-  // than the app's real font, so rows that fit in production can overflow at
-  // this test width. Swallow those (they'd otherwise fail capture during pump)
-  // while still surfacing any other error.
-  final priorOnError = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (details.exceptionAsString().toLowerCase().contains('overflow')) return;
-    priorOnError?.call(details);
-  };
-
-  try {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: overrides,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: _screenshotTheme(scheme),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: screen,
-        ),
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: _screenshotTheme(scheme),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: screen,
       ),
-    );
+    ),
+  );
 
-    if (settle) {
-      await tester.pumpAndSettle();
-    } else {
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-    }
-
-    final moodName = scheme == _darkWorld ? 'dark' : 'light';
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/$name-$moodName.png'),
-    );
-  } finally {
-    FlutterError.onError = priorOnError;
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
   }
+
+  final moodName = scheme == _darkWorld ? 'dark' : 'light';
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name-$moodName.png'),
+  );
 }
 
 /// Captures [screen] in both [_lightWorld] and [_darkWorld], producing

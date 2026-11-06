@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/splash_gate.dart';
-import 'package:flutter_bedrock/shared/theme/color_scheme_controller.dart';
+import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 
-/// Shown at startup while the session is restored. Plays the brand intro
-/// animation once, then flips the [SplashGate] so the router redirects away
-/// (home when signed in, login otherwise).
+/// Optional intro example, outside the default navigation.
+/// Wire its completion gate into your own startup flow if the product needs it.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -37,13 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Follow the user's chosen theme world (the persisted `AppColorScheme`)
-    // for the splash backdrop, so it matches whatever palette they picked
-    // rather than raw OS brightness. NB: the Android native splash still keys
-    // off the OS light/dark setting (@color/splash_background), so if the
-    // chosen world's brightness differs from the OS setting there can be a
-    // brief colour jump at the native → Flutter handoff (see the changelog).
-    final colors = ref.watch(colorSchemeControllerProvider).colors;
+    final colors = context.appColors;
 
     // A raw Scaffold, not AppScaffold: this screen only needs the brand
     // gradient backdrop behind the intro animation — AppScaffold's app bar and

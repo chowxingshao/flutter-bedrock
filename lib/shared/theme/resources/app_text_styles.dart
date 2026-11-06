@@ -5,7 +5,7 @@ import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
 ///
 /// The canonical scale is the **Material-3 type scale** migrated from Figma
 /// (`display` / `headline` / `title` / `body` / `label` Ã— `large` / `medium` /
-/// `small`), in Montserrat. Colours track the active theme (built from an
+/// `small`), with platform fonts by default. Colours track the active theme (built from an
 /// [AppColors] palette via [AppTextStyles.from]); a per-skin [fontFamily] can be
 /// supplied. `AppTheme` projects these onto Material's [TextTheme] 1:1 so
 /// built-in widgets pick up the same type.
@@ -31,8 +31,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     required this.labelSmall,
   });
 
-  /// Builds the type scale from [colors]. [fontFamily] is a Google Fonts family
-  /// name (e.g. `'Montserrat'`); pass `null` for the platform default font.
+  /// Builds the type scale from [colors]. [fontFamily] is an optional bundled font family;
+  /// pass `null` for the platform default font.
   factory AppTextStyles.from(AppColors colors, {String? fontFamily}) {
     TextStyle style(
       double size,

@@ -6,6 +6,13 @@ import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('default convenience theme uses the same neutral brand as the app', () {
+    expect(
+      AppTheme.of().colorScheme.primary,
+      AppTheme.forBrightness(Brightness.light).colorScheme.primary,
+    );
+  });
+
   testWidgets('shared wrappers inherit brand geometry', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

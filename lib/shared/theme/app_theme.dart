@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bedrock/shared/theme/app_color_scheme.dart';
 import 'package:flutter_bedrock/shared/theme/app_design_tokens.dart';
 import 'package:flutter_bedrock/shared/theme/brand_config.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_colors.dart';
@@ -126,10 +125,7 @@ abstract final class AppTheme {
     );
   }
 
-  static ThemeData of([
-    AppColorScheme scheme = AppColorScheme.sage,
-    String? fontFamily = kAppFontFamily,
-  ]) => build(AppThemeSpec.of(scheme, fontFamily));
+  static ThemeData of() => forBrightness(Brightness.light);
 
   static ThemeData build(AppThemeSpec spec) {
     final c = spec.colors;

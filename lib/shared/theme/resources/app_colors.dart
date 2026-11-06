@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Semantic colour tokens for one theme world, exposed as a [ThemeExtension]
+/// Semantic colour tokens for one resolved appearance, exposed as a [ThemeExtension]
 /// so they are theme-scoped and animate (`lerp`) when the active world changes.
 ///
 /// These complement Material's [ColorScheme] with roles it doesn't model
@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 /// `context.appColors`.
 ///
 /// [light]/[dark] here are the two base palettes every world builds on (via
-/// `copyWith` in `AppColorScheme`) — add a new selectable world there, not
+/// `copyWith` in `BrandConfig`) — add a new selectable world there, not
 /// here.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -101,7 +101,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color background;
 
   /// The bottom stop of [brandGradient] — the page background dissolves into
-  /// this near the bottom edge. Each `AppColorScheme` world sets its own value
+  /// this near the bottom edge. Each `BrandConfig` world sets its own value
   /// so it tracks that world's palette; the value here is the one used by the
   /// default `sage` world (this base palette, untouched).
   final Color backgroundSecondary;
@@ -362,7 +362,7 @@ class AppColors extends ThemeExtension<AppColors> {
   static const Color mediaBackdrop = Color(0xFF000000);
 
   // The selectable theme worlds (accent + their own background/surface/
-  // border/text) live in `AppColorScheme` (`theme/app_color_scheme.dart`),
+  // border/text) live in `BrandConfig` (`theme/brand_config.dart`),
   // each built from the palette below via `copyWith`.
 
   // ── ThemeExtension boilerplate ────────────────────────────────────────────
