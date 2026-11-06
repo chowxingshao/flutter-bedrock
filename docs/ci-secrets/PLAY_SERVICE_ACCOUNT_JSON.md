@@ -4,7 +4,7 @@
 - **Used by:** `release.yml` → `play-upload` → *Check credentials* /
   *Upload* — only runs when the `ENABLE_STORE_UPLOAD` variable is `true`.
   The `Upload` step is a deliberate stub in this template; wire your chosen
-  upload action here (see [15 · CI/CD](../15-ci-cd.md#store-uploads))
+  upload action here (see [CI/CD](../ci-cd.md#store-uploads))
 - **Format:** the full JSON key file contents, pasted as-is (GitHub secrets
   handle multi-line values fine — no base64 needed)
 

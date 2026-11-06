@@ -43,7 +43,7 @@
 
 ## Task 1: Baseline, parity inventory, and identity
 
-**Files:** Modify `pubspec.yaml`, `pubspec.lock`, `README.md`, `CLAUDE.md`, `CHANGELOG.md`, tracked Dart imports, Android/iOS application configuration and existing tests. Create `docs/parity.md`, `docs/component-inventory.md`, `docs/superpowers/baseline.md`. Remove tracked unsupported target scaffolding after confirming references with `git ls-files`.
+**Files:** Modify `pubspec.yaml`, `pubspec.lock`, `README.md`, `CLAUDE.md`, `CHANGELOG.md`, tracked Dart imports, Android/iOS application configuration and existing tests. Create `docs/react-bedrock-parity.md`, `docs/component-inventory.md`, `docs/superpowers/baseline.md`. Remove tracked unsupported target scaffolding after confirming references with `git ls-files`.
 
 **Interfaces:** Produces package `flutter_bedrock`, display name Flutter Bedrock, Android/iOS identifiers `com.example.flutterbedrock`; downstream apps must replace these before release. Keep checkout directory unchanged.
 
@@ -113,7 +113,7 @@
 - [ ] Compatibility gate: use official OpenAPI Generator dart-dio documentation; pin a released CLI JAR version and SHA-256 in api_codegen.lock.json. Generate a scratch client using json_serializable and confirm its Dio/SDK/codegen dependencies resolve with current pins. If incompatible, try a compatible released generator version, never unrelated toolchain upgrades; record the final version/output constructor before integration.
 - [ ] Add failing integration tests asserting generated list/create/204-delete use MockDioAdapter, existing auth/error behavior is retained, malformed bodies map to Failure at repository boundary, and unknown statuses do not crash UI. Run focused tests to confirm failure.
 - [ ] Implement cross-platform Dart generation runner using Java/JAR with checksum verification and cached tooling excluded from git. No Node requirement. Generate into an isolated temporary directory, run needed serialization generation, normalize nondeterministic metadata and compare/copy only the owned package. Clean only checked paths inside that temporary directory. Default generation remains optional for consumers using committed output.
-- [ ] Run generation twice and compare tracked output byte-for-byte; run `dart run tool/api_codegen.dart --check` and focused integration tests. Confirm the app still works using hand-written BaseApi paths. Add native Java instructions and optional pinned Docker-generator invocation to `docs/api-codegen.md`; no Docker app service.
+- [ ] Run generation twice and compare tracked output byte-for-byte; run `dart run tool/api_codegen.dart --check` and focused integration tests. Confirm the app still works using hand-written BaseApi paths. Add native Java instructions and optional pinned Docker-generator invocation to `docs/openapi-generation.md`; no Docker app service.
 - [ ] Commit generated output and configuration with `feat: integrate reproducible openapi client generation`.
 
 ## Task 7: End-to-end removable Items feature
@@ -137,7 +137,7 @@
 
 - [ ] Add failing tests: restored demo session returns its user/permissions, expired/invalid identity clears session, concurrent 401 handling does not loop, viewer cannot mutate, logout clears protected navigation and stored credentials, production rejects demo strategy. Test guards with missing/malformed route parameters instead of forced casts.
 - [ ] Run focused auth/router/session tests; confirm failures, then implement strategy wiring and deterministic demo endpoints. Remove fake forgot-password/OTP/reset success; retain these only as documented disabled reference screens or implement explicit mock-only responses. No raw passwords persisted for biometric convenience.
-- [ ] Reduce Settings to appearance, locale, about and capability-dependent auth actions. Move font/theme-world playground and specialized settings into catalog. Document public/protected routing, bearer auth, backend replacement, optional refresh extension and removal in `docs/auth.md`.
+- [ ] Reduce Settings to appearance, locale, about and capability-dependent auth actions. Move font/theme-world playground and specialized settings into catalog. Document public/protected routing, bearer auth, backend replacement, optional refresh extension and removal in `docs/authentication.md`.
 - [ ] Verify focused tests, full session/interceptor regression tests and analysis; inspect Android/iOS back behavior and return paths after login/logout.
 - [ ] Commit with `refactor: provide explicit removable auth example`.
 

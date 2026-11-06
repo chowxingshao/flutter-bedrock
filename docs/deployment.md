@@ -1,4 +1,4 @@
-# 13 · Deployment
+# Deployment
 
 This template ships **no backend** and a placeholder application identity —
 `com.example.flutterbedrock` / "Flutter Bedrock" / `http://localhost:8080`. Nothing
@@ -175,7 +175,7 @@ Back the keystore and its passwords up somewhere safe **outside** the repo —
 losing them permanently blocks all future updates to a published app.
 
 In CI these four values come from the `ANDROID_KEYSTORE_*` repository secrets;
-nothing is committed. See [15 · CI/CD](15-ci-cd.md#android-signing).
+nothing is committed. See [CI/CD](ci-cd.md#android-signing).
 
 ### R8 / ProGuard
 
@@ -291,7 +291,7 @@ dart run tool/check_release_readiness.dart --platform=ios
 
 In CI these come from the `IOS_*` repository secrets, are imported into a
 throwaway keychain, and are deleted in an `always()` step. See
-[15 · CI/CD](15-ci-cd.md#ios-signing).
+[CI/CD](ci-cd.md#ios-signing).
 
 ### Deployment target and Podfile.lock
 
@@ -398,4 +398,4 @@ config).
    and `flutter build ipa --release -t lib/main_prod.dart` (iOS, macOS only).
 8. Or let CI do it: push a `v*` tag and the release workflow builds, verifies
    the artifact is not debug-signed, and publishes a GitHub Release with the
-   changelog section as its notes — see [15 · CI/CD](15-ci-cd.md).
+   changelog section as its notes — see [CI/CD](ci-cd.md).

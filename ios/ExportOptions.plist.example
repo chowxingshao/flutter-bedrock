@@ -3,7 +3,7 @@
 <!--
   Copy to `ios/ExportOptions.plist` (git-ignored) and set teamID to your own
   before running `flutter build ipa`. CI generates the real file from the
-  IOS_TEAM_ID / IOS_EXPORT_METHOD secrets — see docs/15-ci-cd.md#ios-signing.
+  IOS_TEAM_ID / IOS_EXPORT_METHOD secrets — see docs/ci-cd.md#ios-signing.
 
   `method` values: app-store-connect (TestFlight/App Store), release-testing
   (ad hoc), enterprise, debugging (development).

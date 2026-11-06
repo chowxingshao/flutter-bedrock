@@ -5,7 +5,7 @@
 # their absence never fails a job. That keeps the pipeline working on forks,
 # and in a project copied from this template before any setup is done.
 #
-# See docs/15-ci-cd.md for the job-by-job reference and the secrets table.
+# See docs/ci-cd.md for the job-by-job reference and the secrets table.
 name: CI
 
 on:
@@ -210,7 +210,7 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set. Release builds will be DEBUG-SIGNED and are not publishable. See docs/15-ci-cd.md."
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set. Release builds will be DEBUG-SIGNED and are not publishable. See docs/ci-cd.md."
             exit 0
           fi
           echo "::add-mask::$KEYSTORE_PASSWORD"
@@ -226,7 +226,7 @@ jobs:
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       # Flavors are Dart entrypoints, never Gradle product flavors — there is
-      # no --flavor to pass (docs/13-deployment.md).
+      # no --flavor to pass (docs/deployment.md).
       - name: Build debug APK
         if: github.event_name == 'pull_request'
         run: flutter build apk --debug -t lib/main_dev.dart

@@ -26,7 +26,7 @@ runs:
       shell: bash
       run: |
         if [ ! -s .flutter-version ]; then
-          echo "::error file=.flutter-version::.flutter-version is missing or empty. It is the single source of truth for the Flutter SDK version (see docs/15-ci-cd.md)."
+          echo "::error file=.flutter-version::.flutter-version is missing or empty. It is the single source of truth for the Flutter SDK version (see docs/ci-cd.md)."
           exit 1
         fi
         # subosito/flutter-action's flutter-version-file input does not parse
@@ -61,7 +61,7 @@ runs:
       if: inputs.run-pub-get == 'true'
       shell: bash
       # Never `pub upgrade` here: the pins in pubspec.lock are load-bearing
-      # (Flutter's `meta` caps the analyzer — see docs/12-developer-guide.md).
+      # (Flutter's `meta` caps the analyzer — see docs/developer-guide.md).
       run: flutter pub get
 
     - name: Report toolchain

@@ -3,7 +3,7 @@
 # This template's Dart dependency versions are load-bearing: Flutter pins
 # `meta 1.17.0`, which caps the analyzer at 9.x, so several codegen packages
 # are held one minor behind their latest for `pub get` to resolve at all (see
-# docs/12-developer-guide.md#dependency-version-constraints). A `pub` ecosystem
+# docs/developer-guide.md). A `pub` ecosystem
 # entry would open a PR per package, each of which breaks resolution, and
 # would fight the pins every week. Bump those deliberately, together, by hand.
 #

@@ -4,7 +4,7 @@ import java.util.Properties
 // Release signing is read from `android/key.properties` (git-ignored — see
 // `key.properties.example` for the shape). The file is optional: when it is
 // absent the release build falls back to the debug keystore so a fresh clone
-// still builds with zero setup. See docs/15-ci-cd.md and docs/13-deployment.md.
+// still builds with zero setup. See docs/ci-cd.md and docs/deployment.md.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -42,7 +42,7 @@ android {
 
     defaultConfig {
         // Change this to your own unique Application ID before your first
-        // release — it is permanent once published. See docs/13-deployment.md.
+        // release — it is permanent once published. See docs/deployment.md.
         applicationId = "com.example.flutterbedrock"
         // FlutterFire (firebase_core) requires a minimum SDK of 23; 24 is a
         // slightly safer floor for plugins in general, so it's the effective
@@ -77,7 +77,7 @@ android {
                     logger.lifecycle(
                         "WARNING: android/key.properties not found — signing the " +
                             "RELEASE build with the DEBUG keystore. The artifact is " +
-                            "NOT publishable. See docs/15-ci-cd.md#android-signing.",
+                            "NOT publishable. See docs/ci-cd.md#android-signing.",
                     )
                     signingConfigs.getByName("debug")
                 }

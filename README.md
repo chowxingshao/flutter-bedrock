@@ -50,8 +50,8 @@ dart run tool/generate.dart feature notes note
 dart run tool/generate.dart component status_indicator
 ```
 
-API generation is optional when using committed output; it requires Java. See [API codegen](docs/api-codegen.md).
+API generation is optional when using committed output; it requires Java. See [API codegen](docs/openapi-generation.md).
 
 Production disables mocks and requires your HTTPS API URL. Bundled `.env` files are public application configuration, never secrets. Optional services are disabled until explicitly enabled and configured. No web/desktop target or Docker application service is included.
 
-[Documentation](docs/README.md) · [React parity](docs/parity.md) · [Component inventory](docs/component-inventory.md)
+[Documentation](docs/README.md) · [React Bedrock parity](docs/react-bedrock-parity.md) · [Component inventory](docs/component-inventory.md)

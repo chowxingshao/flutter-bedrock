@@ -13,7 +13,7 @@
 # blocks updates to an already-published app.
 #
 # In CI these four values come from repository secrets; nothing is committed.
-# See docs/15-ci-cd.md#android-signing.
+# See docs/ci-cd.md#android-signing.
 
 storePassword=changeme
 keyPassword=changeme

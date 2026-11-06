@@ -10,7 +10,7 @@ repository variable) used by [`ci.yml`](../../.github/workflows/ci.yml) or
 [`release.yml`](../../.github/workflows/release.yml): what it is, how to
 obtain or generate it, and how to set it in GitHub. The committed source of
 truth for *what each secret does and what happens when it's absent* is
-[`docs/15-ci-cd.md`](../15-ci-cd.md#secrets) — these files only add the
+[`docs/ci-cd.md`](../ci-cd.md#secrets) — these files only add the
 step-by-step that doesn't belong in that reference doc.
 
 **When you fill these in for your own project, don't paste the actual
@@ -19,7 +19,7 @@ every project cloned from this template starts with the same onboarding
 docs. Keep your own filled-in values in GitHub itself (`gh secret set`, or
 Settings → Secrets and variables → Actions) and, if you want a local backup
 copy for yourself, put it in a **git-ignored** location — see the note in
-[15 · CI/CD](../15-ci-cd.md#secrets).
+[CI/CD](../ci-cd.md#secrets).
 
 ## Index
 
@@ -49,9 +49,9 @@ profile*:
 
 ## Adopting this in your own project
 
-Every one of these secrets is optional (see [`docs/15-ci-cd.md`](../15-ci-cd.md#secrets)
+Every one of these secrets is optional (see [`docs/ci-cd.md`](../ci-cd.md#secrets)
 — the whole pipeline is green with none of them set). Add them as you reach
 each stage of setup: Android signing first (step 3 of
-[15 · CI/CD → Adopting this in your own project](../15-ci-cd.md#adopting-this-in-your-own-project)),
+[CI/CD → Adopting this in your own project](../ci-cd.md#adopting-this-in-your-own-project)),
 then iOS signing once you have an Apple Developer account, then store
 uploads only once you're ready to automate releases.

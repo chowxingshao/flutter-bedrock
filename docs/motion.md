@@ -1,4 +1,4 @@
-# Motion ready for your project
+# Motion
 
 Motor and flutter_animate are included. Removing the sample animated-counter widget does not remove the engines, presets or reduced-motion support.
 

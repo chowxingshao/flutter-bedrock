@@ -4,7 +4,7 @@ Env parses flavor configuration before optional service initialization. Invalid 
 
 Result<T> is Success<T> or Failure<T> carrying AppException. BaseApi maps Dio and parse errors at the boundary. Domain repositories expose FutureResult. Presentation translates error codes to localized messages and gives retry/empty/loading behavior appropriate to the feature.
 
-SessionManager holds token/status/current identity. AuthRepository owns the backend-specific login/restoration/logout policy. Password persistence has been removed. See [auth](auth.md).
+SessionManager holds token/status/current identity. AuthRepository owns the backend-specific login/restoration/logout policy. Password persistence has been removed. See [auth](authentication.md).
 
 KeyValueStore wraps preferences for nonsecret settings; SecureStorage wraps native protected storage for tokens. Drift AppDatabase is optional. Add real tables and migrations for your product rather than assuming every app needs SQLite.
 

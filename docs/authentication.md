@@ -1,4 +1,4 @@
-# Authentication reference
+# Authentication
 
 Authentication is optional and disabled by default. ENABLE_AUTH=true with mock mode demonstrates sign-in from Settings, session restoration, logout and server-side write permissions. Items reads stay public.
 

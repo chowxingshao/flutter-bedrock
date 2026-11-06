@@ -49,4 +49,4 @@ Or: Settings → Secrets and variables → Actions → New repository secret.
   UUID and bundle id directly from the `.mobileprovision` file, a mismatch
   between this profile and your Xcode project's bundle id fails cleanly
   rather than silently signing with the wrong identity — see
-  [15 · CI/CD](../15-ci-cd.md).
+  [CI/CD](../ci-cd.md).

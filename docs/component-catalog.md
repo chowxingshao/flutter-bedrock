@@ -1,4 +1,4 @@
-# Native component catalog
+# Component catalog
 
 Run `flutter run -t lib/main_catalog.dart` on Android/iOS. The catalog uses the app's shared controls, themes and localization. It has an isolated Riverpod scope for UI navigation helpers and never boots GetIt, auth, Firebase or database services.
 

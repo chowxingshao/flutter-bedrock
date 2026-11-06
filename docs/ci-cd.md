@@ -1,4 +1,4 @@
-# 15 · CI/CD
+# CI/CD
 
 How this template builds, verifies, and releases itself — and how to adopt
 that pipeline in a project copied from it.
@@ -294,7 +294,7 @@ Xcode/CocoaPods checks report `SKIP` rather than failing.
    plugins need.
 7. **Leave `.github/dependabot.yml` scoped to `github-actions`.** Adding `pub`
    would open a PR per package and fight the version pins every week — see
-   [12 · Developer Guide](12-developer-guide.md#dependency-version-constraints).
+   [Developer Guide](developer-guide.md).
 
 ## Why some things are the way they are
 

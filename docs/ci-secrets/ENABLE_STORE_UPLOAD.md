@@ -21,7 +21,7 @@ Nothing to obtain — this is a deliberate choice, not a credential. Set it to
   TestFlight), and
 - for Play, you've wired an actual upload action into `release.yml`'s
   `play-upload` → *Upload* step — it ships as a deliberate stub (see
-  [15 · CI/CD](../15-ci-cd.md#store-uploads)).
+  [CI/CD](../ci-cd.md#store-uploads)).
 
 ## How to set it in GitHub
 

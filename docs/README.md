@@ -1,13 +1,42 @@
 # Flutter Bedrock documentation
 
-Start with [starting a project](starting-a-project.md).
+Start with [Starting a project](starting-a-project.md).
 
-- [Architecture](02-architecture.md) and [core infrastructure](03-core-infrastructure.md)
-- [Customization](customization.md), [mobile catalog](mobile-catalog.md), [inventory](component-inventory.md)
-- [API/mocks](api-and-mocks.md), [OpenAPI generation](api-codegen.md), [auth](auth.md)
-- [Optional capabilities](optional-capabilities.md), [localization](localization.md), [testing](testing.md)
-- [Native CI/release](15-ci-cd.md), [React parity](parity.md)
-- [Shared UI conventions](11-ui-conventions.md), [motion engines](motion.md)
-- [Deployment](13-deployment.md), [skeleton loading](14-skeleton-loading.md)
+## Getting started
 
-Numbered infrastructure guides retain deeper reference material; current composition/default behavior is defined by the guides above and executable code.
+- [Overview](overview.md)
+- [Starting a project](starting-a-project.md)
+- [Developer guide](developer-guide.md)
+
+## Architecture and services
+
+- [Architecture](architecture.md)
+- [Core infrastructure](core-infrastructure.md)
+- [Networking and API](networking-and-api.md)
+- [API and mocks](api-and-mocks.md)
+- [OpenAPI generation](openapi-generation.md)
+- [Local persistence](local-persistence.md)
+- [Authentication](authentication.md)
+- [Optional capabilities](optional-capabilities.md)
+
+## UI and localization
+
+- [Customization](customization.md)
+- [UI component conventions](ui-conventions.md)
+- [Component catalog](component-catalog.md)
+- [Component inventory](component-inventory.md)
+- [Localization](localization.md)
+- [Motion](motion.md)
+- [Skeleton loading](skeleton-loading.md)
+
+## Testing and delivery
+
+- [Testing](testing.md)
+- [Deployment](deployment.md)
+- [CI/CD](ci-cd.md)
+- [CI secrets](ci-secrets/README.md)
+- [React Bedrock parity](react-bedrock-parity.md)
+
+## Naming conventions
+
+Guides use descriptive lowercase `kebab-case.md` filenames, without numeric prefixes, and sentence-case page titles. Keep one canonical guide per topic and update links when renaming a page. `README.md` is the directory index. Files in `ci-secrets` use exact configuration identifiers; dated files in `superpowers` record implementation history.

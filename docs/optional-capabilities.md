@@ -1,4 +1,4 @@
-# Optional mobile capabilities
+# Optional capabilities
 
 Flags are parsed strictly in Env before bootstrap. Every optional capability defaults off. They prevent service initialization; compiled plugin dependencies remain until removed.
 

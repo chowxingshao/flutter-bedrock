@@ -17,7 +17,7 @@ GitHub template repositories do not share history with the template; future chan
 
 ## 2. Verify the untouched baseline
 
-Install the Flutter version in `.flutter-version`. Android needs its SDK, accepted licenses, a compatible JDK and an emulator/device. iOS needs macOS/Xcode/CocoaPods and a simulator or device. See [native delivery](15-ci-cd.md).
+Install the Flutter version in `.flutter-version`. Android needs its SDK, accepted licenses, a compatible JDK and an emulator/device. iOS needs macOS/Xcode/CocoaPods and a simulator or device. See [native delivery](ci-cd.md).
 
 ```sh
 flutter doctor -v
@@ -67,9 +67,9 @@ Keep/remove/add ARB locales under `lib/l10n`, update `supportedLocales` in the l
 
 Set `API_MODE=remote` and `API_BASE_URL=https://your-api.example` in the appropriate flavor file. `localhost` on a physical phone is that phone, not your laptop. Use a reachable development hostname/address and platform-appropriate transport policy.
 
-Keep the existing Dio/error/logging boundary. Adjust your repository mappings and error envelope at the data boundary. Optional generated clients share that Dio; follow [API codegen](api-codegen.md). Replace demo handlers/contracts with your own. Production rejects mock mode and an empty/insecure URL.
+Keep the existing Dio/error/logging boundary. Adjust your repository mappings and error envelope at the data boundary. Optional generated clients share that Dio; follow [API codegen](openapi-generation.md). Replace demo handlers/contracts with your own. Production rejects mock mode and an empty/insecure URL.
 
-To enable real auth, implement AuthRepository, replace the demo provider/restoration path, and remove the explicit remote-auth setup guard in Env only after testing the real strategy. Do not reuse demo identities or store account passwords for biometric access. See [auth](auth.md).
+To enable real auth, implement AuthRepository, replace the demo provider/restoration path, and remove the explicit remote-auth setup guard in Env only after testing the real strategy. Do not reuse demo identities or store account passwords for biometric access. See [auth](authentication.md).
 
 ## 7. Build your first feature
 

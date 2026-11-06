@@ -9,7 +9,7 @@
 #   git tag v1.2.3 && git push origin v1.2.3
 # or run it manually from the Actions tab.
 #
-# See docs/15-ci-cd.md for the secrets table and the adoption checklist.
+# See docs/ci-cd.md for the secrets table and the adoption checklist.
 name: Release
 
 on:
@@ -406,7 +406,7 @@ jobs:
           fi
 
       # Deliberately the last manual step: choosing an upload action and a
-      # track is a per-project decision. See docs/15-ci-cd.md#store-uploads.
+      # track is a per-project decision. See docs/ci-cd.md#store-uploads.
       # Whatever action you add here, point it at artifacts/**/*.aab, not
       # artifacts/*.aab — download-artifact's merge-multiple nests the file
       # under artifacts/bundle/release/.

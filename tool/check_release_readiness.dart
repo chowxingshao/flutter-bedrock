@@ -120,7 +120,7 @@ void main(List<String> args) {
   }
   summary.writeln(
     'A build will still SUCCEED, but the artifact cannot be published. See '
-    'docs/15-ci-cd.md.',
+    'docs/ci-cd.md.',
   );
 
   if (strict) {

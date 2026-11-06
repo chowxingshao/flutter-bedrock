@@ -1,4 +1,4 @@
-# Shared control inventory
+# Component inventory
 
 The reference is React Bedrock's `src/components/ui`. The Flutter equivalents below wrap native controls and share central styling. Screens/catalog consume these wrappers. Layout primitives remain native.
 

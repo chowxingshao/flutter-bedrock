@@ -3,6 +3,12 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-11-06 — Documentation naming cleanup
+
+- Standardized guide filenames to descriptive kebab-case and removed numeric title prefixes.
+- Removed duplicate redirect guides, aligned page titles and rebuilt the documentation index.
+- Updated documentation links and references in repository guides, tooling and native/CI comments.
+
 ## 2026-11-06 — Shared control library correction
 
 - Reused the existing styled shared fields, selects, search, cards, dialogs and states throughout app screens and the native catalog.
@@ -46,7 +52,7 @@ All notable changes to this template are documented here. Dates are in
 - **`ios` CI job pinned to Xcode 16.4**, which no longer satisfies Apple's SDK
   floor for App Store Connect / TestFlight. Bumped to `Xcode_26.3` in both
   `ci.yml` and `release.yml`. This pin is time-sensitive â€” see
-  [15 Â· CI/CD](docs/15-ci-cd.md#ios).
+  [CI/CD](docs/ci-cd.md#ios).
 
 ### Changed
 
@@ -58,13 +64,13 @@ All notable changes to this template are documented here. Dates are in
   (default `0`, no behavior change for a fresh project) so a project
   migrating onto existing store history can avoid a run-number/version-code
   collision without editing the workflow. See
-  [15 Â· CI/CD](docs/15-ci-cd.md#releasing).
+  [CI/CD](docs/ci-cd.md#releasing).
 
 ### Added
 
 - **`docs/ci-secrets/`** â€” a committed, generic "how do I get this value"
   runbook for every CI secret and variable (14 files + an index), linked
-  from [15 Â· CI/CD](docs/15-ci-cd.md#secrets). No real values are ever
+  from [CI/CD](docs/ci-cd.md#secrets). No real values are ever
   written into these files.
 
 ## 2026-09-22
@@ -124,7 +130,7 @@ All notable changes to this template are documented here. Dates are in
   scoped to `github-actions` only (deliberately not `pub` â€” the Dart pins are
   load-bearing), a PR template carrying the golden-rules checklist, two issue
   templates, and a commented `CODEOWNERS`.
-- [docs/15-ci-cd.md](docs/15-ci-cd.md) â€” pipeline map, job reference, the
+- [docs/ci-cd.md](docs/ci-cd.md) â€” pipeline map, job reference, the
   secrets table with each job's behaviour when a secret is absent, how to run
   every CI check locally, and an adoption checklist.
 
@@ -136,7 +142,7 @@ All notable changes to this template are documented here. Dates are in
 - `android/gradle.properties`: JVM heap dropped from `-Xmx8G` (too large for a
   7 GB hosted runner) to `-Xmx4G`, metaspace 4G to 1G; added
   `org.gradle.parallel`, `org.gradle.caching` and `android.nonTransitiveRClass`.
-- `docs/13-deployment.md`: the "wire signing yourself" section replaced with
+- `docs/deployment.md`: the "wire signing yourself" section replaced with
   "it is wired, here is how to supply the keystore", plus new iOS signing and
   deployment-target sections.
 - Every third-party GitHub Action is pinned by commit SHA with a version

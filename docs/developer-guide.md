@@ -17,4 +17,4 @@ The OpenAPI package is generated separately with dart run tool/api_codegen.dart;
 
 Use dart run tool/generate.dart feature notes note for feature scaffolding, or component status_indicator for a shared composition. Register routes/navigation and localized labels, replace the sample repository, format the new files and run their tests. Generators reject reserved/unsafe names and refuse overwrites.
 
-See [starting a project](starting-a-project.md), [customization](customization.md), [API generation](api-codegen.md), [testing](testing.md) and [native CI/release](15-ci-cd.md). Windows cannot replace macOS for iOS validation.
+See [starting a project](starting-a-project.md), [customization](customization.md), [API generation](openapi-generation.md), [testing](testing.md) and [native CI/release](ci-cd.md). Windows cannot replace macOS for iOS validation.
