@@ -485,4 +485,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogDelay => 'Delay (milliseconds)';
+
+  @override
+  String get itemsFieldInvalid => 'The server could not accept this value.';
+
+  @override
+  String get scrollToTop => 'Scroll to top';
 }

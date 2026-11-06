@@ -220,7 +220,8 @@ Map<String, dynamic> _extractDetails(dynamic data) {
 /// map. Adjust this if your backend uses a different validation-error shape.
 Map<String, List<String>> _extractValidationErrors(dynamic data) {
   if (data is! Map) return const {};
-  final errors = data['errors'];
+  final details = data['details'];
+  final errors = data['errors'] ?? (details is Map ? details['fields'] : null);
   if (errors is! Map) return const {};
 
   return errors.map((key, value) {

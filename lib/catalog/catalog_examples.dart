@@ -9,7 +9,11 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 
 class CatalogExamples extends StatefulWidget {
-  const CatalogExamples({required this.section, required this.title});
+  const CatalogExamples({
+    required this.section,
+    required this.title,
+    super.key,
+  });
   final CatalogSection section;
   final String title;
   @override

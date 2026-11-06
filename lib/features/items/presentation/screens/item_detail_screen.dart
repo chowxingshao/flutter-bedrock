@@ -20,6 +20,13 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
       .read(itemsRepositoryProvider)
       .get(widget.id);
   bool _deleting = false;
+  void _reload() {
+    final next = ref.read(itemsRepositoryProvider).get(widget.id);
+    setState(() {
+      _item = next;
+    });
+  }
+
   Future<void> _delete() async {
     final l = context.l10n;
     final confirmed = await showDialog<bool>(
@@ -73,11 +80,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
                 Text(l.itemsError),
                 AppButton(
                   label: l.itemsRetry,
-                  onPressed: () => setState(
-                    () => _item = ref
-                        .read(itemsRepositoryProvider)
-                        .get(widget.id),
-                  ),
+                  onPressed: _reload,
                 ),
               ],
             );
@@ -100,11 +103,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
                           '/items/${Uri.encodeComponent(item.id)}/edit',
                         );
                         if (mounted) {
-                          setState(
-                            () => _item = ref
-                                .read(itemsRepositoryProvider)
-                                .get(widget.id),
-                          );
+                          _reload();
                         }
                       },
               ),

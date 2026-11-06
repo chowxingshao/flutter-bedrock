@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
@@ -30,6 +32,16 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
       : 'active';
   bool _saving = false;
   String? _errorCode;
+  Set<String> _rejectedFields = {};
+
+  void _clearField(String field) {
+    if (_rejectedFields.contains(field)) {
+      setState(() {
+        _rejectedFields.remove(field);
+      });
+    }
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -38,7 +50,12 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_form.currentState!.validate()) return;
+    if (_saving) return;
+    setState(() {
+      _rejectedFields = {};
+      _errorCode = null;
+    });
+    if (!_form.currentState!.validate()) return;
     setState(() {
       _saving = true;
       _errorCode = null;
@@ -61,6 +78,9 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
         setState(() {
           _saving = false;
           _errorCode = error.code ?? 'UNKNOWN';
+          _rejectedFields = error is ValidationException
+              ? error.errors.keys.toSet()
+              : {};
         });
     }
   }
@@ -79,6 +99,11 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
               AppTextField(
                 controller: _name,
                 label: l.itemsName,
+                enabled: !_saving,
+                errorText: _rejectedFields.contains('name')
+                    ? l.itemsFieldInvalid
+                    : null,
+                onChanged: (_) => _clearField('name'),
                 validator: (value) =>
                     value == null ||
                         value.trim().isEmpty ||
@@ -90,6 +115,11 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
               AppTextField(
                 controller: _description,
                 label: l.itemsDescription,
+                enabled: !_saving,
+                errorText: _rejectedFields.contains('description')
+                    ? l.itemsFieldInvalid
+                    : null,
+                onChanged: (_) => _clearField('description'),
                 maxLines: 4,
                 validator: (value) => (value?.length ?? 0) > 2000
                     ? l.itemsDescriptionInvalid
@@ -110,7 +140,7 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
                     ? null
                     : (value) => setState(() => _status = value!),
               ),
-              if (_errorCode != null)
+              if (_errorCode != null && _rejectedFields.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(

@@ -8,7 +8,7 @@ import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 
 class ApiScenarioExample extends StatefulWidget {
-  const ApiScenarioExample();
+  const ApiScenarioExample({super.key});
   @override
   State<ApiScenarioExample> createState() => _ApiScenarioExampleState();
 }

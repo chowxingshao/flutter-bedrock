@@ -473,4 +473,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get catalogDelay => '延迟（毫秒）';
+
+  @override
+  String get itemsFieldInvalid => '服务器无法接受此值。';
+
+  @override
+  String get scrollToTop => '滚动到顶部';
 }

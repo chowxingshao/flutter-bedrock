@@ -482,4 +482,10 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get catalogDelay => 'Lengah (milisaat)';
+
+  @override
+  String get itemsFieldInvalid => 'Pelayan tidak dapat menerima nilai ini.';
+
+  @override
+  String get scrollToTop => 'Tatal ke atas';
 }

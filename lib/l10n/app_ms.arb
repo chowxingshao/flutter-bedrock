@@ -201,5 +201,7 @@
   "authDemoNotice": "Pengesahan demo sahaja. Gunakan admin@example.com atau viewer@example.com dengan demo1234.",
   "itemsForbidden": "Anda tidak mempunyai kebenaran untuk mengubah item.",
   "catalogApi": "Senario API",
-  "catalogDelay": "Lengah (milisaat)"
+  "catalogDelay": "Lengah (milisaat)",
+  "itemsFieldInvalid": "Pelayan tidak dapat menerima nilai ini.",
+  "scrollToTop": "Tatal ke atas"
 }

@@ -284,10 +284,12 @@ class _ScrollToTopState extends State<_ScrollToTop> {
                   duration: AppDuration.normal,
                   curve: AppCurve.enter,
                   // A raw FloatingActionButton, not AppButton/AppIconButton: the
-                  // "primary actions belong in the app bar" rule doesn't fit a
+                  // control is transient page chrome rather than a matched route hero; a
                   // scroll-to-top affordance that floats over scrolling content
                   // and appears/disappears with scroll position.
                   child: FloatingActionButton.small(
+                    heroTag: null,
+                    tooltip: context.l10n.scrollToTop,
                     onPressed: _scrollToTop,
                     child: const AppIcon(AppIcons.up),
                   ),

@@ -933,6 +933,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delay (milliseconds)'**
   String get catalogDelay;
+
+  /// No description provided for @itemsFieldInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not accept this value.'**
+  String get itemsFieldInvalid;
+
+  /// No description provided for @scrollToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to top'**
+  String get scrollToTop;
 }
 
 class _AppLocalizationsDelegate

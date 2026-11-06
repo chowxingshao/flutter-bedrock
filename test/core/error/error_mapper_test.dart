@@ -4,6 +4,29 @@ import 'package:flutter_bedrock/core/error/error_mapper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('sample API details.fields becomes typed validation fields', () {
+    final options = RequestOptions(path: '/items');
+    final error = mapDioException(
+      DioException(
+        requestOptions: options,
+        type: DioExceptionType.badResponse,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: 422,
+          data: {
+            'code': 'VALIDATION_ERROR',
+            'details': {
+              'fields': {'name': 'BLOCKED'},
+            },
+          },
+        ),
+      ),
+    );
+    expect((error as ValidationException).errors, {
+      'name': ['BLOCKED'],
+    });
+  });
+
   final requestOptions = RequestOptions(path: '/x');
 
   DioException badResponse(int status, {dynamic data}) => DioException(

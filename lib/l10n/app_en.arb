@@ -201,5 +201,7 @@
   "authDemoNotice": "Demo authentication only. Use admin@example.com or viewer@example.com with demo1234.",
   "itemsForbidden": "You do not have permission to change items.",
   "catalogApi": "API scenarios",
-  "catalogDelay": "Delay (milliseconds)"
+  "catalogDelay": "Delay (milliseconds)",
+  "itemsFieldInvalid": "The server could not accept this value.",
+  "scrollToTop": "Scroll to top"
 }
