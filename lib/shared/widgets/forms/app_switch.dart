@@ -17,11 +17,13 @@ class AppSwitch extends StatelessWidget {
   const AppSwitch({
     required this.value,
     required this.onChanged,
+    this.label,
     this.activeIcon,
     this.inactiveIcon,
     super.key,
   });
 
+  final String? label;
   final bool value;
 
   /// Called with the new value on tap. `null` disables the switch.
@@ -37,7 +39,7 @@ class AppSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasIcons = activeIcon != null || inactiveIcon != null;
 
-    return Switch(
+    final control = Switch(
       value: value,
       onChanged: onChanged == null
           ? null
@@ -52,5 +54,15 @@ class AppSwitch extends StatelessWidget {
             })
           : null,
     );
+    return label == null
+        ? control
+        : MergeSemantics(
+            child: Row(
+              children: [
+                Expanded(child: Text(label!)),
+                control,
+              ],
+            ),
+          );
   }
 }

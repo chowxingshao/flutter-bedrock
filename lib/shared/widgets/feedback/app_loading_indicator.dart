@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_progress_indicator.dart';
 
 /// The app's standard page-level loading state: a centred [CircularProgressIndicator].
 /// Use it anywhere a "we're loading" placeholder goes (a page's first load,
@@ -18,7 +19,7 @@ class AppLoadingIndicator extends StatelessWidget {
     return Center(
       child: SizedBox.square(
         dimension: size,
-        child: const CircularProgressIndicator(),
+        child: const AppProgressIndicator(variant: AppProgressVariant.circular),
       ),
     );
   }
