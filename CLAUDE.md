@@ -5,7 +5,7 @@ Android/iOS only. Read README.md and docs/README.md before changes. The approved
 - Preserve feature-first boundaries: core cannot import features/demo/catalog; features cannot import another feature's data/domain. Run dart run tool/check_architecture.dart.
 - Riverpod exposes state/services; GetIt stays at infrastructure/composition boundaries. Network access uses configured Dio behind BaseApi or generated client adapters. Domain repositories return Result.
 - Localize user-facing strings in all shipped ARBs and run flutter gen-l10n.
-- Use semantic tokens and the AppIcons catalog. Prefer themed built-ins; use wrappers for stable shared behavior. Floating actions and alternative navigation are supported when appropriate.
+- Use semantic tokens and AppIcons. App screens and catalog MUST use shared controls from lib/shared/widgets whenever an equivalent exists. Extend the shared component for missing behavior; do not bypass it with a raw Material control. Keep product-specific compositions in feature presentation, not the shared library.
 - System fonts and system/light/dark appearance are defaults. Do not add runtime font downloads or disable OS text scaling.
 - Optional services must not initialize while disabled. Development mocks are explicit; production rejects mocks. Never persist account passwords or log secrets.
 - Keep version pins and native_contract.json coherent. Avoid unrelated dependency upgrades.

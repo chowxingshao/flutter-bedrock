@@ -1,9 +1,7 @@
-# Mobile component catalog
+# Native component catalog
 
-Run flutter run -t lib/main_catalog.dart on Android/iOS. This entry point avoids application bootstrap, GetIt, auth, Firebase and database setup. It uses the same AppTheme and localization as the app.
+Run `flutter run -t lib/main_catalog.dart` on Android/iOS. The catalog uses the app's shared controls, themes and localization. It has an isolated Riverpod scope for UI navigation helpers and never boots GetIt, auth, Firebase or database services.
 
-The catalog contains actions, inputs, selection/date/time, surfaces, navigation, overlays, feedback, lists/tables and attachment guidance. Use the root controls to inspect system/light/dark, locale, radius, borders, density, text scale, RTL and reduced motion. Family pages expose disabled/loading states where relevant.
+Families: actions; inputs (including autocomplete, selects, date/time/range and inline calendar); selection; surfaces; navigation/tabs; overlays; feedback/states/skeletons; list/table/pagination; motion; and API scenarios. Root controls change appearance, locale, radius, borders, density, text scale, RTL and reduced motion.
 
-The catalog is finite. Component inventory records retained shared compositions separately from catalog coverage; native picker and attachment permissions need a real device and configured project integration. Charts, rich editors and product-specific messaging are extension areas. Do not claim every possible widget or every retained composition has a dedicated story.
-
-Adding a component requires a matching family entry, token inheritance, meaningful state/behavior tests, and documentation. Prefer themed Flutter built-ins; create a wrapper when it adds a stable application contract.
+This is a demonstration of `lib/shared/widgets`, not a separate set of raw Flutter examples. Add every new shared control to the matching family. Domain-specific components belong in features. The [inventory](component-inventory.md) lists exact mappings and deliberate mobile differences from React Bedrock.

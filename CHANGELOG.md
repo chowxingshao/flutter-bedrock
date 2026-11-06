@@ -3,6 +3,14 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-11-06 — Shared control library correction
+
+- Reused the existing styled shared fields, selects, search, cards, dialogs and states throughout app screens and the native catalog.
+- Added reusable Flutter control wrappers for radio groups, sliders, range sliders, segmented selection, list/expansion rows, dividers, tooltips, navigation, tabs, tables/pagination, autocomplete, calendar, progress, banners, snackbars and floating actions.
+- Removed product-specific compositions, including bylines, Markdown/info/file cards, messaging/emoji UI, avatar groups, sections and prescribed counters.
+- Preserved Motor, flutter_animate, motion presets, press/reveal/content-transition helpers and reduced-motion support; added a Motion catalog example and guide.
+- Added a shared-component reuse guard, behavior/accessibility/catalog tests, and a regression for externally updated calendar dates.
+
 ## 2026-11-06 — Flutter Bedrock refactor
 
 - Renamed the package/native identity and Git remote; removed the web target.

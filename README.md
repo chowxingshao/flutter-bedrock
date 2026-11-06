@@ -19,7 +19,7 @@ The app opens Items. Create, search, edit, archive, and delete sample records. D
 flutter run -t lib/main_catalog.dart
 ```
 
-The catalog runs on a device/emulator. Try light/dark/system, English/Malay/Chinese, global radius/borders/density, large text, RTL, and reduced motion.
+The catalog runs on a device/emulator. Try light/dark/system, English/Malay/Chinese, global radius/borders/density, large text, RTL, and reduced motion. The Motion page demonstrates the ready-to-use animation engines.
 
 ## Start your application
 
@@ -31,7 +31,7 @@ Follow [Starting a project](docs/starting-a-project.md) for GitHub template crea
 | Networking | One configured Dio, BaseApi/Result, typed errors, redacted logging |
 | Example | Items list/detail/create/edit/delete, search, status filters, pagination |
 | Appearance | Semantic tokens, system fonts, paired light/dark themes, system preference |
-| Components | Themed Flutter controls and shared compositions; native interactive catalog |
+| Components | Reusable wrappers for Flutter controls; native interactive catalog |
 | Localization | gen-l10n: English, Malay, Chinese; intl formatting |
 | API generation | Local OpenAPI spec, pinned/checksummed Dio generator, committed client |
 | Development | Safe app rename, feature/component generators, architecture checks |

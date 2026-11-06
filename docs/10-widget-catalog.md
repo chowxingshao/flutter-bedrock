@@ -2,4 +2,4 @@
 
 See the current [10-widget-catalog guide](mobile-catalog.md).
 
-Use themed Flutter built-ins and shared compositions. Navigation, fonts, authentication and optional integrations are project choices.
+Use shared wrappers for Flutter controls. Keep product-specific compositions inside features. Navigation, fonts, authentication and optional integrations are project choices.
