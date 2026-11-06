@@ -1,0 +1,15 @@
+# Optional mobile capabilities
+
+Flags are parsed strictly in Env before bootstrap. Every optional capability defaults off. They prevent service initialization; compiled plugin dependencies remain until removed.
+
+| Capability | Enable only after | To remove |
+| --- | --- | --- |
+| Auth | Supply strategy/restoration; mock demo is explicit | Auth feature/provider, login route, settings action, bootstrap adapter and related tests |
+| Push | Firebase native files, permissions and your registration contract | Firebase/local-notification packages, core/notifications, bootstrap imports/registration, native receivers/services/permissions |
+| Biometrics | Credential design and platform permission descriptions | local_auth, BiometricService/provider, native setup |
+| Database | Define actual Drift tables/migrations | drift packages, AppDatabase/provider, registration and generated database files |
+| Media | Product upload/storage contract and permission messages | picker/share/file packages and associated shared utilities/widgets/native permission declarations |
+
+ENABLE_PUSH, ENABLE_BIOMETRICS and ENABLE_DATABASE guard actual registrations. ENABLE_MEDIA is a project intent flag: shared picker utilities are caller-triggered and do not auto-prompt. Screens must not expose media actions unless the project has configured them. Keep platform denial/cancellation behavior explicit.
+
+When enabling push, initialization errors surface instead of silently disabling a broken configuration. Default app/catalog do not initialize Firebase or prompt for permissions. Do not add real keys/secrets to committed files.

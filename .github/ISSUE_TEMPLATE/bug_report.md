@@ -24,7 +24,7 @@ generated-output state this template depends on:
 ```
 ```
 
-- Platform: <!-- Android / iOS / web / desktop -->
+- Platform: <!-- Android / iOS -->
 - Device or emulator:
 - Flavor entrypoint: <!-- lib/main_dev.dart, main_staging.dart, main_prod.dart -->
 

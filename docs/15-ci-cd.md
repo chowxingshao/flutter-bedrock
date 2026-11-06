@@ -17,7 +17,6 @@ pull_request ─┬─ verify      codegen drift · format · analyze · test ·
               ├─ changelog   CHANGELOG.md must be touched
               ├─ android     debug APK
               ├─ ios         unsigned build + simulator tests (PR only)
-              └─ web         compile check
 
 push to main ─── the same minus ios, but android builds a release AAB + APK
 
@@ -136,12 +135,6 @@ The signed `flutter build ipa` path runs **only** when the iOS signing secrets
 exist. Without them it is *skipped*, not failed. The certificate is imported
 into a throwaway keychain that an `always()` step deletes, so credentials never
 reach the runner's login keychain and never survive a failed build.
-
-### `web`
-
-`flutter build web --release`, compile check only, no artifact. It catches code
-that is accidentally platform-specific — a bare `dart:io` import in shared
-code, for instance.
 
 ## Releasing
 

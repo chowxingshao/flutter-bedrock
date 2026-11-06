@@ -1,116 +1,57 @@
 # Flutter Bedrock
 
-A reusable Flutter starter template: feature-first + lite Clean Architecture,
-GetIt+Riverpod DI, `Result<T>` error handling, `BaseApi`/Dio networking, a
-Talker logging stack, a three-flavor bootstrap, a full theme-token +
-shared-widget design system, a motion system, Skeletonizer loading, l10n
-(en/ms/zh), and a `_template` feature scaffold to copy for new features.
+A neutral Android/iOS starter: feature-first layers, Riverpod, GetIt, Dio, typed errors, localization, configurable Material styling, a native component catalog, and a working Items example. No server, credentials or Firebase project is needed for development.
 
-**It ships no backend.** Auth is UI scaffolding only (login / forgot-password
-/ otp / reset-password screens, no sign-up, no auth repository) — the login
-screen's submit is a documented placeholder (`// TODO: call your backend`)
-that flips the local session so the app still demonstrates the full
-splash → login → shell guard flow. Every backend-contract point (HTTP
-endpoints, DTO shapes, the token/refresh model, RBAC role values, push device
-registration) is either dropped or left as a clearly-documented extension
-point — see [docs/01-overview.md](docs/01-overview.md).
+## Quick start
 
-UI conventions (see [docs/11](docs/11-ui-conventions.md)): screens use
-`AppScaffold` with its standard padding; primary actions live in the app bar
-(no FABs); rows are `AppCard`/`AppCardTile`; status/type pills are `AppChip`;
-dialogs/sheets use the shared overlay chrome.
+Use Flutter **3.44.6** (the repository pin), with Android Studio/Android SDK or Xcode on macOS for iOS.
 
-## Tech stack
-
-| Concern            | Choice                                                  |
-| ------------------ | -------------------------------------------------------- |
-| State management   | Riverpod **+ code-gen** (`@riverpod`)                     |
-| DI                 | GetIt (services) + Riverpod (state/exposure)              |
-| Routing            | go_router (with auth-aware redirects)                     |
-| Networking         | Dio + interceptors, behind a `BaseApi` abstraction        |
-| Models / codegen   | Freezed + json_serializable                                |
-| Local persistence  | Drift (SQLite) · shared_preferences · secure_storage      |
-| Errors             | sealed `AppException` + `Result<T>` (no thrown errors)     |
-| Logging            | Talker (logs + Dio + Riverpod in one timeline)             |
-| Localization       | gen-l10n — English, Bahasa Malaysia, Chinese               |
-| Config             | `.env` per flavor (dev / staging / prod)                   |
-| Push (optional)    | Firebase Cloud Messaging, opt-in and guarded                |
-| Lints              | very_good_analysis                                          |
-
-> **Note on package versions:** Flutter 3.44.6 pins `meta 1.18.0`, which caps
-> `analyzer` at 9.x. Several codegen packages are therefore held one minor
-> behind their absolute latest (`riverpod_generator 4.0.3`, `drift 2.31`,
-> `flutter_riverpod 3.2.1`) so the toolchain resolves cleanly. Don't bump a
-> single codegen dep alone — see
-> [docs/12-developer-guide.md](docs/12-developer-guide.md).
-
-## Project layout
-
-```
-lib/
-├── main.dart / main_dev.dart / main_staging.dart / main_prod.dart  # entry points
-├── bootstrap.dart                # guarded init: env, DI, error handlers, session
-├── app/                          # MaterialApp, router, provider observer, shell screens
-├── core/                         # cross-cutting infra (see below)
-├── shared/                       # design system (theme tokens) + reusable widgets
-├── features/                     # one folder per feature (data/domain/presentation)
-│   ├── auth/                     # UI scaffolding only — no backend calls wired up
-│   └── _template/                # copy this to start a feature (see its README)
-└── l10n/                         # .arb translations (+ generated/)
-```
-
-`core/` holds: `config` (Env/Flavor), `result` (`Result<T>`), `error`
-(`AppException` + mapper), `network` (Dio client, `BaseApi`, interceptors),
-`storage` (secure / key-value / Drift), `session` (`SessionManager`,
-`CurrentUser`), `logging` (`AppLogger`), `localization` (`LocaleController`),
-`notifications` (guarded push), `di` (GetIt injector + Riverpod providers).
-
-## Running
-
-```bash
+```sh
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # codegen (freezed/json/riverpod/drift)
-flutter gen-l10n                                            # localization sources
-
-flutter run -t lib/main_dev.dart        # development
-flutter run -t lib/main_staging.dart    # staging
-flutter run -t lib/main_prod.dart --release   # production
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+flutter run -t lib/main_dev.dart
 ```
 
-During active development, keep codegen running: `dart run build_runner watch -d`.
+The app opens Items. Create, search, edit, archive, and delete sample records. Development uses an in-process mock transport; restarting restores fixtures.
 
-Environment values live in `.env.dev`, `.env.staging`, `.env.prod` (committed,
-non-secret placeholders). Copy `.env.example` and point `API_BASE_URL` at your
-own backend once you have one.
+```sh
+flutter run -t lib/main_catalog.dart
+```
 
-The app boots straight to a splash screen, the router guard redirects to
-**login** (placeholder sign-in, no backend call), and from there into a
-2-tab shell (Home + Settings). Settings demonstrates live theme-world / font /
-language switching and sign-out, wired from day one.
+The catalog runs on a device/emulator. Try light/dark/system, English/Malay/Chinese, global radius/borders/density, large text, RTL, and reduced motion.
 
-## Testing
+## Start your application
 
-```bash
+Follow [Starting a project](docs/starting-a-project.md) for GitHub template creation, renaming, icons, branding, languages, backend connection, removing examples, signing and future updates.
+
+| Concern | Included |
+| --- | --- |
+| Architecture | Feature-first domain/data/presentation; Riverpod state, GetIt services |
+| Networking | One configured Dio, BaseApi/Result, typed errors, redacted logging |
+| Example | Items list/detail/create/edit/delete, search, status filters, pagination |
+| Appearance | Semantic tokens, system fonts, paired light/dark themes, system preference |
+| Components | Themed Flutter controls and shared compositions; native interactive catalog |
+| Localization | gen-l10n: English, Malay, Chinese; intl formatting |
+| API generation | Local OpenAPI spec, pinned/checksummed Dio generator, committed client |
+| Development | Safe app rename, feature/component generators, architecture checks |
+| Optional | Demo auth/permissions, push, biometrics, Drift and media integrations |
+| Delivery | Android/iOS diagnostics, GitHub CI and opt-in signing/release configuration |
+
+## Everyday commands
+
+```sh
 flutter analyze
-dart run tool/check_material_icons.dart
 flutter test
+dart run tool/check_architecture.dart
+dart run tool/check_native_config.dart
+dart run tool/check_material_icons.dart
+dart run tool/generate.dart feature notes note
+dart run tool/generate.dart component status_indicator
 ```
 
-## Adding a feature
+API generation is optional when using committed output; it requires Java. See [API codegen](docs/api-codegen.md).
 
-1. `cp -r lib/features/_template lib/features/<feature>`; rename `Example*`.
-2. Define entity + abstract repository (`domain/`).
-3. DTOs + remote data source (`BaseApi`) + repository impl (`data/`); add
-   endpoints to `core/network/api_endpoints.dart`.
-4. `@riverpod` controller + `ConsumerWidget` screen (`presentation/`); reuse
-   `AppErrorView`/`AppEmptyState`.
-5. Register the repo in `injector.dart` (or compose in a provider, as
-   `lib/features/_template/presentation/controllers/example_controller.dart`
-   does).
-6. Add a route in `app/router/routes.dart` + `app_router.dart`.
-7. `build_runner`, then test (mock the repo, override the provider).
+Production disables mocks and requires your HTTPS API URL. Bundled `.env` files are public application configuration, never secrets. Optional services are disabled until explicitly enabled and configured. No web/desktop target or Docker application service is included.
 
-Full walkthrough: [docs/07-features.md](docs/07-features.md) and
-[lib/features/_template/README.md](lib/features/_template/README.md). See
-[docs/README.md](docs/README.md) for the full documentation index, and
-[CLAUDE.md](CLAUDE.md) for the agent-facing operating rules.
+[Documentation](docs/README.md) · [React parity](docs/parity.md) · [Component inventory](docs/component-inventory.md)

@@ -172,3 +172,7 @@
 Coverage: identity/template→1/10; neutral architecture and integrations→2/8; styling/fonts/light-dark→3; full finite catalog→4; mocks/OpenAPI→5/6; Items→7; setup/generators→9; i18n/accessibility/docs/CI/release→3/4/7/10. All five Review Focus conditions have owning tests above. The local catalog avoids a new catalog dependency; OpenAPI version and generated constructor are pinned only after Task 6's explicit compatibility gate. These are builder decisions, not new user scope choices.
 
 Execute in order, recording each task's evidence and deviations. Use the same reviewable working branch throughout; do not delegate overlapping file edits. Before execution the user reviews this plan and chooses native or subagent-driven implementation as required by the writing-plans workflow.
+
+## Execution checkpoint — 2026-11-06
+
+Implementation was committed in logical steps on `codex/flutter-bedrock`. Checklists above remain the planning record, not a claim that every platform check ran. See [validation](../validation.md) for evidence, adaptations, and outstanding native authentication/iOS verification.

@@ -80,7 +80,7 @@ When the real card isn't a plain tile (a divided body row, an accent-strip
 card, a card with a chip row and a media block, …), write a small skeleton
 class that constructs the real widget with a hard-coded sample instance,
 wrapped in `Skeletonizer`. For example, once a feature (copied from
-`lib/features/_template/`) has a real `ExampleCard` widget over its `Example`
+`lib/features/items/`) has a real `AppCard` widget over its `Item`
 entity:
 
 ```dart

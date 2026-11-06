@@ -3,13 +3,23 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-11-06 — Flutter Bedrock refactor
+
+- Renamed the package/native identity and Git remote; removed the web target.
+- Added removable offline Items CRUD, optional capabilities, demo auth and validated configuration.
+- Added neutral system-font defaults, light/dark mode, localization, styling controls and a native component catalog.
+- Added reproducible OpenAPI clients, safe rename/scaffolding tools, architecture checks and native smoke tests.
+- Rewrote onboarding, customization, backend replacement and example-removal guides.
+- Fixed item editing, inline server validation and retained-tab navigation regressions.
+- See [validation evidence](docs/superpowers/validation.md) for checks and platform limitations.
+
 ## 2026-09-24
 
 ### Fixed
 
 - **`.flutter-version` was never actually pinning the SDK.**
   `subosito/flutter-action`'s `flutter-version-file` input doesn't parse a
-  bare version-only file — it silently fell back to latest stable.
+  bare version-only file â€” it silently fell back to latest stable.
   `setup-flutter/action.yml` now reads the file itself and passes the value
   via `flutter-version`.
 - **iOS signing could fail with "No Provisioning Profile found."**
@@ -22,31 +32,31 @@ All notable changes to this template are documented here. Dates are in
 - **Release artifacts could ship with no attachments.** `release.yml`'s
   `publish` step globbed `artifacts/*.aab`/`*.apk`/`*.ipa`, but
   `download-artifact`'s `merge-multiple` nests each artifact under its own
-  subdirectory — the glob matched nothing and, with
+  subdirectory â€” the glob matched nothing and, with
   `fail_on_unmatched_files: false`, the Release silently published without
   its files. Changed to `artifacts/**/*.{aab,apk,ipa}`.
 - **`ios` CI job pinned to Xcode 16.4**, which no longer satisfies Apple's SDK
   floor for App Store Connect / TestFlight. Bumped to `Xcode_26.3` in both
-  `ci.yml` and `release.yml`. This pin is time-sensitive — see
-  [15 · CI/CD](docs/15-ci-cd.md#ios).
+  `ci.yml` and `release.yml`. This pin is time-sensitive â€” see
+  [15 Â· CI/CD](docs/15-ci-cd.md#ios).
 
 ### Changed
 
 - The CI `ios` job now runs on pull requests only
   (`if: github.event_name == 'pull_request'`) instead of also re-running on
-  the push to `main` that follows a merge — macOS runners bill at 10x the
+  the push to `main` that follows a merge â€” macOS runners bill at 10x the
   Linux rate, and the PR run already verified the merged commit.
 - `release.yml` gains an optional `VERSION_CODE_OFFSET` repository variable
   (default `0`, no behavior change for a fresh project) so a project
   migrating onto existing store history can avoid a run-number/version-code
   collision without editing the workflow. See
-  [15 · CI/CD](docs/15-ci-cd.md#releasing).
+  [15 Â· CI/CD](docs/15-ci-cd.md#releasing).
 
 ### Added
 
-- **`docs/ci-secrets/`** — a committed, generic "how do I get this value"
+- **`docs/ci-secrets/`** â€” a committed, generic "how do I get this value"
   runbook for every CI secret and variable (14 files + an index), linked
-  from [15 · CI/CD](docs/15-ci-cd.md#secrets). No real values are ever
+  from [15 Â· CI/CD](docs/15-ci-cd.md#secrets). No real values are ever
   written into these files.
 
 ## 2026-09-22
@@ -61,30 +71,30 @@ All notable changes to this template are documented here. Dates are in
   simulator tests, and a web compile check. Pushing a `v*` tag builds signed
   artifacts and publishes a GitHub Release with the matching changelog section
   as its notes. **The whole pipeline is green with zero repository secrets
-  configured** — secrets only ever add capability.
-- `.flutter-version` — the single source of truth for the Flutter SDK
+  configured** â€” secrets only ever add capability.
+- `.flutter-version` â€” the single source of truth for the Flutter SDK
   version, read by CI and `tool/doctor.dart`.
-- `tool/native_contract.json` — one file pinning Gradle, AGP, Kotlin, JDK,
+- `tool/native_contract.json` â€” one file pinning Gradle, AGP, Kotlin, JDK,
   minSdk, Java target, desugar, the iOS deployment target, Swift version, and
   the CocoaPods platform.
-- `tool/check_native_config.dart` — asserts every value in that contract
+- `tool/check_native_config.dart` â€” asserts every value in that contract
   against the file that declares it, failing with `file:line`, expected,
   actual, and the fix. The AGP/Kotlin/Gradle/JDK matrix can no longer drift
   one value at a time.
-- `tool/doctor.dart` — checks the *machine*: SDK versions against
+- `tool/doctor.dart` â€” checks the *machine*: SDK versions against
   `.flutter-version`, JDK major, whether `pub get`/codegen/`gen-l10n` have run,
   and (macOS only) Xcode, CocoaPods and `Podfile.lock`. Off macOS the Apple
   checks report `SKIP` rather than failing.
-- `tool/check_release_readiness.dart` — reports exactly what a release
+- `tool/check_release_readiness.dart` â€” reports exactly what a release
   build will produce given what is and isn't present. `--strict` (used by the
   release workflow) makes a missing keystore a hard failure, so a tag can no
   longer silently ship a debug-signed artifact.
-- `tool/extract_changelog.dart` — turns the newest dated CHANGELOG section
+- `tool/extract_changelog.dart` â€” turns the newest dated CHANGELOG section
   into GitHub Release notes.
 - Android release signing, wired: `android/app/build.gradle.kts` now reads
   `android/key.properties` (with a committed `key.properties.example`) and
   signs with your upload key. The debug-keystore fallback stays so a fresh
-  clone still builds, but it is now loud — it logs a warning naming the
+  clone still builds, but it is now loud â€” it logs a warning naming the
   artifact as unpublishable.
 - `android/app/proguard-rules.pro` with keep rules for the Flutter embedding,
   Drift/SQLite, Firebase Messaging, `flutter_local_notifications` (Gson
@@ -103,10 +113,10 @@ All notable changes to this template are documented here. Dates are in
   as `-merge` so Git refuses to auto-merge a conflicted Xcode project instead
   of producing a corrupt one.
 - `.github/` supporting files: a `setup-flutter` composite action, Dependabot
-  scoped to `github-actions` only (deliberately not `pub` — the Dart pins are
+  scoped to `github-actions` only (deliberately not `pub` â€” the Dart pins are
   load-bearing), a PR template carrying the golden-rules checklist, two issue
   templates, and a commented `CODEOWNERS`.
-- [docs/15-ci-cd.md](docs/15-ci-cd.md) — pipeline map, job reference, the
+- [docs/15-ci-cd.md](docs/15-ci-cd.md) â€” pipeline map, job reference, the
   secrets table with each job's behaviour when a secret is absent, how to run
   every CI check locally, and an adoption checklist.
 
@@ -144,8 +154,8 @@ All notable changes to this template are documented here. Dates are in
   style" differs from the 3.11 formatter the code was originally written with,
   so `dart format --set-exit-if-changed` would otherwise have failed on eight
   pre-existing files.
-- `pubspec.lock` refreshed for Flutter 3.44.6 (four transitive packages — `meta`
-  1.17.0 → 1.18.0 and three others). No direct dependency changed; the
+- `pubspec.lock` refreshed for Flutter 3.44.6 (four transitive packages â€” `meta`
+  1.17.0 â†’ 1.18.0 and three others). No direct dependency changed; the
   documented pins stand.
 
 ## 2026-09-09
@@ -157,5 +167,5 @@ All notable changes to this template are documented here. Dates are in
   example slice, l10n (en/ms/zh), the screen-test harness, tooling
   (`check_material_icons`, `find_unused_dart`), assets, and `docs/` all
   ported and genericized from a production Flutter app into a
-  backend-agnostic starter template — package `app_template`, application id
+  backend-agnostic starter template â€” package `app_template`, application id
   `com.example.app_template`.

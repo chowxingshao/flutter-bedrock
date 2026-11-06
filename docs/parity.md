@@ -1,0 +1,28 @@
+# React Bedrock parity
+
+The local React Bedrock source is the reference for completeness, not a requirement to duplicate browser architecture.
+
+| Capability | Flutter decision | Milestone |
+| --- | --- | --- |
+| Feature layers, state and DI | Retain Riverpod/GetIt/Result | 2 |
+| Runtime environment validation | Add explicit mock/remote and capabilities | 2 |
+| Tokens, icons, variants, light/dark | Adapt ThemeData and semantic extensions | 3 |
+| Storybook | Native mobile component catalog | 4 |
+| MSW | Deterministic in-process Dio mock adapter | 5 |
+| OpenAPI/Orval | Generated Dio client using shared transport | 6 |
+| Items CRUD | Native reference feature | 7 |
+| Cookie session | Removable bearer/demo auth adapter | 8 |
+| Forms and server errors | Shared controls plus typed field errors | 7 |
+| Locale formatting | gen-l10n, intl; en/ms/zh | 3/10 |
+| Scaffolding and project rename | Validated Dart CLI tools | 9 |
+| Architectural lint | Import boundary check | 9 |
+| Playwright/axe | Widget guideline checks and native integration tests | 10 |
+| Docker/nginx | Excluded: no web application; optional generator container only | 6 |
+| Browser storage/CSP | Native preferences, secure storage, native transport policy | 2/10 |
+| Error reporting | Retain Talker and replaceable logging boundary; external transport opt-in | 2/10 |
+| Feature flags | Explicit typed capabilities; business flags owned by consumers | 2 |
+| CI/dependency updates/PR templates | Retain and adapt existing GitHub workflows and Dependabot | 10 |
+| Delivery | Android/iOS build/signing, no web/desktop | 10 |
+| Starting a project/upstream updates | Dedicated guide and removal rehearsal | 10 |
+
+See [validation evidence](superpowers/validation.md) for completed checks, adaptations and remaining platform verification.
