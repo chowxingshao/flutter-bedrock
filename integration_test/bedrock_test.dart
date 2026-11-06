@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/app.dart';
+import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/core/config/env.dart';
+import 'package:flutter_bedrock/core/config/flavor.dart';
+import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/demo/mock_backend.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
+import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
+import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  Future<void> launch(WidgetTester tester, {bool auth = false}) async {
+    final env = await Env.load(Flavor.dev, overrides: {'ENABLE_AUTH': '$auth'});
+    await configureDependencies(
+      env,
+      adapter: MockDioAdapter(MockBackend(requireAuth: auth)),
+    );
+    final store = getIt<KeyValueStore>();
+    final oldLocale = store.getString(PrefKeys.localeCode);
+    final oldTheme = store.getString(ThemeModeController.preferenceKey);
+    await store.setString(PrefKeys.localeCode, 'en');
+    await store.setString(ThemeModeController.preferenceKey, 'system');
+    if (auth) {
+      await DemoAuthRepository(
+        getIt<BaseApi>(),
+        getIt<SessionManager>(),
+      ).restore();
+    }
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      if (oldLocale == null) {
+        await store.remove(PrefKeys.localeCode);
+      } else {
+        await store.setString(PrefKeys.localeCode, oldLocale);
+      }
+      if (oldTheme == null) {
+        await store.remove(ThemeModeController.preferenceKey);
+      } else {
+        await store.setString(ThemeModeController.preferenceKey, oldTheme);
+      }
+      if (auth) await getIt<SessionManager>().signOut();
+      await disposeDependencies();
+    });
+    await tester.pumpWidget(const ProviderScope(child: App()));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('mobile CRUD validation appearance and locale', (tester) async {
+    await launch(tester);
+    expect(find.text('Desk lamp'), findsOneWidget);
+    await tap(tester, find.text('New item'));
+    await tap(tester, find.text('Save'));
+    expect(
+      find.text('Enter a name between 1 and 120 characters'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Integration item',
+    );
+    await tap(tester, find.text('Save'));
+    expect(find.text('Integration item'), findsOneWidget);
+    await tap(tester, find.text('Integration item'));
+    await tap(tester, find.text('Edit item'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Integration edited',
+    );
+    await tap(tester, find.text('Save'));
+    expect(find.text('Integration edited'), findsOneWidget);
+    await tap(tester, find.text('Delete'));
+    await tap(tester, find.text('Delete').last);
+    expect(find.text('Integration edited'), findsNothing);
+    await tap(tester, find.text('Settings'));
+    await tap(
+      tester,
+      find.byWidgetPredicate(
+        (widget) => widget is DropdownButtonFormField<ThemeMode>,
+      ),
+    );
+    await tap(tester, find.text('Dark').last);
+    expect(
+      Theme.of(tester.element(find.text('Settings').first)).brightness,
+      Brightness.dark,
+    );
+    await tap(
+      tester,
+      find.byWidgetPredicate(
+        (widget) => widget is DropdownButtonFormField<String>,
+      ),
+    );
+    await tap(tester, find.text('Chinese').last);
+    expect(find.text('设置'), findsWidgets);
+  });
+  testWidgets('optional demo auth protects writes and restores navigation', (
+    tester,
+  ) async {
+    await launch(tester, auth: true);
+    await tap(tester, find.text('New item'));
+    expect(find.text('Sign in'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'viewer@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'demo1234');
+    await tap(tester, find.text('Sign in'));
+    expect(
+      find.text('You do not have permission to change items.'),
+      findsOneWidget,
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(App)),
+    );
+    container.read(goRouterProvider).go('/settings');
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Sign out'));
+    await tap(tester, find.text('Sign in'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'demo1234');
+    await tap(tester, find.text('Sign in'));
+    await tap(tester, find.text('New item'));
+    expect(find.text('Save'), findsOneWidget);
+  });
+}

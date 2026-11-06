@@ -98,8 +98,11 @@ class Env {
     }
   }
 
-  static Future<Env> load(Flavor flavor) async {
+  static Future<Env> load(
+    Flavor flavor, {
+    Map<String, String> overrides = const {},
+  }) async {
     await dotenv.load(fileName: flavor.envFileName);
-    return _instance = Env.fromMap(flavor, dotenv.env);
+    return _instance = Env.fromMap(flavor, {...dotenv.env, ...overrides});
   }
 }

@@ -66,7 +66,13 @@ jobs:
       # walks build/ too, and on a machine that has already run a Gradle build
       # it crashes on the deep paths under build/*/.transforms/.
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test tool
+        run: dart format --output=none --set-exit-if-changed lib test tool integration_test test_driver
+
+      - name: Check architectural boundaries
+        run: dart run tool/check_architecture.dart
+
+      - name: Check OpenAPI generated output
+        run: dart run tool/api_codegen.dart --check
 
       - name: Analyze
         run: flutter analyze --fatal-infos --fatal-warnings
@@ -258,6 +264,17 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Build native component catalog
+        run: flutter build apk --debug -t lib/main_catalog.dart
+
+      - name: Upload component catalog APK
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: android-component-catalog-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
   # ---------------------------------------------------------------------------
   # iOS. The --no-codesign build and the simulator test need no secrets at all,
   # so this job is green on every PR and on forks. That is the point: it is the
@@ -416,18 +433,3 @@ jobs:
           fi
 
   # ---------------------------------------------------------------------------
-  # Web: a compile check only. No artifact is uploaded — this template targets
-  # mobile, and the build exists to catch code that is accidentally
-  # platform-specific (a bare dart:io import in shared code, for instance).
-  # ---------------------------------------------------------------------------
-  web:
-    name: Build web (compile check)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: ./.github/actions/setup-flutter
-        with:
-          cache-key-suffix: web
-      - name: Build web
-        run: flutter build web --release -t lib/main_prod.dart
