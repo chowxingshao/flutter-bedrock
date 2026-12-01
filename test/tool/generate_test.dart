@@ -238,4 +238,14 @@ void main() {
       ),
     );
   });
+
+  test('isCommandNotFound recognises POSIX and cmd.exe misses only', () {
+    const cmdMessage =
+        "'flutter' is not recognized as an internal or external command,\n"
+        'operable program or batch file.';
+    expect(isCommandNotFound(127, ''), isTrue);
+    expect(isCommandNotFound(1, cmdMessage), isTrue);
+    expect(isCommandNotFound(1, 'Some other failure'), isFalse);
+    expect(isCommandNotFound(0, ''), isFalse);
+  });
 }

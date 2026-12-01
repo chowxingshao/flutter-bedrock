@@ -195,6 +195,15 @@ Future<void> main(List<String> args) async {
   if (!ok) exitCode = 1;
 }
 
+/// Whether a shell run means "command not found": 127 from POSIX shells, or
+/// the cmd.exe message (cmd.exe /c exits 1 for an unknown command on Windows).
+bool isCommandNotFound(int exitCode, String stderr) =>
+    exitCode == 127 ||
+    (exitCode != 0 &&
+        stderr.contains(
+          'is not recognized as an internal or external command',
+        ));
+
 /// Runs a follow-up command. Returns false only when it ran and failed.
 Future<bool> _run(String executable, List<String> arguments) async {
   final command = [executable, ...arguments].join(' ');
@@ -205,8 +214,7 @@ Future<bool> _run(String executable, List<String> arguments) async {
     stdout.writeln('Could not start $executable. Run it yourself: $command');
     return true;
   }
-  // 127 (POSIX shells) and 9009 (cmd.exe) mean "command not found".
-  if (result.exitCode == 127 || result.exitCode == 9009) {
+  if (isCommandNotFound(result.exitCode, '${result.stderr}')) {
     stdout.writeln('$executable is not on PATH. Run it yourself: $command');
     return true;
   }
