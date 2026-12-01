@@ -49,18 +49,18 @@ void main() {
   test('feature renders every template with the package and no placeholders', () {
     final plan = generateFeature(
       fakeProject(),
-      'purchase_orders',
-      'purchase_order',
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
       templates: templates,
     );
     expect(plan.created.keys.toSet(), {
-      'lib/features/purchase_orders/domain/purchase_order.dart',
-      'lib/features/purchase_orders/domain/purchase_orders_repository.dart',
-      'lib/features/purchase_orders/data/sample_purchase_orders_repository.dart',
-      'lib/features/purchase_orders/presentation/purchase_orders_controller.dart',
-      'lib/features/purchase_orders/presentation/purchase_orders_screen.dart',
-      'test/features/purchase_orders/purchase_orders_repository_test.dart',
-      'test/features/purchase_orders/purchase_orders_screen_test.dart',
+      'lib/features/bedrock_probe_orders/domain/bedrock_probe_order.dart',
+      'lib/features/bedrock_probe_orders/domain/bedrock_probe_orders_repository.dart',
+      'lib/features/bedrock_probe_orders/data/sample_bedrock_probe_orders_repository.dart',
+      'lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_controller.dart',
+      'lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_screen.dart',
+      'test/features/bedrock_probe_orders/bedrock_probe_orders_repository_test.dart',
+      'test/features/bedrock_probe_orders/bedrock_probe_orders_screen_test.dart',
     });
     final all = plan.created.values.join('\n');
     expect(all, isNot(contains('{{')));
@@ -72,34 +72,34 @@ void main() {
   test('feature wires route constants, GoRoute, import and ARB keys', () {
     final plan = generateFeature(
       fakeProject(),
-      'purchase_orders',
-      'purchase_order',
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
       templates: templates,
     );
     final routes = plan.modified[routesFile]!;
     expect(
       routes,
-      contains("static const purchaseOrders = '/purchase-orders';"),
+      contains("static const bedrockProbeOrders = '/bedrock-probe-orders';"),
     );
     expect(
       routes,
-      contains("static const purchaseOrdersName = 'purchase-orders';"),
+      contains("static const bedrockProbeOrdersName = 'bedrock-probe-orders';"),
     );
     expect(
-      routes.indexOf('purchaseOrdersName'),
+      routes.indexOf('bedrockProbeOrdersName'),
       lessThan(routes.indexOf(routeConstantsAnchor)),
     );
 
     final router = plan.modified[routerFile]!;
-    expect(router, contains('path: Routes.purchaseOrders,'));
+    expect(router, contains('path: Routes.bedrockProbeOrders,'));
     expect(
       router,
-      contains('builder: (_, _) => const PurchaseOrdersScreen(),'),
+      contains('builder: (_, _) => const BedrockProbeOrdersScreen(),'),
     );
     expect(
       router,
       contains(
-        "import 'package:my_app/features/purchase_orders/presentation/purchase_orders_screen.dart';",
+        "import 'package:my_app/features/bedrock_probe_orders/presentation/bedrock_probe_orders_screen.dart';",
       ),
     );
     final packageImports = router
@@ -111,8 +111,8 @@ void main() {
     final keySets = <Set<String>>[];
     for (final arb in arbs) {
       final decoded = jsonDecode(plan.modified[arb]!) as Map<String, dynamic>;
-      expect(decoded['purchaseOrdersTitle'], 'Purchase orders');
-      expect(decoded['purchaseOrdersEmpty'], 'No purchase orders yet');
+      expect(decoded['bedrockProbeOrdersTitle'], 'Bedrock probe orders');
+      expect(decoded['bedrockProbeOrdersEmpty'], 'No bedrock probe orders yet');
       keySets.add(decoded.keys.where((key) => !key.startsWith('@')).toSet());
     }
     expect(keySets[1], keySets[0]);
@@ -120,15 +120,15 @@ void main() {
     expect(plan.nextSteps.first, contains('app_ms.arb'));
     expect(
       plan.nextSteps,
-      contains(contains('context.pushNamed(Routes.purchaseOrdersName)')),
+      contains(contains('context.pushNamed(Routes.bedrockProbeOrdersName)')),
     );
   });
 
   test('CRLF files stay CRLF', () {
     final plan = generateFeature(
       fakeProject(crlf: true),
-      'notes',
-      'note',
+      'bedrock_probe_notes',
+      'bedrock_probe_note',
       templates: templates,
     );
     for (final content in plan.modified.values) {
@@ -140,15 +140,27 @@ void main() {
     final root = fakeProject();
     writePlan(
       root,
-      generateFeature(root, 'notes', 'note', templates: templates),
+      generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
     );
     expect(
-      File('${root.path}/lib/features/notes/domain/note.dart').existsSync(),
+      File(
+        '${root.path}/lib/features/bedrock_probe_notes/domain/bedrock_probe_note.dart',
+      ).existsSync(),
       isTrue,
     );
     expectRefusal(
       root,
-      () => generateFeature(root, 'notes', 'note', templates: templates),
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
     );
   });
 
@@ -159,12 +171,17 @@ void main() {
       routesFile,
       (s) => s.replaceFirst(
         routeConstantsAnchor,
-        "static const notes = '/x';\n  $routeConstantsAnchor",
+        "static const bedrockProbeNotes = '/x';\n  $routeConstantsAnchor",
       ),
     );
     expectRefusal(
       root,
-      () => generateFeature(root, 'notes', 'note', templates: templates),
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
     );
   });
 
@@ -173,11 +190,16 @@ void main() {
     editFile(
       root,
       'lib/l10n/app_ms.arb',
-      (s) => s.replaceFirst('{', '{\n  "notesTitle": "x",'),
+      (s) => s.replaceFirst('{', '{\n  "bedrockProbeNotesTitle": "x",'),
     );
     expectRefusal(
       root,
-      () => generateFeature(root, 'notes', 'note', templates: templates),
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
     );
   });
 
@@ -186,7 +208,12 @@ void main() {
     editFile(root, routerFile, (s) => s.replaceFirst(routesAnchor, ''));
     expectRefusal(
       root,
-      () => generateFeature(root, 'notes', 'note', templates: templates),
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
     );
   });
 
@@ -202,16 +229,21 @@ void main() {
     );
     expectRefusal(
       root,
-      () => generateFeature(root, 'notes', 'note', templates: templates),
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
     );
   });
 
   test('invalid names are refused', () {
     final root = fakeProject();
     for (final (plural, singular) in [
-      ('../escape', 'note'),
+      ('../escape', 'bedrock_probe_note'),
       ('switch', 'class'),
-      ('notes', 'notes'),
+      ('bedrock_probe_notes', 'bedrock_probe_notes'),
     ]) {
       expect(
         () => generateFeature(root, plural, singular, templates: templates),
@@ -223,14 +255,14 @@ void main() {
   test('component wraps AppCard and edits nothing', () {
     final plan = generateComponent(
       fakeProject(),
-      'status_pill',
+      'bedrock_probe_pill',
       templates: templates,
     );
     expect(plan.modified, isEmpty);
     expect(
-      plan.created['lib/shared/widgets/status_pill/status_pill.dart'],
+      plan.created['lib/shared/widgets/bedrock_probe_pill/bedrock_probe_pill.dart'],
       allOf(
-        contains('class StatusPill extends StatelessWidget'),
+        contains('class BedrockProbePill extends StatelessWidget'),
         contains('AppCard(child: child)'),
         contains(
           "import 'package:my_app/shared/widgets/app_card/app_card.dart';",
