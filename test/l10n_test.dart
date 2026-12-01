@@ -42,7 +42,9 @@ void main() {
         .whereType<File>()
         .where((file) => file.path.endsWith('.arb'))
         .toList();
-    final english = keysOf(arbs.singleWhere((f) => f.path.endsWith('app_en.arb')));
+    final english = keysOf(
+      arbs.singleWhere((f) => f.path.endsWith('app_en.arb')),
+    );
     final problems = <String>[];
     for (final arb in arbs) {
       final keys = keysOf(arb);
@@ -52,7 +54,9 @@ void main() {
         problems.add('${arb.path} is missing: ${missing.join(', ')}');
       }
       if (extra.isNotEmpty) {
-        problems.add('${arb.path} has keys app_en.arb lacks: ${extra.join(', ')}');
+        problems.add(
+          '${arb.path} has keys app_en.arb lacks: ${extra.join(', ')}',
+        );
       }
     }
     expect(problems, isEmpty, reason: problems.join('\n'));
