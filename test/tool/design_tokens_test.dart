@@ -5,12 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/check_design_tokens.dart';
 
 void main() {
-  final spacing = parseTokenScale(
-    File('lib/shared/theme/resources/app_spacing.dart').readAsStringSync(),
-  );
-  final radius = parseTokenScale(
-    File('lib/shared/theme/resources/app_radius.dart').readAsStringSync(),
-  );
+  // A synthetic scale, so rebranding AppSpacing/AppRadius cannot break these.
+  final spacing = <double, String>{
+    4: 'xs',
+    8: 'sm',
+    16: 'md',
+    24: 'lg',
+    32: 'xl',
+    48: 'xxl',
+  };
+  final radius = <double, String>{
+    4: 'sm',
+    12: 'md',
+    16: 'lg',
+    32: 'xl',
+    999: 'pill',
+  };
   List<String> scan(String source) => tokenViolations(
     'lib/features/demo/demo.dart',
     source,
@@ -18,16 +28,14 @@ void main() {
     radius: radius,
   );
 
-  test('parses the token scales from the theme files', () {
-    expect(spacing, {
-      4.0: 'xs',
-      8.0: 'sm',
-      16.0: 'md',
-      24.0: 'lg',
-      32.0: 'xl',
-      48.0: 'xxl',
-    });
-    expect(radius[12.0], 'md');
+  test('parses a token scale from source', () {
+    const source = '''
+class AppSpacing {
+  static const double xs = 4;
+  static const double md = 16;
+}
+''';
+    expect(parseTokenScale(source), {4.0: 'xs', 16.0: 'md'});
   });
 
   group('flags', () {
@@ -71,6 +79,24 @@ void main() {
         scan('Radius.circular(3)').single,
         contains('not on the AppRadius scale'),
       );
+    });
+
+    test('other size and radius constructors', () {
+      expect(scan('SizedBox.square(dimension: 20)'), hasLength(1));
+      expect(scan('SizedBox.fromSize(size: Size(40, 40))'), isNotEmpty);
+      expect(
+        scan('Radius.elliptical(4, 8)').join(),
+        contains('AppRadius'),
+      );
+      expect(
+        scan('BorderRadiusDirectional.circular(12)').single,
+        endsWith('use AppRadius.md'),
+      );
+    });
+
+    test('Color.fromRGBO and interpolated colours', () {
+      expect(scan('Color.fromRGBO(0, 0, 0, 1)'), hasLength(1));
+      expect(scan(r"final s = '${Colors.black}';"), hasLength(1));
     });
 
     test('raw colours', () {
