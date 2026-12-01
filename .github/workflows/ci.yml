@@ -107,6 +107,8 @@ jobs:
 
       - name: Icons go through AppIcon
         run: dart run tool/check_material_icons.dart
+      - name: Design tokens (no raw spacing, radius or colours)
+        run: dart run tool/check_design_tokens.dart
 
       # Report-only, NOT --strict. This template ships a shared-widget
       # catalog (lib/shared/widgets, lib/shared/utils) that the demo app

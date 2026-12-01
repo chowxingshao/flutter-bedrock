@@ -47,7 +47,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         decoration: BoxDecoration(gradient: colors.brandGradient),
         child: Center(
           child: SizedBox(
-            width: 240,
+            width: 240, // token-ok: fixed splash animation size, not spacing
             child: Lottie.asset(
               'assets/animations/app_splash.json',
               controller: _controller,

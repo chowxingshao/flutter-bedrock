@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_reveal/app_reveal.dart';
 import 'package:motor/motor.dart';
@@ -23,7 +24,7 @@ class _MotionExampleState extends State<MotionExample> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.catalogMotionHelp),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         if (context.reduceMotion)
           _sample(context, _expanded ? 160 : 40)
         else
@@ -32,7 +33,7 @@ class _MotionExampleState extends State<MotionExample> {
             value: _expanded ? 160 : 40,
             builder: (context, value, child) => _sample(context, value),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         AppButton(
           label: l.catalogAnimate,
           onPressed: () => setState(() {
@@ -40,7 +41,7 @@ class _MotionExampleState extends State<MotionExample> {
             _reveal++;
           }),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.md),
         AppReveal(key: ValueKey(_reveal), child: Text(l.catalogSample)),
       ],
     );

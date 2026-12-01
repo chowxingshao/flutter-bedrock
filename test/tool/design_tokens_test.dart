@@ -134,4 +134,9 @@ void main() {
     expect(blanked.length, source.length);
     expect(blanked, 'a(   )     \nd');
   });
+
+  test('lib/ has no design-token violations', () {
+    final violations = scanTree(Directory.current);
+    expect(violations, isEmpty, reason: violations.join('\n'));
+  });
 }

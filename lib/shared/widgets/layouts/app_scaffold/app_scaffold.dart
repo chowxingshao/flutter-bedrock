@@ -362,11 +362,9 @@ class _PushBack extends ConsumerWidget {
                   child: Stack(
                     children: [
                       child!,
-                      // This one stays hard-coded black on purpose: it's a dim
-                      // *over the receding content itself* (any theme), whose
-                      // alpha is driven by push-back depth, not the theme.
                       IgnorePointer(
                         child: ColoredBox(
+                          // token-ok: theme-independent dim over the receding content; alpha follows push-back depth
                           color: Colors.black.withValues(alpha: 0.28 * t),
                         ),
                       ),

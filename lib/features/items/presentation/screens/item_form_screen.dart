@@ -6,6 +6,7 @@ import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
@@ -114,7 +115,7 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
                     ? l.itemsNameInvalid
                     : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               AppTextArea(
                 controller: _description,
                 label: l.itemsDescription,
@@ -128,7 +129,7 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
                     ? l.itemsDescriptionInvalid
                     : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               AppDropdownField<String>(
                 value: _status,
                 label: l.itemsStatus,
@@ -142,14 +143,14 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
               ),
               if (_errorCode != null && _rejectedFields.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Text(
                     _errorCode == 'ITEM_EXISTS'
                         ? l.itemsConflict
                         : l.itemsError,
                   ),
                 ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: l.itemsSave,
                 isLoading: _saving,

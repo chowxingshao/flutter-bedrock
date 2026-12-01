@@ -4,6 +4,7 @@ import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/brand_config.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_list_tile/app_list_tile.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_slider.dart';
@@ -71,7 +72,7 @@ class _CatalogState extends State<CatalogApp> {
               title: l.catalogTitle,
               padding: EdgeInsets.zero,
               body: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 children: [
                   AppDropdownField<ThemeMode>(
                     value: _mode,

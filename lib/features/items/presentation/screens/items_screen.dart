@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/features/items/presentation/screens/item_detail_screen.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
 import 'package:flutter_bedrock/shared/widgets/app_list_tile/app_list_tile.dart';
@@ -35,7 +36,7 @@ class ItemsScreen extends ConsumerWidget {
                 await controller.refresh();
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             AppSearchBar(
               hintText: l.itemsSearch,
               initialValue: state.query.search,
@@ -44,7 +45,7 @@ class ItemsScreen extends ConsumerWidget {
                 status: state.query.status,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             AppDropdownField<String>(
               value: state.query.status ?? 'all',
               label: l.itemsStatus,
@@ -58,7 +59,7 @@ class ItemsScreen extends ConsumerWidget {
                 status: value == 'all' ? null : value,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             if (state.loading) const AppProgressIndicator(),
             if (state.error != null)
               AppErrorView(message: l.itemsError, onRetry: controller.refresh),
@@ -66,7 +67,7 @@ class ItemsScreen extends ConsumerWidget {
               AppEmptyState(title: l.itemsEmpty),
             for (final item in state.items)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: AppCard(
                   padding: EdgeInsets.zero,
                   child: AppListTile(
