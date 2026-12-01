@@ -1,0 +1,23 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/features/{{plural}}/data/sample_{{plural}}_repository.dart';
+
+void main() {
+  final repository = Sample{{Plural}}Repository();
+
+  test('getAll returns the seeded sample data', () async {
+    expect((await repository.getAll()).valueOrNull, hasLength(3));
+  });
+
+  test('getById returns a known {{singularWords}}', () async {
+    expect((await repository.getById('1')).valueOrNull?.id, '1');
+  });
+
+  test('getById fails with NotFoundException for an unknown id', () async {
+    expect(
+      (await repository.getById('missing')).errorOrNull,
+      isA<NotFoundException>(),
+    );
+  });
+}

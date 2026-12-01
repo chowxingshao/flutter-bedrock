@@ -1,0 +1,29 @@
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+/// In-memory sample data so the screen works on first run.
+///
+/// Replace it with a repository backed by `BaseApi` (see
+/// `lib/features/items/data/item_repository_impl.dart`) and return that from
+/// `{{pluralCamel}}RepositoryProvider`.
+class Sample{{Plural}}Repository implements {{Plural}}Repository {
+  static const _items = [
+    {{Singular}}(id: '1', name: 'Sample {{singularWords}} 1'),
+    {{Singular}}(id: '2', name: 'Sample {{singularWords}} 2'),
+    {{Singular}}(id: '3', name: 'Sample {{singularWords}} 3'),
+  ];
+
+  @override
+  FutureResult<List<{{Singular}}>> getAll() async => const Success(_items);
+
+  @override
+  FutureResult<{{Singular}}> getById(String id) async {
+    for (final item in _items) {
+      if (item.id == id) return Success(item);
+    }
+    return Failure(NotFoundException('No {{singularWords}} with id $id'));
+  }
+}

@@ -1,0 +1,10 @@
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+/// Data access for {{pluralWords}}. Implementations return a Result and never
+/// throw.
+abstract interface class {{Plural}}Repository {
+  FutureResult<List<{{Singular}}>> getAll();
+
+  FutureResult<{{Singular}}> getById(String id);
+}

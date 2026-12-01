@@ -1,0 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:{{package}}/shared/widgets/app_card/app_card.dart';
+
+/// Thin themed composition; pass localized content from the feature.
+class {{Name}} extends StatelessWidget {
+  const {{Name}}({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AppCard(child: child);
+}

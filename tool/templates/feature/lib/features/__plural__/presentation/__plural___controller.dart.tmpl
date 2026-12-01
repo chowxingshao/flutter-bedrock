@@ -1,0 +1,40 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/features/{{plural}}/data/sample_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+final {{pluralCamel}}RepositoryProvider = Provider<{{Plural}}Repository>(
+  (ref) => Sample{{Plural}}Repository(),
+);
+
+final {{pluralCamel}}ControllerProvider =
+    AsyncNotifierProvider<{{Plural}}Controller, List<{{Singular}}>>(
+      {{Plural}}Controller.new,
+      // The screen offers an explicit retry; Riverpod's automatic retry would
+      // hide the error state behind repeated loading.
+      retry: (_, _) => null,
+    );
+
+class {{Plural}}Controller extends AsyncNotifier<List<{{Singular}}>> {
+  @override
+  Future<List<{{Singular}}>> build() async {
+    final result = await ref.watch({{pluralCamel}}RepositoryProvider).getAll();
+    return switch (result) {
+      Success(:final value) => value,
+      Failure(:final error) => throw error,
+    };
+  }
+
+  /// Reloads the list. A failure is shown through the provider's error state,
+  /// so it is not rethrown to pull-to-refresh or the retry button.
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    try {
+      await future;
+    } on AppException {
+      // Already surfaced as the provider's AsyncError.
+    }
+  }
+}
