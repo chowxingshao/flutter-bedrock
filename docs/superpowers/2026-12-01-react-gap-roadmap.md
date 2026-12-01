@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-project 1 in design (scope decisions recorded below; spec not yet written). Sub-projects 2-4 not started.**
+Created 2026-12-01. Status: **sub-project 1 done (2026-12-01). Sub-projects 2-4 not started.**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -132,7 +132,7 @@ From `CLAUDE.md` (re-read it before starting):
 
 | # | Sub-project | Status | Spec | Plan | Done on |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Trustworthy foundations | Spec approved; plan written, not started | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | - |
+| 1 | Trustworthy foundations | Done | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | 2026-12-01 |
 | 2 | Resilience | Not started | - | - | - |
 | 3 | State and navigation patterns | Not started | - | - | - |
 | 4 | Contributor workflow | Not started | - | - | - |
@@ -141,4 +141,12 @@ From `CLAUDE.md` (re-read it before starting):
 
 Add one entry per finished sub-project: decisions made, files and conventions introduced, things deferred, anything the next sub-project must know (for example "generator now emits X, so sub-project 3 should update its template").
 
-- _(none yet)_
+- **Sub-project 1 (2026-12-01):**
+  - **Generators.** They live in `tool/generator/` and `tool/templates/`, and `tool/verify_generators.dart` must pass after any template change. The feature template uses `AsyncNotifier` (with `retry: (_, _) => null`) + `AppAsyncView` + `RefreshIndicator`/`AppListView.separated`; sub-project 3 should adopt or replace this pattern there and migrate Items to it.
+  - **Anchors.** `// bedrock:anchor route-constants` (routes.dart) and `// bedrock:anchor routes` (app_router.dart). New anchored files need an entry in `anchors` in `tool/generator/wiring.dart`.
+  - **Token guard.** `tool/check_design_tokens.dart` covers spacing, radius and colours; font sizes, icon sizes and durations are not covered yet (sub-project 4 candidate). Exceptions are recorded with `// token-ok:`; grep for them before tightening rules.
+  - **ARB parity** is tested in `test/l10n_test.dart`; an unused-key sweep is still open (sub-project 4).
+  - **Auth on generated routes.** They are public under auth; `route_guards.dart` still hard-codes Items paths (sub-project 3).
+  - Generator tests use `bedrock_probe_*` names so real features (including `notes`, `purchase_orders`) never collide with them.
+  - Guard limitation: fixed widget dimensions in `SizedBox(width/height)` count as spacing; four `token-ok` markers cover them today. Candidate refinement: skip SizedBox calls that have a `child:`.
+  - Generator follow-ups left as minor: no `main`/exit-code tests; English-only Windows not-found detection; `insertArbEntries` raises a raw FormatException on a malformed ARB; `verify_generators` lacks try/finally cleanup.

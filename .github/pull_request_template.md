@@ -8,20 +8,21 @@
 
 ## Golden rules
 
-These mirror `CLAUDE.md`. CI enforces the ticked-box items, so an unticked one
-is a failing check, not a formality.
+These mirror `CLAUDE.md`. Items marked **(CI)** fail a CI check when broken;
+the rest are checked in review.
 
-- [ ] `CHANGELOG.md` has a dated entry for this change
+- [ ] **(CI)** `CHANGELOG.md` has a dated entry for this change
 - [ ] Every user-facing string is localized (`.arb` + `context.l10n.x`), and
-      `flutter gen-l10n` has been run
-- [ ] Icons go through `AppIcon` + `AppIcons`/`AppImages` (no raw
+      `flutter gen-l10n` has been run (**CI** checks key parity across ARBs)
+- [ ] **(CI)** Icons go through `AppIcon` + `AppIcons`/`AppImages` (no raw
       `HugeIcons.*`, no Material `Icon`)
-- [ ] `flutter analyze` is clean, and codegen was re-run after any
+- [ ] **(CI)** `flutter analyze` is clean, and codegen was re-run after any
       `@freezed`/`@JsonSerializable`/`@riverpod`/Drift change
-- [ ] Buttons are `AppButton`/`AppIconButton`; screens are `AppScaffold`; no
-      `FloatingActionButton`
-- [ ] Theme tokens only — no magic numbers, no hard-coded colors
-- [ ] No cross-feature `data/`/`domain/` imports
+- [ ] **(CI)** Shared controls are used where one exists (`AppButton`,
+      `AppScaffold`, `AppListTile`, ...); see `test/tool/shared_widget_usage_test.dart`
+- [ ] **(CI)** Theme tokens only: `dart run tool/check_design_tokens.dart` is
+      clean (no raw spacing, radius or colours)
+- [ ] **(CI)** No cross-feature `data/`/`domain/` imports
 - [ ] Loading states render the real widget under `Skeletonizer`, not a
       hand-drawn placeholder
 - [ ] `docs/` updated if this changes architecture or conventions

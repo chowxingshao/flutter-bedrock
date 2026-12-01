@@ -34,7 +34,7 @@ Follow [Starting a project](docs/starting-a-project.md) for GitHub template crea
 | Components | Reusable wrappers for Flutter controls; native interactive catalog |
 | Localization | gen-l10n: English, Malay, Chinese; intl formatting |
 | API generation | Local OpenAPI spec, pinned/checksummed Dio generator, committed client |
-| Development | Safe app rename, feature/component generators, architecture checks |
+| Development | Safe app rename, wired feature/component generators, architecture and design-token checks |
 | Optional | Demo auth/permissions, push, biometrics, Drift and media integrations |
 | Delivery | Android/iOS diagnostics, GitHub CI and opt-in signing/release configuration |
 
@@ -46,6 +46,8 @@ flutter test
 dart run tool/check_architecture.dart
 dart run tool/check_native_config.dart
 dart run tool/check_material_icons.dart
+dart run tool/check_design_tokens.dart
+dart run tool/verify_generators.dart
 dart run tool/generate.dart feature notes note
 dart run tool/generate.dart component status_indicator
 ```

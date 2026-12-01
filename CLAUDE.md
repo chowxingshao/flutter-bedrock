@@ -9,7 +9,8 @@ Android/iOS only. Read README.md and docs/README.md before changes. The approved
 - System fonts and system/light/dark appearance are defaults. Do not add runtime font downloads or disable OS text scaling.
 - Optional services must not initialize while disabled. Development mocks are explicit; production rejects mocks. Never persist account passwords or log secrets.
 - Keep version pins and native_contract.json coherent. Avoid unrelated dependency upgrades.
-- Update CHANGELOG.md with Kuala Lumpur date/time. Run format, analyze, tests, architecture/native/icon checks and relevant generation drift checks.
+- Update CHANGELOG.md with Kuala Lumpur date/time. Run format, analyze, tests, architecture/native/icon/design-token checks (dart run tool/check_design_tokens.dart) and relevant generation drift checks. After changing tool/generate.dart or tool/templates, run dart run tool/verify_generators.dart.
+- Never delete or rename the `// bedrock:anchor` markers in lib/app/router; the generator inserts code above them (docs/generators.md).
 - Add meaningful behavior tests for changed contracts; inspect mobile layouts including large text, keyboard, safe areas and reduced motion.
 - Codegen output is committed, never hand-edited. API generation requires Java; normal setup uses committed output.
 - Do not push, publish, or release unless explicitly authorized. Report unavailable macOS/device/signing checks honestly.

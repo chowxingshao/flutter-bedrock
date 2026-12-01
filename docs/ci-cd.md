@@ -13,7 +13,8 @@ project, before anyone has generated a keystore.
 
 ```
 pull_request ─┬─ verify      codegen drift · format · analyze · test · coverage
-              ├─ guards      icons · dead files · native contract · doctor
+              ├─ guards      icons · dead files · native contract · doctor · design tokens
+              ├─ generators  generate a feature + component, then analyze & test them
               ├─ changelog   CHANGELOG.md must be touched
               ├─ android     debug APK
               ├─ ios         unsigned build + simulator tests (PR only)
@@ -80,6 +81,7 @@ and a coverage line in the job summary.
 | No unreachable `.dart` files | `tool/find_unused_dart.dart` (report-only — see below) |
 | Native toolchain matches the contract | `tool/check_native_config.dart` |
 | Environment is sane | `tool/doctor.dart` |
+| Design tokens | `tool/check_design_tokens.dart` ([UI conventions](ui-conventions.md#design-tokens-enforced)) |
 | What a release build would produce | `tool/check_release_readiness.dart` (report-only here) |
 
 `find_unused_dart` runs **without** `--strict`. This template ships a
@@ -87,6 +89,10 @@ shared-widget catalog (`lib/shared/widgets`, `lib/shared/utils`) that the demo
 app deliberately does not import — around 45 files are unreachable on a clean
 checkout, so `--strict` would fail on day one and train everyone to ignore the
 job. Once your app actually uses the catalog, add `--strict` to that step.
+
+### `generators` — generated code passes every check
+
+Runs `dart run tool/verify_generators.dart`: copies the checkout, generates a feature and a component, then runs format, analyze, the architecture and design-token checks and the full test suite on the copy. See [Generators](generators.md).
 
 ### `changelog`
 
@@ -258,6 +264,8 @@ error.
 dart run tool/doctor.dart                    # is this machine set up?
 dart run tool/check_native_config.dart       # does the repo match the contract?
 dart run tool/check_material_icons.dart
+dart run tool/check_design_tokens.dart
+dart run tool/verify_generators.dart        # ~2 min: copies the repo, runs the full suite
 dart run tool/find_unused_dart.dart --strict
 dart run tool/check_release_readiness.dart
 

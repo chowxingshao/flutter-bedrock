@@ -14,7 +14,7 @@ The local React Bedrock source is the reference for completeness, not a requirem
 | Cookie session | Removable bearer/demo auth adapter | 8 |
 | Forms and server errors | Shared controls plus typed field errors | 7 |
 | Locale formatting | gen-l10n, intl; en/ms/zh | 3/10 |
-| Scaffolding and project rename | Validated Dart CLI tools | 9 |
+| Scaffolding and project rename | Validated Dart CLI tools; generators wire routes and l10n and are verified in CI ([Generators](generators.md)) | 9 |
 | Architectural lint | Import boundary check | 9 |
 | Playwright/axe | Widget guideline checks and native integration tests | 10 |
 | Docker/nginx | Excluded: no web application; optional generator container only | 6 |
@@ -26,3 +26,5 @@ The local React Bedrock source is the reference for completeness, not a requirem
 | Starting a project/upstream updates | Dedicated guide and removal rehearsal | 10 |
 
 See [validation evidence](superpowers/validation.md) for completed checks, adaptations and remaining platform verification.
+
+Remaining gaps and their order: [React gap roadmap](superpowers/2026-12-01-react-gap-roadmap.md).
