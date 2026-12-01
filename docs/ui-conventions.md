@@ -16,8 +16,8 @@ Keep the existing semantic palette, typography and component themes. Shared inpu
 
 `dart run tool/check_design_tokens.dart` fails CI when code in `lib/` (outside `lib/shared/theme`, generated and l10n output) uses:
 
-- a numeric literal for spacing in `SizedBox(width/height/dimension/size)`, `EdgeInsets.*` or `EdgeInsetsDirectional.*`: use `AppSpacing`;
-- a numeric literal in `BorderRadius.circular`, `Radius.circular` or `Radius.elliptical`: use `AppRadius`;
+- a numeric literal for spacing in `SizedBox(width/height/dimension/size)`, `SizedBox.square`, `SizedBox.fromSize`, `EdgeInsets.*` or `EdgeInsetsDirectional.*`: use `AppSpacing`;
+- a numeric literal in `BorderRadius.circular`, `BorderRadiusDirectional.circular`, `Radius.circular` or `Radius.elliptical`: use `AppRadius`;
 - `Color(...)`, `Color.fromARGB/fromRGBO` or any `Colors.*` except `Colors.transparent`: use `context.appColors`.
 
 `0` is allowed. Literals inside comments and strings are ignored.

@@ -7,7 +7,7 @@ dart run tool/generate.dart feature <plural> <singular>
 dart run tool/generate.dart component <name>
 ```
 
-Names are `lower_snake_case`; reserved Dart words are refused, and `<plural>` must differ from `<singular>`.
+Names are `lower_snake_case`; reserved Dart words are refused, and `<plural>` must differ from `<singular>`. Names whose class would clash with a Flutter or template type (`Notification`, `Page`, `Result`, `Card`, ...) are refused with advice to use a prefixed name such as `app_notifications app_notification`.
 
 ## Feature
 

@@ -15,6 +15,6 @@ abstract final class Routes {
   static const settingsName = 'settings';
 
   // Routes pushed over the shell. `tool/generate.dart feature` inserts its
-  // constants above the next line; keep it (docs/generators.md).
+  // constants above the `bedrock:anchor` line; keep it (docs/generators.md).
   // bedrock:anchor route-constants
 }

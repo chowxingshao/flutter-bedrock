@@ -8,6 +8,7 @@ All notable changes to this template are documented here. Dates are in
 - The feature generator now emits a wired list slice (entity, Result repository with sample data, AsyncNotifier, AppAsyncView screen, tests) and registers its route and localized strings automatically; the component generator wraps AppCard.
 - Added `tool/verify_generators.dart` and a CI `generators` job proving generated code passes format, analyze, the guards and the full test suite.
 - Added a design-token guard (`tool/check_design_tokens.dart`) for raw spacing, radius and colour values, with a reasoned `// token-ok:` escape hatch, and fixed existing violations.
+- The generator refuses feature/component names whose class would clash with Flutter or template types (for example `Notification`, `Result`), suggesting a prefixed name.
 - Added an ARB key-parity test; removed unused route constants, `_template` references and four unused strings.
 
 ## 2026-11-06 — Documentation naming cleanup

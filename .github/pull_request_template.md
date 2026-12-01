@@ -18,8 +18,10 @@ the rest are checked in review.
       `HugeIcons.*`, no Material `Icon`)
 - [ ] **(CI)** `flutter analyze` is clean, and codegen was re-run after any
       `@freezed`/`@JsonSerializable`/`@riverpod`/Drift change
-- [ ] **(CI)** Shared controls are used where one exists (`AppButton`,
-      `AppScaffold`, `AppListTile`, ...); see `test/tool/shared_widget_usage_test.dart`
+- [ ] **(CI)** Shared controls are used where one exists (`AppCard`,
+      `AppListTile`, `AppTextField`, `AppFloatingActionButton`, ...); see
+      `test/tool/shared_widget_usage_test.dart`
+- [ ] Buttons are `AppButton`/`AppIconButton`; screens are `AppScaffold`
 - [ ] **(CI)** Theme tokens only: `dart run tool/check_design_tokens.dart` is
       clean (no raw spacing, radius or colours)
 - [ ] **(CI)** No cross-feature `data/`/`domain/` imports

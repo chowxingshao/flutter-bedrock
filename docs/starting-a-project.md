@@ -75,10 +75,9 @@ To enable real auth, implement AuthRepository, replace the demo provider/restora
 
 ```sh
 dart run tool/generate.dart feature notes note
-dart format lib/features/notes test/features/notes
 ```
 
-The generator creates domain/repository/sample-data/controller/screen/test files. Follow its printed registrations: add localized labels, routes and navigation, then replace the sample repository. Screens accept localized title/error/empty labels from route composition. Generators never overwrite existing files.
+The generator creates the domain/repository/sample-data/controller/screen/test files, wires the route and adds the localized strings to every ARB file (then runs `flutter gen-l10n` and formats the new code). Follow its printed next steps: translate the Malay and Chinese strings, link to the screen, optionally add a navigation tab, and replace the sample repository with a real one. Generators never overwrite existing files. See [generators](generators.md).
 
 ## 8. Remove examples and optional capabilities
 
