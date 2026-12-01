@@ -28,6 +28,9 @@ final goRouterProvider = Provider<GoRouter>(
     ),
     observers: [PushBackRouteObserver(ref.watch(pushBackControllerProvider))],
     routes: [
+      // Routes pushed over the shell. `tool/generate.dart feature` inserts
+      // its GoRoutes above the next line; keep it (docs/generators.md).
+      // bedrock:anchor routes
       GoRoute(path: '/items/new', builder: (_, _) => const ItemFormScreen()),
       GoRoute(
         path: '/items/:id/edit',
