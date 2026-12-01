@@ -40,6 +40,60 @@ String packageName(Directory root) {
   return match.group(1)!;
 }
 
+/// Type names exported by material/widgets, flutter_riverpod, flutter_test or
+/// this template's core, which a generated class of the same name would make
+/// ambiguous.
+const Set<String> clashingTypeNames = {
+  'Notification',
+  'Page',
+  'Action',
+  'Route',
+  'Image',
+  'Icon',
+  'Card',
+  'Tab',
+  'Step',
+  'Chip',
+  'Badge',
+  'Banner',
+  'Color',
+  'Animation',
+  'Material',
+  'Text',
+  'Title',
+  'Intent',
+  'Result',
+  'Success',
+  'Failure',
+  'AppException',
+  'Provider',
+  'Ref',
+  'Override',
+  'Widget',
+  'State',
+  'Key',
+  'Form',
+  'Table',
+  'Theme',
+  'Locale',
+  'Navigator',
+  'Router',
+  'Element',
+  'Listener',
+  'Notifier',
+};
+
+void _rejectClash(String snake) {
+  final type = pascalCase(snake);
+  if (clashingTypeNames.contains(type)) {
+    throw FormatException(
+      '"$snake" generates a class named $type, which clashes with an '
+      'existing Flutter/template type. Use a prefixed name such as '
+      'app_$snake.',
+    );
+  }
+}
+
 Map<String, String> featurePlaceholders({
   required String package,
   required String plural,
@@ -50,6 +104,8 @@ Map<String, String> featurePlaceholders({
   if (plural == singular) {
     throw const FormatException('<plural> and <singular> must differ.');
   }
+  _rejectClash(plural);
+  _rejectClash(singular);
   return {
     'package': package,
     'plural': plural,
@@ -68,5 +124,6 @@ Map<String, String> componentPlaceholders({
   required String name,
 }) {
   validateName(name);
+  _rejectClash(name);
   return {'package': package, 'name': name, 'Name': pascalCase(name)};
 }

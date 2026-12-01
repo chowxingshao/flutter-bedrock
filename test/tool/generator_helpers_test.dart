@@ -63,6 +63,56 @@ void main() {
       );
     });
 
+    test(
+      'refuses names whose class clashes with Flutter or template types',
+      () {
+        for (final pair in [
+          ['notifications', 'notification', 'Notification'],
+          ['pages', 'page', 'Page'],
+          ['results', 'result', 'Result'],
+        ]) {
+          expect(
+            () => featurePlaceholders(
+              package: 'a',
+              plural: pair[0],
+              singular: pair[1],
+            ),
+            throwsA(
+              isA<FormatException>().having(
+                (e) => e.message,
+                'message',
+                allOf(contains(pair[2]), contains('prefixed')),
+              ),
+            ),
+            reason: pair[1],
+          );
+        }
+        expect(
+          () => componentPlaceholders(package: 'a', name: 'card'),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('Card'), contains('prefixed')),
+            ),
+          ),
+        );
+        for (final pair in [
+          ['categories', 'category'],
+          ['purchase_orders', 'purchase_order'],
+        ]) {
+          expect(
+            featurePlaceholders(
+              package: 'a',
+              plural: pair[0],
+              singular: pair[1],
+            ),
+            isNotEmpty,
+          );
+        }
+      },
+    );
+
     test('sentence case capitalises only the first letter', () {
       expect(sentenceCase('purchase orders'), 'Purchase orders');
     });

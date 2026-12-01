@@ -7,11 +7,7 @@ import '../../tool/generate.dart';
 import '../../tool/generator/wiring.dart';
 
 final templates = Directory('tool/templates');
-const arbs = [
-  'lib/l10n/app_en.arb',
-  'lib/l10n/app_ms.arb',
-  'lib/l10n/app_zh.arb',
-];
+final List<String> arbs = arbFiles(Directory.current);
 
 /// A temp project with package `my_app` holding copies of the real files the
 /// generator edits.

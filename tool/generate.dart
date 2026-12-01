@@ -120,7 +120,8 @@ GenerationPlan generateFeature(
     created: created,
     modified: modified,
     nextSteps: [
-      'Translate ${entries.keys.join(', ')} in $untranslated (they contain English).',
+      if (untranslated.isNotEmpty)
+        'Translate ${entries.keys.join(', ')} in $untranslated (they contain English).',
       'Link to the screen: context.pushNamed(Routes.${camel}Name)',
       navTip,
       apiTip,
