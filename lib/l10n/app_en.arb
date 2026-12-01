@@ -1,11 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Flutter Bedrock",
-  "tabHome": "Home",
   "tabSettings": "Settings",
-  "homeWelcome": "Welcome to Flutter Bedrock",
-  "homeWelcomeSubtitle": "Edit lib/app/screens/home_screen.dart to get started.",
-  "homeViewExample": "View example feature",
   "settingsTitle": "Settings",
   "settingsTheme": "Theme",
   "settingsFont": "Font",

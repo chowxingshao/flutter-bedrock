@@ -12,20 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Flutter Bedrock';
 
   @override
-  String get tabHome => 'Home';
-
-  @override
   String get tabSettings => 'Settings';
-
-  @override
-  String get homeWelcome => 'Welcome to Flutter Bedrock';
-
-  @override
-  String get homeWelcomeSubtitle =>
-      'Edit lib/app/screens/home_screen.dart to get started.';
-
-  @override
-  String get homeViewExample => 'View example feature';
 
   @override
   String get settingsTitle => 'Settings';

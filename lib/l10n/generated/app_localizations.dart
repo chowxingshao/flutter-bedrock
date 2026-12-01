@@ -106,35 +106,11 @@ abstract class AppLocalizations {
   /// **'Flutter Bedrock'**
   String get appTitle;
 
-  /// No description provided for @tabHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get tabHome;
-
   /// No description provided for @tabSettings.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get tabSettings;
-
-  /// No description provided for @homeWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to Flutter Bedrock'**
-  String get homeWelcome;
-
-  /// No description provided for @homeWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit lib/app/screens/home_screen.dart to get started.'**
-  String get homeWelcomeSubtitle;
-
-  /// No description provided for @homeViewExample.
-  ///
-  /// In en, this message translates to:
-  /// **'View example feature'**
-  String get homeViewExample;
 
   /// No description provided for @settingsTitle.
   ///

@@ -1,11 +1,7 @@
 {
   "@@locale": "ms",
   "appTitle": "Templat Aplikasi",
-  "tabHome": "Utama",
   "tabSettings": "Tetapan",
-  "homeWelcome": "Selamat datang ke Templat Aplikasi",
-  "homeWelcomeSubtitle": "Edit lib/app/screens/home_screen.dart untuk bermula.",
-  "homeViewExample": "Lihat contoh ciri",
   "settingsTitle": "Tetapan",
   "settingsTheme": "Tema",
   "settingsFont": "Fon",
