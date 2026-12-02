@@ -1,9 +1,9 @@
 /// Central registry of backend API paths (relative to `Env.apiBaseUrl`).
 ///
 /// This template ships **no backend** — the paths below are an illustrative,
-/// minimal set matching the UI scaffolding that does exist (auth screens +
-/// the `_template` example feature). Wire these to your own datasources, add
-/// your own endpoints alongside them, and delete what you don't need.
+/// minimal set matching the UI scaffolding that does exist (the auth
+/// screens). Wire these to your own datasources, add your own endpoints
+/// alongside them, and delete what you don't need.
 ///
 /// Keeping every endpoint here — instead of scattering string literals across
 /// data sources — keeps the API surface easy to audit and refactor as you
@@ -22,7 +22,4 @@ abstract final class ApiEndpoints {
   static const forgotPassword = '/auth/forgot-password';
   static const otp = '/auth/otp';
   static const resetPassword = '/auth/reset-password';
-
-  // `_template` example feature (see `features/_template`).
-  static const examples = '/examples';
 }

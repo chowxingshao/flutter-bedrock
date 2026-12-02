@@ -26,7 +26,7 @@ class AppModalBlur extends StatelessWidget {
       Positioned.fill(
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: const ColoredBox(color: Color(0x00000000)),
+          child: const ColoredBox(color: Colors.transparent),
         ),
       ),
       child,

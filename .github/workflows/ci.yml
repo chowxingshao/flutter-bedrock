@@ -107,6 +107,8 @@ jobs:
 
       - name: Icons go through AppIcon
         run: dart run tool/check_material_icons.dart
+      - name: Design tokens (no raw spacing, radius or colours)
+        run: dart run tool/check_design_tokens.dart
 
       # Report-only, NOT --strict. This template ships a shared-widget
       # catalog (lib/shared/widgets, lib/shared/utils) that the demo app
@@ -129,6 +131,21 @@ jobs:
       # workflow runs this same script with --strict.
       - name: Release readiness (report only)
         run: dart run tool/check_release_readiness.dart
+
+  # ---------------------------------------------------------------------------
+  # Generators produce code that passes every check, with no manual edits
+  # (docs/generators.md). Runs in a temp copy, so the checkout stays clean.
+  # ---------------------------------------------------------------------------
+  generators:
+    name: Generators produce clean code
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Generate a feature and a component, then analyze and test them
+        run: dart run tool/verify_generators.dart
 
   # ---------------------------------------------------------------------------
   # CLAUDE.md's first golden rule: every change gets a CHANGELOG.md entry.
@@ -278,14 +295,14 @@ jobs:
   # ---------------------------------------------------------------------------
   # iOS. The --no-codesign build and the simulator test need no secrets at all,
   # so this job is green on every PR and on forks. That is the point: it is the
-  # Swift/Xcode/CocoaPods compile safeguard, not a release step.
+  # Swift/Xcode/Swift-package compile safeguard, not a release step.
   # ---------------------------------------------------------------------------
   ios:
     name: Build iOS
     runs-on: macos-15
     timeout-minutes: 60
     # macOS runners bill 10x the Linux rate. The PR run already guards the
-    # Xcode/pod toolchain, so skip the repeat build on the merge push to main.
+    # Xcode toolchain, so skip the repeat build on the merge push to main.
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -297,15 +314,6 @@ jobs:
         # Pinned rather than "latest" so a runner-image update cannot change
         # the compiler under the build without a commit here.
         run: sudo xcode-select -switch /Applications/Xcode_26.3.app/Contents/Developer
-
-      - name: Cache CocoaPods
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ios/Pods
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile', 'pubspec.lock') }}
-          restore-keys: pods-${{ runner.os }}-
 
       # Unsigned: proves the Swift target, the bridging header, every plugin's
       # pod and the deployment-target floor all compile. No secrets involved.

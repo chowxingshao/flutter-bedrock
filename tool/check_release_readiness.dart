@@ -194,16 +194,6 @@ final _iosRequirements = <_Requirement>[
         'ios/ExportOptions.plist and set teamID.',
   ),
   const _Requirement(
-    path: 'ios/Podfile.lock',
-    label: 'pod lockfile',
-    severity: _Severity.optional,
-    whenPresent: 'pod versions are reproducible across machines and CI.',
-    whenAbsent:
-        'every build re-resolves pods; an upstream release can break '
-        'a build that passed an hour ago.',
-    howToProvide: 'Run `cd ios && pod install` on macOS, then commit it.',
-  ),
-  const _Requirement(
     path: 'ios/Runner/GoogleService-Info.plist',
     label: 'Firebase / push config',
     severity: _Severity.optional,

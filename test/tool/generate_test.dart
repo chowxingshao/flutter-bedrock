@@ -1,28 +1,279 @@
+import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../tool/generate.dart';
+import '../../tool/generator/wiring.dart';
+
+final templates = Directory('tool/templates');
+final List<String> arbs = arbFiles(Directory.current);
+
+/// A temp project with package `my_app` holding copies of the real files the
+/// generator edits.
+Directory fakeProject({bool crlf = false}) {
+  final root = Directory.systemTemp.createTempSync('bedrock-generate-test-');
+  addTearDown(() => root.deleteSync(recursive: true));
+  File('${root.path}/pubspec.yaml').writeAsStringSync('name: my_app\n');
+  for (final path in [routesFile, routerFile, ...arbs]) {
+    var content = File(path).readAsStringSync().replaceAll('\r\n', '\n');
+    if (crlf) content = content.replaceAll('\n', '\r\n');
+    File('${root.path}/$path')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(content);
+  }
+  return root;
+}
+
+Map<String, String> snapshot(Directory root) => {
+  for (final file in root.listSync(recursive: true).whereType<File>())
+    file.path: file.readAsStringSync(),
+};
+
+void editFile(Directory root, String path, String Function(String) edit) {
+  final file = File('${root.path}/$path');
+  file.writeAsStringSync(edit(file.readAsStringSync()));
+}
+
+void expectRefusal(Directory root, void Function() generate) {
+  final before = snapshot(root);
+  expect(generate, throwsA(isA<GeneratorException>()));
+  expect(snapshot(root), before);
+}
 
 void main() {
-  test('feature generator refuses invalid names and overwrites', () {
-    final root = Directory.systemTemp.createTempSync('bedrock-generator-test-');
-    addTearDown(() => root.deleteSync(recursive: true));
-    File('${root.path}/pubspec.yaml').writeAsStringSync('name: my_app\n');
+  test('feature renders every template with the package and no placeholders', () {
+    final plan = generateFeature(
+      fakeProject(),
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
+      templates: templates,
+    );
+    expect(plan.created.keys.toSet(), {
+      'lib/features/bedrock_probe_orders/domain/bedrock_probe_order.dart',
+      'lib/features/bedrock_probe_orders/domain/bedrock_probe_orders_repository.dart',
+      'lib/features/bedrock_probe_orders/data/sample_bedrock_probe_orders_repository.dart',
+      'lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_controller.dart',
+      'lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_screen.dart',
+      'test/features/bedrock_probe_orders/bedrock_probe_orders_repository_test.dart',
+      'test/features/bedrock_probe_orders/bedrock_probe_orders_screen_test.dart',
+    });
+    final all = plan.created.values.join('\n');
+    expect(all, isNot(contains('{{')));
+    expect(all, contains('package:my_app/'));
+    expect(all, isNot(contains('package:flutter_bedrock')));
+    expect(RegExp(r'(?<!App)ListTile\(').hasMatch(all), isFalse);
+  });
+
+  test('feature wires route constants, GoRoute, import and ARB keys', () {
+    final plan = generateFeature(
+      fakeProject(),
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
+      templates: templates,
+    );
+    final routes = plan.modified[routesFile]!;
     expect(
-      () => generateFeature(root, '../escape', 'note'),
-      throwsFormatException,
+      routes,
+      contains("static const bedrockProbeOrders = '/bedrock-probe-orders';"),
     );
     expect(
-      () => generateFeature(root, 'switch', 'class'),
-      throwsFormatException,
+      routes,
+      contains("static const bedrockProbeOrdersName = 'bedrock-probe-orders';"),
     );
-    final files = generateFeature(root, 'notes', 'note');
-    expect(files.keys, contains('lib/features/notes/domain/note.dart'));
-    expect(files.values.join(), contains('package:my_app/'));
-    for (final entry in files.entries) {
-      final file = File('${root.path}/${entry.key}');
-      file.parent.createSync(recursive: true);
-      file.writeAsStringSync(entry.value);
+    expect(
+      routes.indexOf('bedrockProbeOrdersName'),
+      lessThan(routes.indexOf(routeConstantsAnchor)),
+    );
+
+    final router = plan.modified[routerFile]!;
+    expect(router, contains('path: Routes.bedrockProbeOrders,'));
+    expect(
+      router,
+      contains('builder: (_, _) => const BedrockProbeOrdersScreen(),'),
+    );
+    expect(
+      router,
+      contains(
+        "import 'package:my_app/features/bedrock_probe_orders/presentation/bedrock_probe_orders_screen.dart';",
+      ),
+    );
+    final packageImports = router
+        .split('\n')
+        .where((line) => line.startsWith("import 'package:"))
+        .toList();
+    expect(packageImports, [...packageImports]..sort());
+
+    final keySets = <Set<String>>[];
+    for (final arb in arbs) {
+      final decoded = jsonDecode(plan.modified[arb]!) as Map<String, dynamic>;
+      expect(decoded['bedrockProbeOrdersTitle'], 'Bedrock probe orders');
+      expect(decoded['bedrockProbeOrdersEmpty'], 'No bedrock probe orders yet');
+      keySets.add(decoded.keys.where((key) => !key.startsWith('@')).toSet());
     }
-    expect(() => generateFeature(root, 'notes', 'note'), throwsStateError);
+    expect(keySets[1], keySets[0]);
+    expect(keySets[2], keySets[0]);
+    expect(plan.nextSteps.first, contains('app_ms.arb'));
+    expect(
+      plan.nextSteps,
+      contains(contains('context.pushNamed(Routes.bedrockProbeOrdersName)')),
+    );
+  });
+
+  test('CRLF files stay CRLF', () {
+    final plan = generateFeature(
+      fakeProject(crlf: true),
+      'bedrock_probe_notes',
+      'bedrock_probe_note',
+      templates: templates,
+    );
+    for (final content in plan.modified.values) {
+      expect(content.replaceAll('\r\n', ''), isNot(contains('\n')));
+    }
+  });
+
+  test('writing the plan then generating again is refused', () {
+    final root = fakeProject();
+    writePlan(
+      root,
+      generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
+    );
+    expect(
+      File(
+        '${root.path}/lib/features/bedrock_probe_notes/domain/bedrock_probe_note.dart',
+      ).existsSync(),
+      isTrue,
+    );
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
+    );
+  });
+
+  test('an existing route constant is refused and nothing changes', () {
+    final root = fakeProject();
+    editFile(
+      root,
+      routesFile,
+      (s) => s.replaceFirst(
+        routeConstantsAnchor,
+        "static const bedrockProbeNotes = '/x';\n  $routeConstantsAnchor",
+      ),
+    );
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
+    );
+  });
+
+  test('an existing ARB key is refused and nothing changes', () {
+    final root = fakeProject();
+    editFile(
+      root,
+      'lib/l10n/app_ms.arb',
+      (s) => s.replaceFirst('{', '{\n  "bedrockProbeNotesTitle": "x",'),
+    );
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
+    );
+  });
+
+  test('a missing anchor is refused and nothing changes', () {
+    final root = fakeProject();
+    editFile(root, routerFile, (s) => s.replaceFirst(routesAnchor, ''));
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
+    );
+  });
+
+  test('a duplicated anchor is refused and nothing changes', () {
+    final root = fakeProject();
+    editFile(
+      root,
+      routesFile,
+      (s) => s.replaceFirst(
+        routeConstantsAnchor,
+        '$routeConstantsAnchor\n  $routeConstantsAnchor',
+      ),
+    );
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_notes',
+        'bedrock_probe_note',
+        templates: templates,
+      ),
+    );
+  });
+
+  test('invalid names are refused', () {
+    final root = fakeProject();
+    for (final (plural, singular) in [
+      ('../escape', 'bedrock_probe_note'),
+      ('switch', 'class'),
+      ('bedrock_probe_notes', 'bedrock_probe_notes'),
+    ]) {
+      expect(
+        () => generateFeature(root, plural, singular, templates: templates),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test('component wraps AppCard and edits nothing', () {
+    final plan = generateComponent(
+      fakeProject(),
+      'bedrock_probe_pill',
+      templates: templates,
+    );
+    expect(plan.modified, isEmpty);
+    expect(
+      plan.created['lib/shared/widgets/bedrock_probe_pill/bedrock_probe_pill.dart'],
+      allOf(
+        contains('class BedrockProbePill extends StatelessWidget'),
+        contains('AppCard(child: child)'),
+        contains(
+          "import 'package:my_app/shared/widgets/app_card/app_card.dart';",
+        ),
+      ),
+    );
+  });
+
+  test('isCommandNotFound recognises POSIX and cmd.exe misses only', () {
+    const cmdMessage =
+        "'flutter' is not recognized as an internal or external command,\n"
+        'operable program or batch file.';
+    expect(isCommandNotFound(127, ''), isTrue);
+    expect(isCommandNotFound(1, cmdMessage), isTrue);
+    expect(isCommandNotFound(1, 'Some other failure'), isFalse);
+    expect(isCommandNotFound(0, ''), isFalse);
   });
 }

@@ -7,6 +7,7 @@ Start with [Starting a project](starting-a-project.md).
 - [Overview](overview.md)
 - [Starting a project](starting-a-project.md)
 - [Developer guide](developer-guide.md)
+- [Generators](generators.md)
 
 ## Architecture and services
 

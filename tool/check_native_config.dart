@@ -11,7 +11,6 @@
 //   * android/settings.gradle.kts                       — AGP + Kotlin plugin
 //   * android/app/build.gradle.kts                      — minSdk, Java target,
 //                                                         jvmTarget, desugar
-//   * ios/Podfile                                       — CocoaPods platform
 //   * ios/Runner.xcodeproj/project.pbxproj              — deployment target,
 //                                                         Swift version
 //
@@ -152,22 +151,13 @@ void main() {
 
     // --- iOS ---------------------------------------------------------------
     _Check(
-      file: 'ios/Podfile',
-      label: 'CocoaPods platform',
-      pattern: RegExp(r"^platform :ios, '([^']+)'\s*$", multiLine: true),
-      expected: ios['podfilePlatform'] as String,
-      fix:
-          'Must equal IPHONEOS_DEPLOYMENT_TARGET in project.pbxproj, or the '
-          'pods build against a different floor than the app.',
-    ),
-    _Check(
       file: 'ios/Runner.xcodeproj/project.pbxproj',
       label: 'IPHONEOS_DEPLOYMENT_TARGET',
       pattern: RegExp('IPHONEOS_DEPLOYMENT_TARGET = ([0-9][0-9.]*);'),
       expected: ios['deploymentTarget'] as String,
       fix:
-          'Set it in ALL configurations (Debug/Release/Profile) and keep it '
-          "equal to ios/Podfile's platform.",
+          'Set it in ALL configurations (Debug/Release/Profile). Plugins come '
+          'in as Swift packages and build against this same floor.',
     ),
     _Check(
       file: 'ios/Runner.xcodeproj/project.pbxproj',
@@ -206,17 +196,6 @@ void main() {
         failures.add(_Failure(check, actual, _lineOf(text, match.start)));
       }
     }
-  }
-
-  // Cross-file invariant no single check can express.
-  if (ios['deploymentTarget'] != ios['podfilePlatform']) {
-    stderr.writeln(
-      'tool/native_contract.json: ios.deploymentTarget '
-      "(${ios['deploymentTarget']}) and ios.podfilePlatform "
-      "(${ios['podfilePlatform']}) must be equal — the app and its pods have "
-      'to target the same iOS floor.',
-    );
-    exit(1);
   }
 
   if (missingFiles.isEmpty && failures.isEmpty) {

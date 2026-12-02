@@ -1,170 +1,230 @@
 import 'dart:io';
 
-import 'name_validation.dart';
+import 'generator/names.dart';
+import 'generator/plan.dart';
+import 'generator/templates.dart';
+import 'generator/wiring.dart';
 
-String _className(String value) => value
-    .split('_')
-    .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-    .join();
-void _validate(String value) {
-  if (!RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$').hasMatch(value) ||
-      reservedNames.contains(value)) {
-    throw const FormatException('Names must use lower_snake_case.');
+export 'generator/plan.dart';
+
+const usage =
+    'Usage: dart run tool/generate.dart feature <plural> <singular> | '
+    'component <name>';
+
+Directory _templateRoot(Directory root, Directory? templates) =>
+    templates ?? Directory('${root.path}/tool/templates');
+
+String _read(Directory root, String path) {
+  final file = File('${root.path}/$path');
+  if (!file.existsSync()) throw GeneratorException('Expected $path to exist.');
+  return file.readAsStringSync();
+}
+
+/// The ARB files in `lib/l10n`, relative and sorted.
+List<String> arbFiles(Directory root) {
+  final dir = Directory('${root.path}/lib/l10n');
+  final files = [
+    if (dir.existsSync())
+      for (final file in dir.listSync().whereType<File>())
+        if (file.path.endsWith('.arb'))
+          'lib/l10n/${file.uri.pathSegments.last}',
+  ]..sort();
+  if (files.isEmpty) {
+    throw const GeneratorException('No ARB files in lib/l10n.');
   }
+  return files;
 }
 
-String _package(Directory root) => RegExp(
-  r'^name:\s*(\w+)',
-  multiLine: true,
-).firstMatch(File('${root.path}/pubspec.yaml').readAsStringSync())!.group(1)!;
-String _sortImports(String source) {
-  final pattern = RegExp(r'^import .+;\r?\n', multiLine: true);
-  final directives =
-      pattern.allMatches(source).map((match) => match.group(0)!).toList()
-        ..sort();
-  return '${directives.join()}\n${source.replaceAll(pattern, '').trimLeft()}';
-}
-
-void _checkTargets(Directory root, Map<String, String> files) {
-  for (final name in files.keys) {
-    var target = File('${root.path}/$name').parent;
-    while (target.path.length >= root.path.length) {
-      if (FileSystemEntity.isLinkSync(target.path)) {
-        throw StateError('Refusing linked target: $name');
-      }
-      if (target.path == root.path) break;
-      target = target.parent;
-    }
-    if (FileSystemEntity.typeSync('${root.path}/$name', followLinks: false) !=
-        FileSystemEntityType.notFound) {
-      throw StateError('Refusing to overwrite $name');
-    }
-  }
-}
-
-Map<String, String> generateFeature(
+/// A wired list slice: templates, route constant, GoRoute, import, ARB keys.
+GenerationPlan generateFeature(
   Directory root,
   String plural,
-  String singular,
-) {
-  _validate(plural);
-  _validate(singular);
-  final entity = _className(singular);
-  final feature = _className(plural);
-  final package = _package(root);
-  final base = 'lib/features/$plural';
-  final files = <String, String>{
-    '$base/domain/$singular.dart':
-        '''
-class $entity {
-  const $entity({required this.id,required this.name});
-  final String id;
-  final String name;
-}
-''',
-    '$base/domain/${plural}_repository.dart':
-        '''
-import 'package:$package/core/utils/typedefs.dart';
-import 'package:$package/features/$plural/domain/$singular.dart';
-abstract interface class ${feature}Repository {
-  FutureResult<List<$entity>> getAll();
-  FutureResult<$entity> getById(String id);
-}
-''',
-    '$base/data/sample_${plural}_repository.dart':
-        '''
-import 'package:$package/core/error/app_exception.dart';
-import 'package:$package/core/result/result.dart';
-import 'package:$package/core/utils/typedefs.dart';
-import 'package:$package/features/$plural/domain/$singular.dart';
-import 'package:$package/features/$plural/domain/${plural}_repository.dart';
-class Sample${feature}Repository implements ${feature}Repository {
-  @override FutureResult<List<$entity>> getAll() async => const Success([]);
-  @override FutureResult<$entity> getById(String id) async => const Failure(NotFoundException('No record exists',code:'NOT_FOUND'));
-}
-''',
-    '$base/presentation/${plural}_controller.dart':
-        '''
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:$package/core/result/result.dart';
-import 'package:$package/features/$plural/data/sample_${plural}_repository.dart';
-import 'package:$package/features/$plural/domain/${plural}_repository.dart';
-import 'package:$package/features/$plural/domain/$singular.dart';
-final ${plural}RepositoryProvider=Provider<${feature}Repository>((ref)=>Sample${feature}Repository());
-final ${plural}ControllerProvider=FutureProvider<List<$entity>>((ref) async {
-  final result=await ref.watch(${plural}RepositoryProvider).getAll();
-  return switch(result){Success(:final value)=>value,Failure(:final error)=>throw error};
-});
-''',
-    '$base/presentation/${plural}_screen.dart':
-        '''
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:$package/features/$plural/presentation/${plural}_controller.dart';
-import 'package:$package/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
-class ${feature}Screen extends ConsumerWidget {
-  const ${feature}Screen({required this.title,required this.errorLabel,required this.emptyLabel,super.key});
-  final String title;
-  final String errorLabel;
-  final String emptyLabel;
-  @override Widget build(BuildContext context,WidgetRef ref)=>AppScaffold(title:title,
-    body:ref.watch(${plural}ControllerProvider).when(loading:()=>const Center(child:CircularProgressIndicator()),
-      error:(error,stack)=>Text(errorLabel),data:(items)=>items.isEmpty?Text(emptyLabel):ListView(
-        children:[for(final item in items) ListTile(title:Text(item.name))])));
-}
-''',
-    'test/features/$plural/${plural}_repository_test.dart':
-        '''
-import 'package:flutter_test/flutter_test.dart';
-import 'package:$package/core/result/result.dart';
-import 'package:$package/features/$plural/data/sample_${plural}_repository.dart';
-void main(){test('sample repository starts empty',() async {
-  expect((await Sample${feature}Repository().getAll()).valueOrNull,isEmpty);
-});}
-''',
-  };
-  _checkTargets(root, files);
-  return files.map((path, source) => MapEntry(path, _sortImports(source)));
-}
+  String singular, {
+  Directory? templates,
+}) {
+  final values = featurePlaceholders(
+    package: packageName(root),
+    plural: plural,
+    singular: singular,
+  );
+  final camel = values['pluralCamel']!;
+  final pascal = values['Plural']!;
+  final kebab = values['pluralKebab']!;
+  final pluralWords = values['pluralWords']!;
 
-Map<String, String> generateComponent(Directory root, String name) {
-  _validate(name);
-  final type = _className(name);
-  final files = {
-    'lib/shared/widgets/$name/$name.dart':
-        '''
-import 'package:flutter/material.dart';
-/// Thin themed composition; pass localized content from the feature.
-class $type extends StatelessWidget {
-  const $type({required this.child,super.key});
-  final Widget child;
-  @override Widget build(BuildContext context)=>Card(child:child);
-}
-''',
-  };
-  _checkTargets(root, files);
-  return files.map((path, source) => MapEntry(path, _sortImports(source)));
-}
+  if (Directory('${root.path}/lib/features/$plural').existsSync()) {
+    throw GeneratorException('lib/features/$plural already exists.');
+  }
+  final created = renderTemplates(
+    Directory('${_templateRoot(root, templates).path}/feature'),
+    values,
+  );
+  checkCreateTargets(root, created.keys);
 
-void main(List<String> args) {
-  if (args.length < 2) {
-    throw const FormatException(
-      'Usage: generate.dart feature <plural> <singular> | component <name>',
+  final routes = _read(root, routesFile);
+  final router = _read(root, routerFile);
+  if (RegExp('static const ${RegExp.escape(camel)}\\b').hasMatch(routes) ||
+      routes.contains("'/$kebab'") ||
+      router.contains("'/$kebab'")) {
+    throw GeneratorException(
+      'A $camel route or the /$kebab path already exists.',
     );
   }
-  final root = Directory.current;
-  final files = switch (args.first) {
-    'feature' when args.length == 3 => generateFeature(root, args[1], args[2]),
-    'component' when args.length == 2 => generateComponent(root, args[1]),
-    _ => throw const FormatException('Invalid generator arguments'),
+  final modified = <String, String>{
+    routesFile: insertAtAnchor(
+      routes,
+      anchor: routeConstantsAnchor,
+      file: routesFile,
+      snippet:
+          "static const $camel = '/$kebab';\n"
+          "static const ${camel}Name = '$kebab';",
+    ),
+    routerFile: addImport(
+      insertAtAnchor(
+        router,
+        anchor: routesAnchor,
+        file: routerFile,
+        snippet:
+            'GoRoute(\n'
+            '  path: Routes.$camel,\n'
+            '  name: Routes.${camel}Name,\n'
+            '  builder: (_, _) => const ${pascal}Screen(),\n'
+            '),',
+      ),
+      "import 'package:${values['package']}/features/$plural/presentation/${plural}_screen.dart';",
+    ),
   };
-  for (final entry in files.entries) {
-    final file = File('${root.path}/${entry.key}');
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(entry.value);
-    stdout.writeln(entry.key);
+
+  final entries = {
+    '${camel}Title': sentenceCase(pluralWords),
+    '${camel}Empty': 'No $pluralWords yet',
+  };
+  final arbs = arbFiles(root);
+  for (final arb in arbs) {
+    modified[arb] = insertArbEntries(_read(root, arb), entries, file: arb);
   }
-  stdout.writeln(
-    'Next: format generated files; add localized labels; register route/navigation; replace sample repository; run analyze and tests.',
+
+  final navTip =
+      'Optional bottom-nav tab: move the GoRoute into a new StatefulShellBranch '
+      'in $routerFile and add AppBottomNavItem(icon: AppIcons.<icon>, '
+      'label: l10n.${camel}Title) to lib/app/shell/main_shell.dart '
+      '(docs/generators.md).';
+  final apiTip =
+      'Replace Sample${pascal}Repository with a BaseApi-backed repository '
+      '(see lib/features/items/data/item_repository_impl.dart).';
+  final authTip =
+      'With auth enabled, /$kebab is public like the Items list; protect it in '
+      'lib/app/router/route_guards.dart if it must be.';
+  final untranslated = arbs.where((arb) => !arb.endsWith('_en.arb')).join(', ');
+  return GenerationPlan(
+    created: created,
+    modified: modified,
+    nextSteps: [
+      if (untranslated.isNotEmpty)
+        'Translate ${entries.keys.join(', ')} in $untranslated (they contain English).',
+      'Link to the screen: context.pushNamed(Routes.${camel}Name)',
+      navTip,
+      apiTip,
+      authTip,
+    ],
   );
+}
+
+/// A shared widget wrapping AppCard. Edits no existing file.
+GenerationPlan generateComponent(
+  Directory root,
+  String name, {
+  Directory? templates,
+}) {
+  final values = componentPlaceholders(package: packageName(root), name: name);
+  final created = renderTemplates(
+    Directory('${_templateRoot(root, templates).path}/component'),
+    values,
+  );
+  checkCreateTargets(root, created.keys);
+  const catalogTip =
+      'If it is reusable, add it to the catalog (lib/catalog) and '
+      'docs/component-inventory.md.';
+  return GenerationPlan(
+    created: created,
+    modified: const {},
+    nextSteps: [
+      'Give ${values['Name']} its real API; pass localized content from features.',
+      catalogTip,
+    ],
+  );
+}
+
+Future<void> main(List<String> args) async {
+  final root = Directory.current;
+  final GenerationPlan plan;
+  try {
+    plan = switch (args) {
+      ['feature', final plural, final singular] => generateFeature(
+        root,
+        plural,
+        singular,
+      ),
+      ['component', final name] => generateComponent(root, name),
+      _ => throw const FormatException(usage),
+    };
+  } on FormatException catch (error) {
+    stderr.writeln(error.message);
+    exitCode = 64;
+    return;
+  } on GeneratorException catch (error) {
+    stderr.writeln('Nothing was written: ${error.message}');
+    exitCode = 1;
+    return;
+  }
+
+  writePlan(root, plan);
+  for (final path in plan.created.keys) {
+    stdout.writeln('created   $path');
+  }
+  for (final path in plan.modified.keys) {
+    stdout.writeln('modified  $path');
+  }
+  var ok = await _run('dart', ['format', ...plan.dartFiles]);
+  if (plan.modified.keys.any((path) => path.endsWith('.arb'))) {
+    ok = await _run('flutter', ['gen-l10n']) && ok;
+  }
+  stdout.writeln('\nNext steps:');
+  for (final (index, step) in plan.nextSteps.indexed) {
+    stdout.writeln('${index + 1}. $step');
+  }
+  if (!ok) exitCode = 1;
+}
+
+/// Whether a shell run means "command not found": 127 from POSIX shells, or
+/// the cmd.exe message (cmd.exe /c exits 1 for an unknown command on Windows).
+bool isCommandNotFound(int exitCode, String stderr) =>
+    exitCode == 127 ||
+    (exitCode != 0 &&
+        stderr.contains(
+          'is not recognized as an internal or external command',
+        ));
+
+/// Runs a follow-up command. Returns false only when it ran and failed.
+Future<bool> _run(String executable, List<String> arguments) async {
+  final command = [executable, ...arguments].join(' ');
+  final ProcessResult result;
+  try {
+    result = await Process.run(executable, arguments, runInShell: true);
+  } on ProcessException {
+    stdout.writeln('Could not start $executable. Run it yourself: $command');
+    return true;
+  }
+  if (isCommandNotFound(result.exitCode, '${result.stderr}')) {
+    stdout.writeln('$executable is not on PATH. Run it yourself: $command');
+    return true;
+  }
+  if (result.exitCode != 0) {
+    stderr
+      ..writeln('"$command" failed; the generated files were already written.')
+      ..write(result.stdout)
+      ..write(result.stderr);
+    return false;
+  }
+  return true;
 }

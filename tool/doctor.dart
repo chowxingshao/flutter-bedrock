@@ -12,10 +12,10 @@
 //   * `flutter pub get` has run (.dart_tool/package_config.json exists);
 //   * code generation has run (*.g.dart / *.freezed.dart present);
 //   * `flutter gen-l10n` has run (lib/l10n/generated/ populated);
-//   * on macOS only: Xcode, CocoaPods, and a committed Podfile.lock.
+//   * on macOS only: Xcode.
 //
 // Platform-specific checks degrade gracefully rather than failing: on Windows
-// or Linux the Xcode/CocoaPods checks report "skipped" and do not affect the
+// or Linux the Xcode check reports "skipped" and do not affect the
 // exit code, so the same command is useful on every contributor's machine.
 //
 // Usage:
@@ -238,19 +238,17 @@ _Result _checkL10n() {
   return _Result(_Status.ok, 'gen-l10n output', '$count localization file(s)');
 }
 
-/// Xcode and CocoaPods only exist on macOS, so these are reported as skipped
-/// (not failed) everywhere else — the same command stays useful on Windows.
+/// Xcode only exists on macOS, so it is reported as skipped (not failed)
+/// everywhere else — the same command stays useful on Windows. iOS plugins
+/// come in as Swift packages, so CocoaPods is not needed.
 List<_Result> _checkAppleToolchain() {
   if (!Platform.isMacOS) {
     return const [
       _Result(_Status.skip, 'Xcode', 'skipped: not macOS'),
-      _Result(_Status.skip, 'CocoaPods', 'skipped: not macOS'),
-      _Result(_Status.skip, 'ios/Podfile.lock', 'skipped: not macOS'),
     ];
   }
 
   final xcode = _run('xcodebuild', ['-version']);
-  final pod = _run('pod', ['--version']);
 
   return [
     if (xcode == null)
@@ -267,25 +265,6 @@ List<_Result> _checkAppleToolchain() {
         'Xcode',
         RegExp(r'Xcode (\d+\.\d+(?:\.\d+)?)').firstMatch(xcode)?.group(1) ??
             'installed',
-      ),
-    if (pod == null)
-      const _Result(
-        _Status.fail,
-        'CocoaPods',
-        'not found',
-        'Install with `sudo gem install cocoapods` (or via Homebrew).',
-      )
-    else
-      _Result(_Status.ok, 'CocoaPods', pod.trim()),
-    if (File('ios/Podfile.lock').existsSync())
-      const _Result(_Status.ok, 'ios/Podfile.lock', 'committed')
-    else
-      const _Result(
-        _Status.warn,
-        'ios/Podfile.lock',
-        'missing',
-        'Run `cd ios && pod install`, then commit the lockfile so CI resolves '
-            'the same pod versions on every run.',
       ),
   ];
 }

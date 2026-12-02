@@ -5,6 +5,7 @@ import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
@@ -42,7 +43,7 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           AppDropdownField<String>(
             value: locale?.languageCode ?? 'system',
             label: l.settingsLanguage,
@@ -57,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
                 .setLocale(value == 'system' ? null : Locale(value!)),
           ),
           if (Env.maybeInstance?.capabilities.auth ?? false) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             AppButton(
               label: user == null ? l.loginSignIn : l.logout,
               onPressed: () async {

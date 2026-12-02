@@ -234,26 +234,19 @@ Until you do that, `Firebase.initializeApp()` in
 [`lib/bootstrap.dart`](../lib/bootstrap.dart) throws, is caught, and logged —
 the app runs fine with zero Firebase config either way (see "Push" below).
 
-## iOS — build & Podfile
+## iOS — build & plugins
 
-### Pod linkage
+### Plugins are Swift packages
 
-[`ios/Podfile`](../ios/Podfile) sets:
+There is no `ios/Podfile`. On the pinned Flutter (3.44), every plugin this
+template uses, Firebase included, ships as a Swift package, and `flutter build
+ios` adds them to the Xcode project through Swift Package Manager. A leftover
+Podfile made Flutter run `pod install` as well, and the two integrations
+conflicted ("The sandbox is not in sync with the Podfile.lock"), so it was
+removed.
 
-```ruby
-platform :ios, '15.0'
-# ...
-target 'Runner' do
-  use_frameworks! :linkage => :static
-  # ...
-end
-```
-
-`use_frameworks! :linkage => :static` is kept even before you've added any
-Firebase config, because dynamic linkage is known to cause Firebase/nanopb
-duplicate-symbol link errors at release-archive time once you do add push —
-setting it up front means enabling push later doesn't also require touching
-the Podfile. After any Podfile change: `cd ios && pod install && cd ..`.
+If you add a plugin that only supports CocoaPods, Flutter generates a Podfile
+on the next build. Commit it, and run `pod install` on a Mac.
 
 ### Bundle id and display name
 
@@ -293,16 +286,10 @@ In CI these come from the `IOS_*` repository secrets, are imported into a
 throwaway keychain, and are deleted in an `always()` step. See
 [CI/CD](ci-cd.md#ios-signing).
 
-### Deployment target and Podfile.lock
+### Deployment target
 
-The Xcode project and `ios/Podfile` both target **iOS 15.0**; the two must stay
-equal or the pods build against a different floor than the app.
+The Xcode project targets **iOS 15.0** in every configuration.
 `tool/check_native_config.dart` asserts this on every CI run.
-
-**Commit `ios/Podfile.lock`.** Run `cd ios && pod install` on a Mac and commit
-the result. Without it every CI run re-resolves pods, and an upstream pod
-release can break a build that passed an hour earlier. `dart run
-tool/doctor.dart` warns about this on macOS.
 
 ### Build commands
 
@@ -368,7 +355,6 @@ To actually enable push:
 | `android/key.properties` | Absent; git-ignored | `cp android/key.properties.example android/key.properties` |
 | `ios/Flutter/Signing.xcconfig` | Absent; git-ignored | `cp ios/Flutter/Signing.example.xcconfig ios/Flutter/Signing.xcconfig` |
 | `ios/ExportOptions.plist` | Absent; git-ignored | `cp ios/ExportOptions.plist.example ios/ExportOptions.plist` |
-| `ios/Podfile.lock` | Absent | `cd ios && pod install` on a Mac, then commit it |
 | `android/app/google-services.json` | Absent; git-ignored | Firebase console → project settings → your Android app |
 | `ios/Runner/GoogleService-Info.plist` | Absent; git-ignored | Firebase console → project settings → your iOS app |
 

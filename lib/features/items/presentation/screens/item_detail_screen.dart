@@ -3,6 +3,7 @@ import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_snack_bar.dart';
@@ -71,11 +72,11 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
           return ListView(
             children: [
               Text(item.name, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(item.description),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(item.status == 'active' ? l.itemsActive : l.itemsArchived),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: l.itemsEdit,
                 onPressed: _deleting
@@ -89,6 +90,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
                         }
                       },
               ),
+              // token-ok: existing detail layout; not on the spacing scale
               const SizedBox(height: 12),
               AppButton(
                 label: l.itemsDelete,

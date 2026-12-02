@@ -1,0 +1,300 @@
+import 'dart:io';
+
+// Enforces the design-token rule (docs/ui-conventions.md): spacing, radius
+// and colours in `lib/` come from `AppSpacing`, `AppRadius` and
+// `context.appColors`, not literals. A line is exempt when it, or the line
+// directly above it, carries `// token-ok: <reason>`.
+
+final _spacingCall = RegExp(
+  r'(?<![\w.$])(SizedBox(?:\.square|\.fromSize)?|EdgeInsets(?:Directional)?\.\w+)\s*\(',
+);
+final _radiusCall = RegExp(
+  r'(?<![\w.$])(BorderRadius(?:Directional)?\.circular|Radius\.(?:circular|elliptical))\s*\(',
+);
+final _rawColour = RegExp(
+  r'(?<![\w.$])(?:Color(?:\.fromARGB|\.fromRGBO)?\s*\(|Colors\.\w+)',
+);
+final _number = RegExp(r'(?<![\w.$])\d+(?:\.\d+)?(?![\w.])');
+final _sizeArgument = RegExp(r'^\s*(?:width|height|dimension|size)\s*:');
+final _tokenOk = RegExp(r'//\s*token-ok\b(?::(.*))?');
+final _scaleEntry = RegExp(r'static const double (\w+) = (\d+(?:\.\d+)?);');
+final _identifierChar = RegExp(r'[\w$]');
+
+/// Reads `static const double name = value;` entries: value → name.
+Map<double, String> parseTokenScale(String source) => {
+  for (final match in _scaleEntry.allMatches(source))
+    double.parse(match.group(2)!): match.group(1)!,
+};
+
+/// Whether [path] (relative, `/`-separated) is checked by the guard.
+bool isInTokenScope(String path) =>
+    path.startsWith('lib/') &&
+    path.endsWith('.dart') &&
+    !path.startsWith('lib/shared/theme/') &&
+    !path.startsWith('lib/l10n/generated/') &&
+    !path.endsWith('.g.dart') &&
+    !path.endsWith('.freezed.dart');
+
+class _Frame {
+  _Frame.string(this.delimiter, {required this.raw}) : isInterpolation = false;
+  _Frame.interpolation() : delimiter = '', raw = false, isInterpolation = true;
+
+  final String delimiter;
+  final bool raw;
+  final bool isInterpolation;
+  int braces = 0;
+}
+
+/// Replaces every comment and string-literal character with a space, keeping
+/// line breaks, so offsets and line numbers still match [source]. Code inside
+/// `${...}` interpolations is kept.
+String blankCommentsAndStrings(String source) {
+  final out = StringBuffer();
+  final stack = <_Frame>[];
+  var i = 0;
+  void keep(int count) {
+    out.write(source.substring(i, i + count));
+    i += count;
+  }
+
+  void blank(int count) {
+    final end = i + count > source.length ? source.length : i + count;
+    for (var k = i; k < end; k++) {
+      final char = source[k];
+      out.write(char == '\n' || char == '\r' ? char : ' ');
+    }
+    i = end;
+  }
+
+  while (i < source.length) {
+    final frame = stack.isEmpty ? null : stack.last;
+    if (frame == null || frame.isInterpolation) {
+      if (source.startsWith('//', i)) {
+        final end = source.indexOf('\n', i);
+        blank((end == -1 ? source.length : end) - i);
+        continue;
+      }
+      if (source.startsWith('/*', i)) {
+        var depth = 0;
+        var j = i;
+        while (j < source.length) {
+          if (source.startsWith('/*', j)) {
+            depth++;
+            j += 2;
+          } else if (source.startsWith('*/', j)) {
+            depth--;
+            j += 2;
+            if (depth == 0) break;
+          } else {
+            j++;
+          }
+        }
+        blank(j - i);
+        continue;
+      }
+      final raw =
+          source[i] == 'r' &&
+          i + 1 < source.length &&
+          (source[i + 1] == "'" || source[i + 1] == '"') &&
+          (i == 0 || !_identifierChar.hasMatch(source[i - 1]));
+      final quoteAt = raw ? i + 1 : i;
+      final quote = source[quoteAt];
+      if (quote == "'" || quote == '"') {
+        final delimiter = source.startsWith(quote * 3, quoteAt)
+            ? quote * 3
+            : quote;
+        blank(quoteAt - i + delimiter.length);
+        stack.add(_Frame.string(delimiter, raw: raw));
+        continue;
+      }
+      if (frame != null && source[i] == '{') {
+        frame.braces++;
+        keep(1);
+        continue;
+      }
+      if (frame != null && source[i] == '}') {
+        if (frame.braces == 0) {
+          stack.removeLast();
+          blank(1);
+        } else {
+          frame.braces--;
+          keep(1);
+        }
+        continue;
+      }
+      keep(1);
+      continue;
+    }
+    if (!frame.raw && source[i] == r'\') {
+      blank(2);
+      continue;
+    }
+    if (source.startsWith(frame.delimiter, i)) {
+      blank(frame.delimiter.length);
+      stack.removeLast();
+      continue;
+    }
+    if (!frame.raw && source.startsWith(r'${', i)) {
+      blank(2);
+      stack.add(_Frame.interpolation());
+      continue;
+    }
+    blank(1);
+  }
+  return out.toString();
+}
+
+int _matchingParen(String code, int open) {
+  var depth = 0;
+  for (var i = open; i < code.length; i++) {
+    if (code[i] == '(') {
+      depth++;
+    } else if (code[i] == ')') {
+      depth--;
+      if (depth == 0) return i;
+    }
+  }
+  return code.length;
+}
+
+/// The depth-0 arguments between [open] and [close]: (offset, text).
+List<({int offset, String text})> _arguments(String code, int open, int close) {
+  final arguments = <({int offset, String text})>[];
+  var depth = 0;
+  var start = open + 1;
+  for (var i = open + 1; i < close; i++) {
+    final char = code[i];
+    if (char == '(' || char == '[' || char == '{') {
+      depth++;
+    } else if (char == ')' || char == ']' || char == '}') {
+      depth--;
+    } else if (char == ',' && depth == 0) {
+      arguments.add((offset: start, text: code.substring(start, i)));
+      start = i + 1;
+    }
+  }
+  arguments.add((offset: start, text: code.substring(start, close)));
+  return arguments;
+}
+
+String _format(double value) =>
+    value == value.roundToDouble() ? value.toInt().toString() : '$value';
+
+String _describe(Map<double, String> scale) => scale.entries
+    .map((entry) => '${entry.value} ${_format(entry.key)}')
+    .join(', ');
+
+/// Violations in one file, as `'<file>:<line>: <message>'`.
+List<String> tokenViolations(
+  String file,
+  String source, {
+  required Map<double, String> spacing,
+  required Map<double, String> radius,
+}) {
+  final code = blankCommentsAndStrings(source);
+  final lines = source.split('\n');
+  final violations = <String>[];
+  final exempt = <int>{};
+  for (var index = 0; index < lines.length; index++) {
+    final marker = _tokenOk.firstMatch(lines[index]);
+    if (marker == null) continue;
+    if ((marker.group(1) ?? '').trim().isEmpty) {
+      violations.add(
+        '$file:${index + 1}: token-ok needs a reason: // token-ok: <why>',
+      );
+      continue;
+    }
+    exempt
+      ..add(index + 1)
+      ..add(index + 2);
+  }
+
+  final reported = <int>{};
+  void report(int offset, String message) {
+    final line = '\n'.allMatches(code.substring(0, offset)).length + 1;
+    if (exempt.contains(line) || !reported.add(offset)) return;
+    violations.add('$file:$line: $message');
+  }
+
+  void checkCalls(RegExp call, Map<double, String> scale, String tokens) {
+    for (final match in call.allMatches(code)) {
+      final name = match.group(1)!;
+      final open = match.end - 1;
+      final close = _matchingParen(code, open);
+      for (final argument in _arguments(code, open, close)) {
+        if (name.startsWith('SizedBox') &&
+            !_sizeArgument.hasMatch(argument.text)) {
+          continue;
+        }
+        for (final number in _number.allMatches(argument.text)) {
+          final literal = number.group(0)!;
+          final value = double.parse(literal);
+          if (value == 0) continue;
+          final token = scale[value];
+          report(
+            argument.offset + number.start,
+            token != null
+                ? '$name uses $literal; use $tokens.$token'
+                : '$name uses $literal, which is not on the $tokens scale '
+                      '(${_describe(scale)}); add a token or justify it with '
+                      '// token-ok: <reason>',
+          );
+        }
+      }
+    }
+  }
+
+  checkCalls(_spacingCall, spacing, 'AppSpacing');
+  checkCalls(_radiusCall, radius, 'AppRadius');
+  for (final match in _rawColour.allMatches(code)) {
+    final name = match.group(0)!.replaceAll(RegExp(r'\s*\($'), '');
+    if (name == 'Colors.transparent') continue;
+    report(match.start, '$name is a raw colour; use a context.appColors token');
+  }
+  return violations;
+}
+
+/// Every violation under `root/lib`, sorted.
+List<String> scanTree(Directory root) {
+  String read(String path) => File('${root.path}/$path').readAsStringSync();
+  final spacing = parseTokenScale(
+    read('lib/shared/theme/resources/app_spacing.dart'),
+  );
+  final radius = parseTokenScale(
+    read('lib/shared/theme/resources/app_radius.dart'),
+  );
+  final rootPath = root.absolute.path.replaceAll(r'\', '/');
+  final violations = <String>[];
+  for (final file in Directory(
+    '${root.path}/lib',
+  ).listSync(recursive: true).whereType<File>()) {
+    final path = file.absolute.path
+        .replaceAll(r'\', '/')
+        .substring(rootPath.length + 1);
+    if (!isInTokenScope(path)) continue;
+    violations.addAll(
+      tokenViolations(
+        path,
+        file.readAsStringSync(),
+        spacing: spacing,
+        radius: radius,
+      ),
+    );
+  }
+  return violations..sort();
+}
+
+void main() {
+  final violations = scanTree(Directory.current);
+  if (violations.isEmpty) {
+    stdout.writeln('Design tokens clean: no raw spacing, radius or colours.');
+    return;
+  }
+  stderr
+    ..writeln(violations.join('\n'))
+    ..writeln(
+      '\n${violations.length} design-token violation(s). '
+      'See docs/ui-conventions.md.',
+    );
+  exitCode = 1;
+}

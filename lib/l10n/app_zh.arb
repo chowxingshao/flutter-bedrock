@@ -1,11 +1,7 @@
 {
   "@@locale": "zh",
   "appTitle": "应用模板",
-  "tabHome": "主页",
   "tabSettings": "设置",
-  "homeWelcome": "欢迎使用应用模板",
-  "homeWelcomeSubtitle": "编辑 lib/app/screens/home_screen.dart 开始使用。",
-  "homeViewExample": "查看示例功能",
   "settingsTitle": "设置",
   "settingsTheme": "主题",
   "settingsFont": "字体",

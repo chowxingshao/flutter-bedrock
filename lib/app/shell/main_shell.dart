@@ -9,8 +9,8 @@ import 'package:go_router/go_router.dart';
 
 /// The authenticated app shell: hosts the bottom-nav tabs (Home, Settings) in
 /// an indexed stack so each tab keeps its own state and navigation history.
-/// Routes pushed over this shell (e.g. the `_template` example screen) cover
-/// the bottom bar.
+/// Routes pushed over this shell (the Items form and generated feature
+/// screens) cover the bottom bar.
 ///
 /// This is intentionally minimal — no drawer, no raised center action, no
 /// hide-on-scroll behaviour. Swap in your own nav (or a per-`AppScaffold`

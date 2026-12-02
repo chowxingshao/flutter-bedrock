@@ -12,20 +12,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get appTitle => 'Templat Aplikasi';
 
   @override
-  String get tabHome => 'Utama';
-
-  @override
   String get tabSettings => 'Tetapan';
-
-  @override
-  String get homeWelcome => 'Selamat datang ke Templat Aplikasi';
-
-  @override
-  String get homeWelcomeSubtitle =>
-      'Edit lib/app/screens/home_screen.dart untuk bermula.';
-
-  @override
-  String get homeViewExample => 'Lihat contoh ciri';
 
   @override
   String get settingsTitle => 'Tetapan';

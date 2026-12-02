@@ -12,19 +12,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appTitle => '应用模板';
 
   @override
-  String get tabHome => '主页';
-
-  @override
   String get tabSettings => '设置';
-
-  @override
-  String get homeWelcome => '欢迎使用应用模板';
-
-  @override
-  String get homeWelcomeSubtitle => '编辑 lib/app/screens/home_screen.dart 开始使用。';
-
-  @override
-  String get homeViewExample => '查看示例功能';
 
   @override
   String get settingsTitle => '设置';

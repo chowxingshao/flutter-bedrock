@@ -15,6 +15,6 @@ dart run tool/check_material_icons.dart
 
 The OpenAPI package is generated separately with dart run tool/api_codegen.dart; add --check to verify drift without editing files. That optional command needs Java and verifies a pinned generator checksum. Ordinary consumers can use committed generated output.
 
-Use dart run tool/generate.dart feature notes note for feature scaffolding, or component status_indicator for a shared composition. Register routes/navigation and localized labels, replace the sample repository, format the new files and run their tests. Generators reject reserved/unsafe names and refuse overwrites.
+Use dart run tool/generate.dart feature notes note for feature scaffolding, or component status_indicator for a shared composition. The generator wires the route and localized strings itself; follow its printed next steps (translate ms/zh, link to the screen, optional tab, replace the sample repository) and see [generators](generators.md). Generators reject reserved, clashing or unsafe names and refuse overwrites.
 
 See [starting a project](starting-a-project.md), [customization](customization.md), [API generation](openapi-generation.md), [testing](testing.md) and [native CI/release](ci-cd.md). Windows cannot replace macOS for iOS validation.

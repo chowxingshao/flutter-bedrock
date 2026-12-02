@@ -3,6 +3,7 @@ import 'package:flutter_bedrock/catalog/api_scenario_example.dart';
 import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_bedrock/catalog/motion_example.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_avatar/app_avatar.dart';
 import 'package:flutter_bedrock/shared/widgets/app_badge/app_badge.dart';
 import 'package:flutter_bedrock/shared/widgets/app_banner/app_banner.dart';
@@ -283,7 +284,8 @@ class _CatalogExamplesState extends State<CatalogExamples> {
             destinations: destinations,
           ),
           SizedBox(
-            height: 180,
+            height:
+                180, // token-ok: fixed demo viewport height for the navigation rail, not spacing
             child: AppNavigationRail(
               selectedIndex: _selected,
               onSelected: (v) => setState(() => _selected = v),
@@ -291,7 +293,8 @@ class _CatalogExamplesState extends State<CatalogExamples> {
             ),
           ),
           SizedBox(
-            height: 160,
+            height:
+                160, // token-ok: fixed demo viewport height for the tabs, not spacing
             child: AppTabs(
               tabs: [
                 AppTab(label: l.itemsTitle, child: Text(l.itemsDescription)),
@@ -300,7 +303,8 @@ class _CatalogExamplesState extends State<CatalogExamples> {
             ),
           ),
           SizedBox(
-            height: 240,
+            height:
+                240, // token-ok: fixed demo viewport height for the navigation drawer, not spacing
             child: AppNavigationDrawer(
               selectedIndex: _selected,
               onSelected: (v) => setState(() => _selected = v),
@@ -405,10 +409,13 @@ class _CatalogExamplesState extends State<CatalogExamples> {
       title: widget.title,
       padding: EdgeInsets.zero,
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           for (final child in children)
-            Padding(padding: const EdgeInsets.only(bottom: 16), child: child),
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: child,
+            ),
         ],
       ),
     );

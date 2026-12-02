@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_controller.dart';
+import 'package:{{package}}/shared/extensions/context_x.dart';
+import 'package:{{package}}/shared/widgets/app_card/app_card.dart';
+import 'package:{{package}}/shared/widgets/app_list_tile/app_list_tile.dart';
+import 'package:{{package}}/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:{{package}}/shared/widgets/lists/app_async_view.dart';
+import 'package:{{package}}/shared/widgets/lists/app_list_view.dart';
+import 'package:{{package}}/shared/widgets/states/app_empty_state.dart';
+
+class {{Plural}}Screen extends ConsumerWidget {
+  const {{Plural}}Screen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final controller = ref.read({{pluralCamel}}ControllerProvider.notifier);
+    return AppScaffold(
+      title: l10n.{{pluralCamel}}Title,
+      body: AppAsyncView<List<{{Singular}}>>(
+        value: ref.watch({{pluralCamel}}ControllerProvider),
+        onRetry: controller.refresh,
+        onRefresh: controller.refresh,
+        isEmpty: (items) => items.isEmpty,
+        emptyBuilder: (context) =>
+            AppEmptyState(title: l10n.{{pluralCamel}}Empty),
+        // AppAsyncView refreshes only the empty state; the list wraps its own.
+        data: (items) => RefreshIndicator(
+          onRefresh: controller.refresh,
+          child: AppListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: items.length,
+            itemBuilder: (context, index) => AppCard(
+              padding: EdgeInsets.zero,
+              child: AppListTile(title: items[index].name),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

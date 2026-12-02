@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_controller.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_screen.dart';
+import 'package:{{package}}/l10n/generated/app_localizations.dart';
+import 'package:{{package}}/shared/widgets/states/app_error_view.dart';
+
+import '../../support/pump_app.dart';
+
+/// Returns [_responses] in order, repeating the last one.
+class _Fake{{Plural}}Repository implements {{Plural}}Repository {
+  _Fake{{Plural}}Repository(this._responses);
+
+  final List<Result<List<{{Singular}}>>> _responses;
+
+  @override
+  FutureResult<List<{{Singular}}>> getAll() async =>
+      _responses.length > 1 ? _responses.removeAt(0) : _responses.single;
+
+  @override
+  FutureResult<{{Singular}}> getById(String id) async =>
+      const Failure(NotFoundException('Not used by these tests'));
+}
+
+void main() {
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    List<Result<List<{{Singular}}>>> responses,
+  ) => pumpApp(
+    tester,
+    const {{Plural}}Screen(),
+    overrides: [
+      {{pluralCamel}}RepositoryProvider.overrideWithValue(
+        _Fake{{Plural}}Repository(responses),
+      ),
+    ],
+  );
+
+  testWidgets('shows each {{singularWords}}', (tester) async {
+    await pumpScreen(tester, [
+      const Success([
+        {{Singular}}(id: '1', name: 'Alpha'),
+        {{Singular}}(id: '2', name: 'Beta'),
+      ]),
+    ]);
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  testWidgets('shows the empty state when there are no {{pluralWords}}', (
+    tester,
+  ) async {
+    await pumpScreen(tester, [const Success(<{{Singular}}>[])]);
+    expect(find.text(l10n.{{pluralCamel}}Empty), findsOneWidget);
+  });
+
+  testWidgets('shows the error state and recovers on retry', (tester) async {
+    await pumpScreen(tester, [
+      const Failure(NetworkException('offline')),
+      const Success([{{Singular}}(id: '1', name: 'Alpha')]),
+    ]);
+    expect(find.byType(AppErrorView), findsOneWidget);
+    await tester.tap(find.text(l10n.actionRetry));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+  });
+}

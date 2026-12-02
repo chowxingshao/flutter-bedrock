@@ -3,6 +3,7 @@ import 'package:flutter_bedrock/app/router/route_guards.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
@@ -67,7 +68,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
         child: ListView(
           children: [
             Text(l.authDemoNotice),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             AppTextField(
               controller: _email,
               label: l.loginEmail,
@@ -75,7 +76,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
               validator: (v) =>
                   v == null || v.trim().isEmpty ? l.loginEmailRequired : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             AppTextField(
               controller: _password,
               label: l.loginPassword,
@@ -85,10 +86,10 @@ class _LoginState extends ConsumerState<LoginScreen> {
             ),
             if (_error)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: Text(l.itemsError),
               ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             AppButton(
               label: l.loginSignIn,
               isLoading: _loading,
