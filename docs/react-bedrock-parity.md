@@ -19,7 +19,10 @@ The local React Bedrock source is the reference for completeness, not a requirem
 | Playwright/axe | Widget guideline checks and native integration tests | 10 |
 | Docker/nginx | Excluded: no web application; optional generator container only | 6 |
 | Browser storage/CSP | Native preferences, secure storage, native transport policy | 2/10 |
-| Error reporting | Retain Talker and replaceable logging boundary; external transport opt-in | 2/10 |
+| Error reporting | Redacting AppLogger with pluggable LogTransport, opt-in via ENABLE_CRASH_REPORTING; Sentry/Crashlytics examples ([guide](error-handling-and-logging.md)) | 2/10, resilience |
+| Error boundary | Release ErrorWidget.builder → AppBuildErrorView | resilience |
+| Offline banner | connectivity_plus → onlineStatusProvider → AppOfflineBanner in AppScaffold | resilience |
+| Query retry | Dio RetryInterceptor for GET/HEAD, opt-in elsewhere | resilience |
 | Feature flags | Explicit typed capabilities; business flags owned by consumers | 2 |
 | CI/dependency updates/PR templates | Retain and adapt existing GitHub workflows and Dependabot | 10 |
 | Delivery | Android/iOS build/signing, no web/desktop | 10 |

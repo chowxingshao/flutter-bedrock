@@ -3,6 +3,14 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-02 — Resilience
+
+- `AppLogger` redacts secrets (keys, bearer tokens, JWTs, sensitive `key=value` pairs) before anything reaches Talker, and forwards redacted entries to pluggable `LogTransport`s. `ENABLE_CRASH_REPORTING` (off by default) gates a single registration point; Sentry and Crashlytics examples are in `docs/error-handling-and-logging.md`.
+- Release builds show a localized `AppBuildErrorView` instead of Flutter's grey error box.
+- An offline banner in `AppScaffold`, driven by `connectivity_plus` 7.3.1 with a 2-second grace period.
+- A Dio `RetryInterceptor` retries GET/HEAD (and opted-in calls) on connection errors, timeouts and 502/503/504, at most twice with capped, jittered backoff.
+- Breaking for custom code: `AppLogger.error` takes `error`/`stackTrace` as named parameters, and `AppLogger.handle`'s message is now `message:`.
+
 ## 2026-12-02 — CI on the pinned Flutter 3.44.6 toolchain
 
 - iOS plugins now come in through Swift Package Manager only: removed `ios/Podfile`, the CocoaPods CI cache, and the Podfile/`Podfile.lock` checks in `check_native_config`, `check_release_readiness` and `doctor`. The leftover Podfile made the iOS build fail with "The sandbox is not in sync with the Podfile.lock".

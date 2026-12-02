@@ -8,6 +8,7 @@ Flags are parsed strictly in Env before bootstrap. Every optional capability def
 | Push | Firebase native files, permissions and your registration contract | Firebase/local-notification packages, core/notifications, bootstrap imports/registration, native receivers/services/permissions |
 | Biometrics | Credential design and platform permission descriptions | local_auth, BiometricService/provider, native setup |
 | Database | Define actual Drift tables/migrations | drift packages, AppDatabase/provider, registration and generated database files |
+| Crash reporting | Pick an SDK, add it pinned, return its transport from buildCrashTransports ([guide](error-handling-and-logging.md#crash-reporting)) | The SDK package, its native setup and the transport |
 | Media | Product upload/storage contract and permission messages | picker/share/file packages and associated shared utilities/widgets/native permission declarations |
 
 ENABLE_PUSH, ENABLE_BIOMETRICS and ENABLE_DATABASE guard actual registrations. ENABLE_MEDIA is a project intent flag: shared picker utilities are caller-triggered and do not auto-prompt. Screens must not expose media actions unless the project has configured them. Keep platform denial/cancellation behavior explicit.

@@ -17,7 +17,7 @@ Make failures in a Flutter Bedrock app calm for the user and safe to report:
 | Question | Decision |
 | --- | --- |
 | Scope | All four roadmap items: build-error view, crash-report slot, log redaction, offline banner + retry. |
-| Offline signal | `connectivity_plus` 7.3.2, pinned exactly, behind a core `ConnectivityService` interface. Interface-level up/down, like the browser's `navigator.onLine`. |
+| Offline signal | `connectivity_plus` 7.3.1 (7.3.2 needs dbus ^0.8, which conflicts with `file_picker` ^12.2.0), pinned exactly, behind a core `ConnectivityService` interface. Interface-level up/down, like the browser's `navigator.onLine`. |
 | Retry scope | `GET`/`HEAD` by default; any other request only when the caller opts in. Per-request opt-out. |
 | Banner placement | Inside `AppScaffold`, under the app bar, with an opt-out flag. |
 | Crash SDK | Interface, no-op default and docs only. No Sentry/Crashlytics dependency ships. |
@@ -123,7 +123,7 @@ A catalog entry showing the view at full size and at list-tile size.
 
 ### Dependency
 
-`connectivity_plus: 7.3.2` (exact pin; published 2026-10-01, SDK `>=3.2.0`). Android's `ACCESS_NETWORK_STATE` permission comes from the plugin's merged manifest; `native_contract.json` does not change. iOS uses it as a Swift package; its Swift Package Manager support is confirmed while planning and the CI "Build iOS" job proves it. Not behind a capability flag: a passive listener with no account, SDK or traffic.
+`connectivity_plus: 7.3.1` (exact pin; 7.3.2 needs dbus ^0.8, which conflicts with `file_picker` ^12.2.0; published 2026-10-01, SDK `>=3.2.0`). Android's `ACCESS_NETWORK_STATE` permission comes from the plugin's merged manifest; `native_contract.json` does not change. iOS uses it as a Swift package; its Swift Package Manager support is confirmed while planning and the CI "Build iOS" job proves it. Not behind a capability flag: a passive listener with no account, SDK or traffic.
 
 ### Units
 

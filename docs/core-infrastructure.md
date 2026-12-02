@@ -8,6 +8,6 @@ SessionManager holds token/status/current identity. AuthRepository owns the back
 
 KeyValueStore wraps preferences for nonsecret settings; SecureStorage wraps native protected storage for tokens. Drift AppDatabase is optional. Add real tables and migrations for your product rather than assuming every app needs SQLite.
 
-AppLogger wraps Talker. Network request/response/error bodies are disabled by default because any endpoint may contain credentials or personal data. Sensitive headers are hidden. Never put secrets into URL query strings or arbitrary log messages. Add an error-monitoring transport only after deciding its redaction policy.
+AppLogger wraps Talker. Network request/response/error bodies are disabled by default because any endpoint may contain credentials or personal data. Sensitive headers are hidden. Never put secrets into URL query strings or arbitrary log messages. `AppLogger` also redacts secrets from messages, context and errors before they reach Talker or any `LogTransport`; an error-monitoring transport plugs in behind `ENABLE_CRASH_REPORTING`. See [Error handling and logging](error-handling-and-logging.md).
 
 Localization and ThemeMode providers persist preferences independently. Both are optional app-level UI choices, not requirements for every feature.

@@ -1,0 +1,149 @@
+# Error handling and logging
+
+How Flutter Bedrock reports failures to the user and to you, without leaking secrets.
+
+## The log pipeline
+
+Every log goes through `AppLogger` (`lib/core/logging/app_logger.dart`):
+
+1. The message, the optional `context` map and any error are **redacted once** (`Redactor`).
+2. The redacted text goes to Talker, so the in-app log viewer never shows a secret.
+3. The same data, as a `LogEntry`, goes to every registered `LogTransport` at or above its `minLevel`.
+
+```dart
+logger.info('Loaded items', context: {'count': items.length});
+logger.error('Save failed', error: e, stackTrace: st, context: {'id': id});
+logger.handle(e, st, message: 'Unexpected');
+```
+
+The same error object reported twice (for example by `FlutterError.onError` and the zone) is sent once; a later report at a higher level still goes through. A transport that throws is isolated from the others.
+
+The Dio and Riverpod Talker integrations write to Talker directly and do not reach transports. The Dio logger already hides `Authorization`, `Cookie`, `Set-Cookie` and `X-Api-Key` and never logs bodies. The push service logs notification payloads, which carry no credentials.
+
+## Redaction rules
+
+- **Keys:** a map value is replaced with `[REDACTED]` when its key, lower-cased with non-alphanumerics removed, contains `password`, `token`, `authorization`, `cookie`, `secret` or `apikey`.
+- **Text:**
+  - `Bearer …` credentials, JWT-shaped strings and cookie headers.
+  - `Basic …` credentials, only when the token looks like a credential (8+ base64 characters with a digit, an upper-case letter or `+ / =`), so "basic settings" is left alone.
+  - URL userinfo: `https://user:pass@host` becomes `https://[REDACTED]@host`.
+  - Pairs with a sensitive key, in the forms `key=value`, `key: value`, `"key": "value"`, `'key': 'v'` and escaped `\"key\":\"v\"`.
+  - The value may be unquoted (including several words after `key:`), quoted, a JSON number, bool or null, a `[...]` list (such as a header map) or a `{...}` object.
+- Cycles become `[Circular]`, nesting beyond 8 levels `[Truncated]`, anything that cannot be processed `[unredactable]`.
+
+Add project-specific keys by constructing the logger with `AppLogger(redactor: const Redactor(extraKeys: ['national_id']))` in `lib/core/di/injector.dart`.
+
+## Crash reporting
+
+No SDK ships. To add one:
+
+1. Set `ENABLE_CRASH_REPORTING=true` in the flavor's `.env`.
+2. Add the SDK to `pubspec.yaml` with an exact version.
+3. Initialise it and return its transport from `buildCrashTransports` in `lib/app/composition/crash_reporting.dart`. The function only runs when the flag is on, so the SDK never starts while disabled.
+
+### Sentry
+
+```dart
+// pubspec: sentry_flutter: <exact version>
+Future<List<LogTransport>> buildCrashTransports(Env env) async {
+  await SentryFlutter.init((options) {
+    options.dsn = const String.fromEnvironment('SENTRY_DSN');
+    options.environment = env.flavor.name;
+    options.sendDefaultPii = false;
+  });
+  return [SentryTransport()];
+}
+
+class SentryTransport implements LogTransport {
+  @override
+  LogLevel get minLevel => LogLevel.info;
+
+  @override
+  void log(LogEntry entry) {
+    if (entry.level == LogLevel.error && entry.errorType != null) {
+      unawaited(Sentry.captureException(
+        RedactedError(entry.errorType!, entry.errorMessage ?? ''),
+        stackTrace: entry.stackTrace,
+        withScope: (scope) => scope.setContexts('log', {
+          'message': entry.message,
+          ...entry.context,
+        }),
+      ));
+    } else {
+      unawaited(Sentry.addBreadcrumb(Breadcrumb(
+        message: entry.message,
+        data: entry.context,
+        level: entry.level == LogLevel.warning
+            ? SentryLevel.warning
+            : SentryLevel.info,
+      )));
+    }
+  }
+}
+```
+
+### Firebase Crashlytics
+
+Firebase is initialised in `bootstrap.dart` only when push is enabled, so initialise it here if needed.
+
+```dart
+// pubspec: firebase_crashlytics: <exact version>
+Future<List<LogTransport>> buildCrashTransports(Env env) async {
+  if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+  return [CrashlyticsTransport()];
+}
+
+class CrashlyticsTransport implements LogTransport {
+  @override
+  LogLevel get minLevel => LogLevel.info;
+
+  @override
+  void log(LogEntry entry) {
+    final crashlytics = FirebaseCrashlytics.instance;
+    if (entry.level == LogLevel.error && entry.errorType != null) {
+      unawaited(crashlytics.recordError(
+        RedactedError(entry.errorType!, entry.errorMessage ?? ''),
+        entry.stackTrace,
+        reason: entry.message,
+      ));
+    } else {
+      unawaited(crashlytics.log('${entry.level.name}: ${entry.message}'));
+    }
+  }
+}
+```
+
+Both need their native setup (dSYM upload for iOS, the Crashlytics Gradle plugin for Android); follow the SDK's own guide.
+
+## Build errors
+
+In release and profile builds a widget that throws while building is replaced by `AppBuildErrorView`: a calm, localized message with no error details (the error is already logged). In a small slot, such as a list row, it shows only an icon. Debug builds keep Flutter's detailed red screen. Installed by `installErrorWidgetBuilder(verbose: kDebugMode)` in `bootstrap.dart`.
+
+## Offline
+
+`connectivity_plus` (7.3.1) reports whether a network interface is up. `onlineStatusProvider` turns that into `true`/`false`, waiting 2 seconds before reporting offline (Android briefly drops the network during a Wi-Fi ↔ mobile handoff) and reporting online at once.
+
+Every `AppScaffold` shows `AppOfflineBanner` under the app bar while offline. Opt out with `AppScaffold(showOfflineBanner: false)`. To refresh when the connection returns:
+
+```dart
+ref.listen(onlineStatusProvider, (previous, next) {
+  if (previous?.value == false && next.value == true) {
+    ref.invalidate(itemsControllerProvider);
+  }
+});
+```
+
+Wi-Fi without internet still reads as online; requests then fail with `NetworkException` as before.
+
+## Retries
+
+`RetryInterceptor` retries a request at most twice when it fails with a connection error, a timeout, or a 502/503/504 response. The wait is 400 ms × 2ⁿ (capped at 4 s) with jitter; a `Retry-After` header of 4 s or less is honoured and a longer one stops retrying. Requests are not retried while offline or after they are cancelled. If a retry itself fails, that failure is passed back once rather than mapped and logged again. A retry re-runs `AuthInterceptor`, which is replay-safe: flags in `RequestOptions.extra` keep a `skipAuth` request unauthenticated on retries and drop a token it attached if the session ended in the meantime.
+
+Only `GET` and `HEAD` retry by default. Opt another call in only when the endpoint is safe to repeat (idempotent `PUT`/`DELETE`, or a `POST` with an idempotency key):
+
+```dart
+await api.put('/items/$id', data: body, parser: Item.fromJson, retry: true);
+```
+
+Opt a `GET` out with `retry: false`. Uploads (`postMultipart`, `putMultipart`) and SSE streams are never retried.

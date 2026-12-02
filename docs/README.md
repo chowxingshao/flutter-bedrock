@@ -14,6 +14,7 @@ Start with [Starting a project](starting-a-project.md).
 - [Architecture](architecture.md)
 - [Core infrastructure](core-infrastructure.md)
 - [Networking and API](networking-and-api.md)
+- [Error handling and logging](error-handling-and-logging.md)
 - [API and mocks](api-and-mocks.md)
 - [OpenAPI generation](openapi-generation.md)
 - [Local persistence](local-persistence.md)

@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-project 1 done (2026-12-01). Sub-projects 2-4 not started.**
+Created 2026-12-01. Status: **sub-projects 1-2 done. Sub-projects 3-4 not started.**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -133,7 +133,7 @@ From `CLAUDE.md` (re-read it before starting):
 | # | Sub-project | Status | Spec | Plan | Done on |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trustworthy foundations | Done | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | 2026-12-01 |
-| 2 | Resilience | Not started | - | - | - |
+| 2 | Resilience | Done | [spec](specs/2026-12-02-resilience-design.md) | [plan](plans/2026-12-02-resilience.md) | 2026-12-02 |
 | 3 | State and navigation patterns | Not started | - | - | - |
 | 4 | Contributor workflow | Not started | - | - | - |
 
@@ -150,3 +150,10 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - Generator tests use `bedrock_probe_*` names so real features (including `notes`, `purchase_orders`) never collide with them.
   - Guard limitation: fixed widget dimensions in `SizedBox(width/height)` count as spacing; four `token-ok` markers cover them today. Candidate refinement: skip SizedBox calls that have a `child:`.
   - Generator follow-ups left as minor: no `main`/exit-code tests; English-only Windows not-found detection; `insertArbEntries` raises a raw FormatException on a malformed ARB; `verify_generators` lacks try/finally cleanup.
+- **Sub-project 2 (2026-12-02):**
+  - **Logging.** `AppLogger` redacts via `Redactor` and fans out to `LogTransport`s; `error`/`handle` take named `error`/`stackTrace`/`message`/`context`. Crash SDKs plug in at `buildCrashTransports` behind `ENABLE_CRASH_REPORTING`. Dio/Riverpod Talker logs do not reach transports.
+  - **Offline.** `onlineStatusProvider` (2 s offline grace) → `OnlineStatusScope` in `app.dart` → `AppOfflineBanner` in `AppScaffold` (`showOfflineBanner`). Sub-project 3 can refresh lists on reconnect with `ref.listen(onlineStatusProvider, …)`.
+  - **Retry.** `RetryInterceptor` between auth and error mapping; `BaseApi` verbs take `retry:`. Sub-project 3's list-controller standard should not add its own retry on top (Riverpod 3's provider retry is already disabled in the generator template).
+  - Also recorded on 2026-12-02: `main` CI was red after PR #2 because the Build Android job ran out of runner disk; fixed in PR #3 (`.github/actions/free-disk-space`).
+  - Rulings made during implementation: `connectivity_plus` is pinned to 7.3.1 (7.3.2 needs dbus ^0.8, which conflicts with `file_picker` ^12.2.0, and bumping `file_picker` would be an unrelated upgrade); redaction also covers `[...]` and JSON values, escaped and single-quoted keys, multi-word values and URL userinfo; `AuthInterceptor` is replay-safe under retries (flags in `RequestOptions.extra`); `tool/verify_generators.dart` can only be run on CI's Flutter 3.44.6, not on a local 3.41 SDK.
+  - Deferred: network breadcrumbs for transports; reachability (Wi-Fi without internet); a maintenance screen for `MaintenanceException`.
