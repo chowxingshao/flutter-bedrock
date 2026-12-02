@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -21,6 +21,7 @@ import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_build_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Single, flavor-parameterised entry point used by every `main_*.dart`.
@@ -78,6 +79,10 @@ Future<void> bootstrap(Flavor flavor) async {
         logger.handle(error, stack, message: 'PlatformDispatcher');
         return true;
       };
+
+      // Release/profile: a calm, localized view instead of the grey box.
+      // Debug keeps Flutter's detailed red screen.
+      installErrorWidgetBuilder(verbose: kDebugMode);
 
       if (env.capabilities.auth && env.apiMode == ApiMode.mock) {
         await DemoAuthRepository(

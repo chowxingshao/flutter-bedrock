@@ -170,6 +170,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionRetry => '重试';
 
   @override
+  String get errorBuildMessage => '无法显示此部分内容。';
+
+  @override
   String get errorGeneric => '出了点问题，请重试。';
 
   @override

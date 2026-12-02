@@ -418,6 +418,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get actionRetry;
 
+  /// No description provided for @errorBuildMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This part of the screen couldn\'t be shown.'**
+  String get errorBuildMessage;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:

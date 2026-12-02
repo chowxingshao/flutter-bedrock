@@ -175,6 +175,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get actionRetry => 'Cuba semula';
 
   @override
+  String get errorBuildMessage => 'Bahagian skrin ini tidak dapat dipaparkan.';
+
+  @override
   String get errorGeneric => 'Sesuatu telah berlaku. Sila cuba lagi.';
 
   @override

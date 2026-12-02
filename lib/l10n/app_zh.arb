@@ -60,6 +60,7 @@
   "actionClose": "关闭",
   "actionConfirm": "确认",
   "actionRetry": "重试",
+  "errorBuildMessage": "无法显示此部分内容。",
   "errorGeneric": "出了点问题，请重试。",
   "errorTitle": "出了点问题",
   "leaveAttachmentsLabel": "附件（选填）",

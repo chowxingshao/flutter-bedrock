@@ -44,6 +44,7 @@ import 'package:flutter_bedrock/shared/widgets/forms/app_time_picker.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_bottom_sheet.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_custom_dialog.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_build_error_view.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_empty_state.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_error_view.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -371,6 +372,10 @@ class _CatalogExamplesState extends State<CatalogExamples> {
           ),
           AppEmptyState(title: l.itemsEmpty),
           AppErrorView(message: l.itemsError),
+          // token-ok: fixed demo frame showing the full-size build-error view
+          const SizedBox(height: 260, child: AppBuildErrorView()),
+          // token-ok: fixed demo frame showing the compact (row-sized) variant
+          const SizedBox(height: 56, child: AppBuildErrorView()),
           Skeletonizer(
             enabled: _loading,
             child: AppListTile(title: sample, subtitle: l.itemsDescription),

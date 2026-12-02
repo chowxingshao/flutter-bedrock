@@ -174,6 +174,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionRetry => 'Retry';
 
   @override
+  String get errorBuildMessage => 'This part of the screen couldn\'t be shown.';
+
+  @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
