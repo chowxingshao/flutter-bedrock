@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:{{package}}/core/error/app_exception.dart';
-import 'package:{{package}}/core/result/result.dart';
+import 'package:flutter_riverpod/misc.dart' show AsyncNotifierProviderFamily;
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/state/paged_list_controller.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
 import 'package:{{package}}/features/{{plural}}/data/sample_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
 
@@ -9,32 +12,33 @@ final {{pluralCamel}}RepositoryProvider = Provider<{{Plural}}Repository>(
   (ref) => Sample{{Plural}}Repository(),
 );
 
-final {{pluralCamel}}ControllerProvider =
-    AsyncNotifierProvider<{{Plural}}Controller, List<{{Singular}}>>(
+/// One list per query (docs/state-and-navigation.md).
+final AsyncNotifierProviderFamily<
+  {{Plural}}Controller,
+  PagedList<{{Singular}}>,
+  {{Plural}}Query
+>
+{{pluralCamel}}ListProvider = AsyncNotifierProvider.autoDispose
+    .family<{{Plural}}Controller, PagedList<{{Singular}}>, {{Plural}}Query>(
       {{Plural}}Controller.new,
-      // The screen offers an explicit retry; Riverpod's automatic retry would
-      // hide the error state behind repeated loading.
+      // The screen offers an explicit retry, and RetryInterceptor retries
+      // requests; provider retry would hide the error behind loading.
       retry: (_, _) => null,
     );
 
-class {{Plural}}Controller extends AsyncNotifier<List<{{Singular}}>> {
-  @override
-  Future<List<{{Singular}}>> build() async {
-    final result = await ref.watch({{pluralCamel}}RepositoryProvider).getAll();
-    return switch (result) {
-      Success(:final value) => value,
-      Failure(:final error) => throw error,
-    };
-  }
+class {{Plural}}Controller
+    extends PagedListController<{{Singular}}, {{Plural}}Query> {
+  {{Plural}}Controller(super.query);
 
-  /// Reloads the list. A failure is shown through the provider's error state,
-  /// so it is not rethrown to pull-to-refresh or the retry button.
-  Future<void> refresh() async {
-    ref.invalidateSelf();
-    try {
-      await future;
-    } on AppException {
-      // Already surfaced as the provider's AsyncError.
-    }
-  }
+  @override
+  FutureResult<PageSlice<{{Singular}}>> fetchPage(
+    {{Plural}}Query query,
+    int page,
+    int pageSize,
+  ) => ref
+      .read({{pluralCamel}}RepositoryProvider)
+      .list(query, page: page, pageSize: pageSize);
+
+  @override
+  Object idOf({{Singular}} item) => item.id;
 }

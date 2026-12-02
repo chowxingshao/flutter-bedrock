@@ -1,23 +1,41 @@
 import 'package:{{package}}/core/error/app_exception.dart';
 import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
 import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
 
-/// In-memory sample data so the screen works on first run.
+/// In-memory sample data so the screen works on first run: 25 rows, so the
+/// list shows paging.
 ///
 /// Replace it with a repository backed by `BaseApi` (see
 /// `lib/features/items/data/item_repository_impl.dart`) and return that from
 /// `{{pluralCamel}}RepositoryProvider`.
 class Sample{{Plural}}Repository implements {{Plural}}Repository {
-  static const _items = [
-    {{Singular}}(id: '1', name: 'Sample {{singularWords}} 1'),
-    {{Singular}}(id: '2', name: 'Sample {{singularWords}} 2'),
-    {{Singular}}(id: '3', name: 'Sample {{singularWords}} 3'),
+  static final List<{{Singular}}> _items = [
+    for (var i = 1; i <= 25; i++)
+      {{Singular}}(id: '$i', name: 'Sample {{singularWords}} $i'),
   ];
 
   @override
-  FutureResult<List<{{Singular}}>> getAll() async => const Success(_items);
+  FutureResult<PageSlice<{{Singular}}>> list(
+    {{Plural}}Query query, {
+    required int page,
+    required int pageSize,
+  }) async {
+    final term = query.search.toLowerCase();
+    final matching = [
+      for (final item in _items)
+        if (term.isEmpty || item.name.toLowerCase().contains(term)) item,
+    ];
+    return Success(
+      PageSlice(
+        items: matching.skip((page - 1) * pageSize).take(pageSize).toList(),
+        total: matching.length,
+      ),
+    );
+  }
 
   @override
   FutureResult<{{Singular}}> getById(String id) async {

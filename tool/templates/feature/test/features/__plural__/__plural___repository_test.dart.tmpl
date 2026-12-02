@@ -2,12 +2,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:{{package}}/core/error/app_exception.dart';
 import 'package:{{package}}/core/result/result.dart';
 import 'package:{{package}}/features/{{plural}}/data/sample_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
 
 void main() {
   final repository = Sample{{Plural}}Repository();
 
-  test('getAll returns the seeded sample data', () async {
-    expect((await repository.getAll()).valueOrNull, hasLength(3));
+  test('list pages through the seeded sample data', () async {
+    final first = (await repository.list(
+      const {{Plural}}Query(),
+      page: 1,
+      pageSize: 20,
+    )).valueOrNull!;
+    final second = (await repository.list(
+      const {{Plural}}Query(),
+      page: 2,
+      pageSize: 20,
+    )).valueOrNull!;
+    expect(first.items, hasLength(20));
+    expect(first.total, 25);
+    expect(second.items, hasLength(5));
+  });
+
+  test('list filters by search', () async {
+    final page = (await repository.list(
+      const {{Plural}}Query(search: '{{singularWords}} 25'),
+      page: 1,
+      pageSize: 20,
+    )).valueOrNull!;
+    expect(page.items.map((item) => item.id), ['25']);
+  });
+
+  test('the query round-trips through the URL', () {
+    const query = {{Plural}}Query(search: 'abc');
+    expect({{Plural}}Query.codec.decode({{Plural}}Query.codec.encode(query)), query);
+    expect({{Plural}}Query.codec.encode(const {{Plural}}Query()), isEmpty);
   });
 
   test('getById returns a known {{singularWords}}', () async {

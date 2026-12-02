@@ -63,6 +63,7 @@ GenerationPlan generateFeature(
 
   final routes = _read(root, routesFile);
   final router = _read(root, routerFile);
+  final policies = _read(root, routePolicyFile);
   if (RegExp('static const ${RegExp.escape(camel)}\\b').hasMatch(routes) ||
       routes.contains("'/$kebab'") ||
       router.contains("'/$kebab'")) {
@@ -80,24 +81,39 @@ GenerationPlan generateFeature(
           "static const ${camel}Name = '$kebab';",
     ),
     routerFile: addImport(
-      insertAtAnchor(
-        router,
-        anchor: routesAnchor,
-        file: routerFile,
-        snippet:
-            'GoRoute(\n'
-            '  path: Routes.$camel,\n'
-            '  name: Routes.${camel}Name,\n'
-            '  builder: (_, _) => const ${pascal}Screen(),\n'
-            '),',
+      addImport(
+        insertAtAnchor(
+          router,
+          anchor: routesAnchor,
+          file: routerFile,
+          snippet:
+              'GoRoute(\n'
+              '  path: Routes.$camel,\n'
+              '  name: Routes.${camel}Name,\n'
+              '  builder: (_, state) => ${pascal}Screen(\n'
+              '    query: ${pascal}Query.codec.decode(\n'
+              '      state.uri.queryParameters,\n'
+              '    ),\n'
+              '  ),\n'
+              '),',
+        ),
+        "import 'package:${values['package']}/features/$plural/presentation/${plural}_screen.dart';",
       ),
-      "import 'package:${values['package']}/features/$plural/presentation/${plural}_screen.dart';",
+      "import 'package:${values['package']}/features/$plural/domain/${plural}_query.dart';",
+    ),
+    routePolicyFile: insertAtAnchor(
+      policies,
+      anchor: routePoliciesAnchor,
+      file: routePolicyFile,
+      snippet: 'RoutePolicy(Routes.$camel),',
     ),
   };
 
   final entries = {
     '${camel}Title': sentenceCase(pluralWords),
     '${camel}Empty': 'No $pluralWords yet',
+    '${camel}Search': 'Search $pluralWords',
+    '${camel}More': 'Load more',
   };
   final arbs = arbFiles(root);
   for (final arb in arbs) {

@@ -1,55 +1,92 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:{{package}}/app/router/routes.dart';
+import 'package:{{package}}/core/di/providers.dart';
 import 'package:{{package}}/core/error/app_exception.dart';
 import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
 import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
 import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_controller.dart';
 import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_screen.dart';
 import 'package:{{package}}/l10n/generated/app_localizations.dart';
+import 'package:{{package}}/shared/theme/app_theme.dart';
 import 'package:{{package}}/shared/widgets/states/app_error_view.dart';
 
-import '../../support/pump_app.dart';
-
-/// Returns [_responses] in order, repeating the last one.
+/// Returns [_responses] in order, repeating the last one, and records each
+/// request.
 class _Fake{{Plural}}Repository implements {{Plural}}Repository {
   _Fake{{Plural}}Repository(this._responses);
 
-  final List<Result<List<{{Singular}}>>> _responses;
+  final List<Result<PageSlice<{{Singular}}>>> _responses;
+  final requests = <({{Plural}}Query, int)>[];
 
   @override
-  FutureResult<List<{{Singular}}>> getAll() async =>
-      _responses.length > 1 ? _responses.removeAt(0) : _responses.single;
+  FutureResult<PageSlice<{{Singular}}>> list(
+    {{Plural}}Query query, {
+    required int page,
+    required int pageSize,
+  }) async {
+    requests.add((query, page));
+    return _responses.length > 1 ? _responses.removeAt(0) : _responses.single;
+  }
 
   @override
   FutureResult<{{Singular}}> getById(String id) async =>
       const Failure(NotFoundException('Not used by these tests'));
 }
 
+PageSlice<{{Singular}}> _page(List<String> names, {int? total}) => PageSlice(
+  items: [for (final name in names) {{Singular}}(id: name, name: name)],
+  total: total ?? names.length,
+);
+
 void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
 
-  Future<void> pumpScreen(
+  /// Pumps the screen at [location] behind a minimal router.
+  Future<_Fake{{Plural}}Repository> pumpScreen(
     WidgetTester tester,
-    List<Result<List<{{Singular}}>>> responses,
-  ) => pumpApp(
-    tester,
-    const {{Plural}}Screen(),
-    overrides: [
-      {{pluralCamel}}RepositoryProvider.overrideWithValue(
-        _Fake{{Plural}}Repository(responses),
+    List<Result<PageSlice<{{Singular}}>>> responses, {
+    String location = Routes.{{pluralCamel}},
+  }) async {
+    final repository = _Fake{{Plural}}Repository(responses);
+    final router = GoRouter(
+      initialLocation: location,
+      routes: [
+        GoRoute(
+          path: Routes.{{pluralCamel}},
+          builder: (_, state) => {{Plural}}Screen(
+            query: {{Plural}}Query.codec.decode(state.uri.queryParameters),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          {{pluralCamel}}RepositoryProvider.overrideWithValue(repository),
+          onlineStatusProvider.overrideWith((ref) => const Stream<bool>.empty()),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.of(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
       ),
-    ],
-  );
+    );
+    await tester.pumpAndSettle();
+    return repository;
+  }
 
   testWidgets('shows each {{singularWords}}', (tester) async {
-    await pumpScreen(tester, [
-      const Success([
-        {{Singular}}(id: '1', name: 'Alpha'),
-        {{Singular}}(id: '2', name: 'Beta'),
-      ]),
-    ]);
+    await pumpScreen(tester, [Success(_page(['Alpha', 'Beta']))]);
     expect(find.text('Alpha'), findsOneWidget);
     expect(find.text('Beta'), findsOneWidget);
   });
@@ -57,18 +94,39 @@ void main() {
   testWidgets('shows the empty state when there are no {{pluralWords}}', (
     tester,
   ) async {
-    await pumpScreen(tester, [const Success(<{{Singular}}>[])]);
+    await pumpScreen(tester, [Success(_page([]))]);
     expect(find.text(l10n.{{pluralCamel}}Empty), findsOneWidget);
   });
 
   testWidgets('shows the error state and recovers on retry', (tester) async {
     await pumpScreen(tester, [
       const Failure(NetworkException('offline')),
-      const Success([{{Singular}}(id: '1', name: 'Alpha')]),
+      Success(_page(['Alpha'])),
     ]);
     expect(find.byType(AppErrorView), findsOneWidget);
     await tester.tap(find.text(l10n.actionRetry));
     await tester.pumpAndSettle();
     expect(find.text('Alpha'), findsOneWidget);
+  });
+
+  testWidgets('loads the next page', (tester) async {
+    await pumpScreen(tester, [
+      Success(_page(['Alpha'], total: 2)),
+      Success(_page(['Beta'], total: 2)),
+    ]);
+    await tester.tap(find.text(l10n.{{pluralCamel}}More));
+    await tester.pumpAndSettle();
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  testWidgets('restores the search from the URL', (tester) async {
+    final repository = await pumpScreen(tester, [
+      Success(_page(['Alpha'])),
+    ], location: '${Routes.{{pluralCamel}}}?q=alp');
+    expect(repository.requests.single.$1, const {{Plural}}Query(search: 'alp'));
+    expect(
+      find.descendant(of: find.byType(TextField), matching: find.text('alp')),
+      findsOneWidget,
+    );
   });
 }

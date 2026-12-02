@@ -1,42 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:{{package}}/app/router/routes.dart';
+import 'package:{{package}}/core/navigation/url_query.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
 import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
 import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_controller.dart';
 import 'package:{{package}}/shared/extensions/context_x.dart';
+import 'package:{{package}}/shared/theme/resources/app_spacing.dart';
+import 'package:{{package}}/shared/widgets/app_button/app_button.dart';
 import 'package:{{package}}/shared/widgets/app_card/app_card.dart';
 import 'package:{{package}}/shared/widgets/app_list_tile/app_list_tile.dart';
+import 'package:{{package}}/shared/widgets/app_search/app_search_bar.dart';
+import 'package:{{package}}/shared/widgets/feedback/app_progress_indicator.dart';
 import 'package:{{package}}/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:{{package}}/shared/widgets/lists/app_async_view.dart';
 import 'package:{{package}}/shared/widgets/lists/app_list_view.dart';
 import 'package:{{package}}/shared/widgets/states/app_empty_state.dart';
+import 'package:{{package}}/shared/widgets/states/app_error_view.dart';
 
 class {{Plural}}Screen extends ConsumerWidget {
-  const {{Plural}}Screen({super.key});
+  const {{Plural}}Screen({this.query = const {{Plural}}Query(), super.key});
+
+  final {{Plural}}Query query;
+
+  /// This route is pushed over the shell, so `replace` (not `go`) rewrites
+  /// the URL: it keeps this page and the search field's focus and adds no
+  /// history entry.
+  void _setQuery(BuildContext context, {{Plural}}Query next) {
+    if (next == query) return;
+    context.replace(
+      locationWith(Routes.{{pluralCamel}}, {{Plural}}Query.codec.encode(next)),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final controller = ref.read({{pluralCamel}}ControllerProvider.notifier);
+    final provider = {{pluralCamel}}ListProvider(query);
+    final controller = ref.read(provider.notifier);
     return AppScaffold(
       title: l10n.{{pluralCamel}}Title,
-      body: AppAsyncView<List<{{Singular}}>>(
-        value: ref.watch({{pluralCamel}}ControllerProvider),
-        onRetry: controller.refresh,
+      body: RefreshIndicator(
         onRefresh: controller.refresh,
-        isEmpty: (items) => items.isEmpty,
-        emptyBuilder: (context) =>
-            AppEmptyState(title: l10n.{{pluralCamel}}Empty),
-        // AppAsyncView refreshes only the empty state; the list wraps its own.
-        data: (items) => RefreshIndicator(
-          onRefresh: controller.refresh,
-          child: AppListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: items.length,
-            itemBuilder: (context, index) => AppCard(
-              padding: EdgeInsets.zero,
-              child: AppListTile(title: items[index].name),
+        child: AppListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            AppSearchBar(
+              hintText: l10n.{{pluralCamel}}Search,
+              initialValue: query.search,
+              onChanged: (value) =>
+                  _setQuery(context, {{Plural}}Query(search: value)),
             ),
-          ),
+            const SizedBox(height: AppSpacing.sm),
+            AppAsyncView<PagedList<{{Singular}}>>(
+              value: ref.watch(provider),
+              onRetry: controller.refresh,
+              loadingBuilder: (_) => const AppProgressIndicator(),
+              data: (list) => list.items.isEmpty
+                  ? AppEmptyState(title: l10n.{{pluralCamel}}Empty)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final item in list.items)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.sm,
+                            ),
+                            child: AppCard(
+                              padding: EdgeInsets.zero,
+                              child: AppListTile(title: item.name),
+                            ),
+                          ),
+                        if (list.loadMoreError != null)
+                          AppErrorView(
+                            exception: list.loadMoreError,
+                            onRetry: controller.loadMore,
+                            retryLabel: l10n.actionRetry,
+                          )
+                        else if (list.isLoadingMore)
+                          const AppProgressIndicator()
+                        else if (list.hasMore)
+                          AppButton(
+                            label: l10n.{{pluralCamel}}More,
+                            onPressed: controller.loadMore,
+                          ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );

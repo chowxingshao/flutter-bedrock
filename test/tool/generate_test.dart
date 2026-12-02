@@ -15,7 +15,7 @@ Directory fakeProject({bool crlf = false}) {
   final root = Directory.systemTemp.createTempSync('bedrock-generate-test-');
   addTearDown(() => root.deleteSync(recursive: true));
   File('${root.path}/pubspec.yaml').writeAsStringSync('name: my_app\n');
-  for (final path in [routesFile, routerFile, ...arbs]) {
+  for (final path in [routesFile, routerFile, routePolicyFile, ...arbs]) {
     var content = File(path).readAsStringSync().replaceAll('\r\n', '\n');
     if (crlf) content = content.replaceAll('\n', '\r\n');
     File('${root.path}/$path')
@@ -51,6 +51,7 @@ void main() {
     );
     expect(plan.created.keys.toSet(), {
       'lib/features/bedrock_probe_orders/domain/bedrock_probe_order.dart',
+      'lib/features/bedrock_probe_orders/domain/bedrock_probe_orders_query.dart',
       'lib/features/bedrock_probe_orders/domain/bedrock_probe_orders_repository.dart',
       'lib/features/bedrock_probe_orders/data/sample_bedrock_probe_orders_repository.dart',
       'lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_controller.dart',
@@ -90,7 +91,15 @@ void main() {
     expect(router, contains('path: Routes.bedrockProbeOrders,'));
     expect(
       router,
-      contains('builder: (_, _) => const BedrockProbeOrdersScreen(),'),
+      contains('builder: (_, state) => BedrockProbeOrdersScreen('),
+    );
+    expect(router, contains('query: BedrockProbeOrdersQuery.codec.decode('));
+    expect(router, contains('state.uri.queryParameters,'));
+    expect(
+      router,
+      contains(
+        "import 'package:my_app/features/bedrock_probe_orders/domain/bedrock_probe_orders_query.dart';",
+      ),
     );
     expect(
       router,
@@ -109,6 +118,11 @@ void main() {
       final decoded = jsonDecode(plan.modified[arb]!) as Map<String, dynamic>;
       expect(decoded['bedrockProbeOrdersTitle'], 'Bedrock probe orders');
       expect(decoded['bedrockProbeOrdersEmpty'], 'No bedrock probe orders yet');
+      expect(
+        decoded['bedrockProbeOrdersSearch'],
+        'Search bedrock probe orders',
+      );
+      expect(decoded['bedrockProbeOrdersMore'], 'Load more');
       keySets.add(decoded.keys.where((key) => !key.startsWith('@')).toSet());
     }
     expect(keySets[1], keySets[0]);
@@ -118,6 +132,37 @@ void main() {
       plan.nextSteps,
       contains(contains('context.pushNamed(Routes.bedrockProbeOrdersName)')),
     );
+  });
+
+  test('feature registers a public, returnable route policy', () {
+    final plan = generateFeature(
+      fakeProject(),
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
+      templates: templates,
+    );
+    final policies = plan.modified[routePolicyFile]!;
+    expect(policies, contains('RoutePolicy(Routes.bedrockProbeOrders),'));
+    expect(
+      policies.indexOf('RoutePolicy(Routes.bedrockProbeOrders)'),
+      lessThan(policies.indexOf(routePoliciesAnchor)),
+    );
+  });
+
+  test('generated code uses the paged list standard', () {
+    final plan = generateFeature(
+      fakeProject(),
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
+      templates: templates,
+    );
+    final controller = plan
+        .created['lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_controller.dart']!;
+    expect(controller, contains('extends PagedListController<'));
+    expect(controller, contains('AsyncNotifierProvider.autoDispose'));
+    final screen = plan
+        .created['lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_screen.dart']!;
+    expect(screen, contains('context.replace('));
   });
 
   test('CRLF files stay CRLF', () {

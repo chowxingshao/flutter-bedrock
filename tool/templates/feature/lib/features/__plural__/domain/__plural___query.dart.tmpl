@@ -1,0 +1,33 @@
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:{{package}}/core/navigation/url_query.dart';
+
+/// The {{pluralWords}} list filter. It lives in the URL (`?q=`), so it
+/// survives Back and deep links (docs/state-and-navigation.md).
+@immutable
+class {{Plural}}Query {
+  const {{Plural}}Query({this.search = ''});
+
+  final String search;
+
+  static const UrlQueryCodec<{{Plural}}Query> codec = _{{Plural}}QueryCodec();
+
+  @override
+  bool operator ==(Object other) =>
+      other is {{Plural}}Query && other.search == search;
+
+  @override
+  int get hashCode => search.hashCode;
+}
+
+class _{{Plural}}QueryCodec implements UrlQueryCodec<{{Plural}}Query> {
+  const _{{Plural}}QueryCodec();
+
+  @override
+  {{Plural}}Query decode(Map<String, String> params) =>
+      {{Plural}}Query(search: (params['q'] ?? '').trim());
+
+  @override
+  Map<String, String> encode({{Plural}}Query query) => {
+    if (query.search.isNotEmpty) 'q': query.search,
+  };
+}
