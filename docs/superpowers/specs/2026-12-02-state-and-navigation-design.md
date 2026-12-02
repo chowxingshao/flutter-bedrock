@@ -32,7 +32,7 @@ Out of scope: a TanStack-like cache, optimistic updates, `GoRoute.onExit`-based 
 ### `lib/core/state/paged_list.dart`
 
 - `PageSlice<T>`: `items` (`List<T>`) and `total` (`int`). What a repository returns for one page.
-- `PagedList<T>`: immutable state with `items`, `total`, `page` (last loaded page, 1-based), `isLoadingMore`, `loadMoreError` (`AppException?`) and a `hasMore` getter (`items.length < total`). `copyWith` for the fields above.
+- `PagedList<T>`: immutable state with `items`, `total`, `page` (last loaded page, 1-based), `isLoadingMore`, `loadMoreError` (`AppException?`) and a `hasMore` getter (`items.length < total`). The controller builds new instances directly; no `copyWith`.
 
 ### `lib/core/state/paged_list_controller.dart`
 
@@ -77,7 +77,7 @@ The query type must implement `==` and `hashCode`.
 
 - `ItemsController extends PagedListController<Item, ItemQuery>`: `fetchPage` maps to `ItemRepository.list(query, page: page, pageSize: pageSize)`, returning `PageSlice<Item>`; `idOf` is `item.id`. `_generation`, `_disposed`, `scheduleMicrotask` and `ItemsState` are deleted.
 - `ItemQuery` drops `page` and `pageSize`, gains `==`/`hashCode` and the URL codec (section 2). `ItemPage` is replaced by `PageSlice<Item>`; the repository maps the API's page envelope to it.
-- `ItemsScreen` takes the `ItemQuery` from the route, watches `itemsListProvider(query)`, and renders with `AppAsyncView` (empty state via `emptyBuilder`, pull-to-refresh via `onRefresh` and the list's own `RefreshIndicator`) and `AppListView`. The filter bar (new button, search, status) sits above the async area. A footer shows "Load more" while `hasMore`, a loading indicator while `isLoadingMore`, and an inline error with retry when `loadMoreError` is set.
+- `ItemsScreen` takes the `ItemQuery` from the route and watches `itemsListProvider(query)`. The page stays one `RefreshIndicator` + `AppListView` (the large-text-plus-keyboard test needs the controls to scroll): the filter bar (new button, search, status) comes first, then an `AppAsyncView` whose `data` builder renders the empty state or the rows (no `emptyBuilder`, whose centred refreshable layout cannot sit inside a list) and a `loadingBuilder` of `AppProgressIndicator`. A footer shows "Load more" while `hasMore`, a loading indicator while `isLoadingMore`, and an `AppErrorView` with retry when `loadMoreError` is set.
 - After create, edit or delete: `ref.invalidate(itemsListProvider)` (all queries) and, for edit and delete, `ref.invalidate(itemProvider(id))`. Screens no longer chain `await push(); refresh()`.
 
 ### Generator
@@ -97,14 +97,14 @@ The feature template (`tool/templates/feature/`) emits:
 
 ### Route constants (`lib/app/router/routes.dart`)
 
-Add `items` (`/items/:id`, `itemsName`), `itemNew` (`/items/new`, `itemNewName`) and `itemEdit` (`/items/:id/edit`, `itemEditName`), plus builders `Routes.itemPath(id)`, `Routes.itemEditPath(id)` and `Routes.homeWith(ItemQuery)`. Every Items path in `app_router.dart` and the screens uses them; the string literals go.
+Add `item` (`/items/:id`, `itemName`), `itemNew` (`/items/new`, `itemNewName`) and `itemEdit` (`/items/:id/edit`, `itemEditName`), plus `Routes.itemPath(id)` and `Routes.itemEditPath(id)`. Every Items path in `app_router.dart` and the screens uses them; the string literals go.
 
 ### Detail route
 
 - `GoRoute(path: Routes.items, …)` pushed over the shell, declared after `/items/new` so `new` is not read as an id.
-- `ItemsScreen` opens detail with `context.pushNamed(Routes.itemsName, pathParameters: {'id': id})`.
+- `ItemsScreen` opens detail with `context.pushNamed(Routes.itemName, pathParameters: {'id': id})`.
 - `ItemDetailScreen` watches `itemProvider(id)` (an `autoDispose` family returning `Item`, throwing the `AppException` on failure, `retry: null`) through `AppAsyncView`. `itemProvider` replaces `itemForEditProvider`; `ItemEditRoute` uses it too.
-- Delete pops with `context.pop()` after invalidating the list and the item.
+- Delete pops with `context.pop()` and invalidates the list; `itemProvider(id)` auto-disposes with the screen (invalidating it first would refetch a deleted item and flash an error).
 
 ### URL codec (`lib/core/navigation/url_query.dart`)
 
@@ -117,41 +117,47 @@ abstract interface class UrlQueryCodec<Q> {
 
 - `encode` omits values equal to the default (empty search, status `all`), so the default query is a bare path.
 - `decode` falls back to the default for any missing or invalid value (`?status=bogus` → all).
-- A helper `Uri withQuery(String path, Map<String, String> params)` returns the path alone when `params` is empty.
+- A helper `String locationWith(String path, Map<String, String> params)` returns the path alone when `params` is empty.
 
 `ItemQuery.codec` uses `q` for search and `status` for status (`active`/`archived`): `/home?q=pump&status=active`.
 
 ### Writing filters
 
 - The `/home` route builder decodes `state.uri.queryParameters` with `ItemQuery.codec` and passes the result to `ItemsScreen`.
-- Filter changes call `context.go(Routes.homeWith(next))` (replace, not push, matching React's `replace: true`; Back does not walk through keystrokes).
+- Filter changes on a shell tab (Items on `/home`) call `context.go(locationWith(Routes.home, ItemQuery.codec.encode(next)))`: same page key, so the screen and the search field keep their state, and no history entry is added (React's `replace: true`).
+- Filter changes on a route pushed over the shell (generated features) call `context.replace(...)`, which reuses the top page's key for the same effect; `go` there would drop the shell beneath.
 - The write is skipped when `next == query`. `AppSearchBar` fires `onChanged` once on mount with its initial value and then debounces by 300 ms, so this check is what prevents a redundant navigation on mount.
+- `AppSearchBar` gains a `didUpdateWidget` sync: when `initialValue` changes and no debounced keystroke is pending, the field text follows it. A deep link or Back to a different `?q=` then updates the visible term without overwriting what the user is typing.
 - `StatefulShellRoute` keeps each branch's last location, so switching tabs and back keeps the filters.
 
 ### Route policy (`lib/app/router/route_policy.dart`)
 
 ```dart
 class RoutePolicy {
-  const RoutePolicy(this.pattern, {this.permission, this.requiresAuth = false, this.returnable = true});
+  const RoutePolicy(this.pattern, {this.permission, this.signedIn = false, this.returnable = true, this.shellTab = false});
   final String pattern;          // go_router style, e.g. '/items/:id/edit'
   final String? permission;      // implies requiresAuth
-  final bool requiresAuth;
+  final bool signedIn;           // requires sign-in without a permission
   final bool returnable;         // allowed as a post-login `from` target
+  final bool shellTab;           // a bottom-nav tab: `go` to it; otherwise push it over Home
+  bool get requiresAuth => signedIn || permission != null;
 }
 
 const routePolicies = <RoutePolicy>[
-  RoutePolicy(Routes.home),
-  RoutePolicy(Routes.settings),
-  RoutePolicy(Routes.items),
+  RoutePolicy(Routes.home, shellTab: true),
+  RoutePolicy(Routes.settings, shellTab: true),
   RoutePolicy(Routes.itemNew, permission: 'items.write'),
   RoutePolicy(Routes.itemEdit, permission: 'items.write'),
+  RoutePolicy(Routes.item),
   // bedrock:anchor route-policies
 ];
 ```
 
 - A pattern matcher turns `:param` into one non-empty path segment (`[^/]+`), anchored at both ends. Literal segments win over parameters by list order (put `/items/new` before `/items/:id`).
-- `bedrockRedirect` finds the first matching policy. No match, or no auth/permission requirement, or auth disabled → `null`. Otherwise not signed in → `/login?from=<encoded location with query>`; missing permission → `/forbidden`.
+- `bedrockRedirect` takes the location as a `Uri` and finds the first policy matching its path. No match, or no auth/permission requirement, or auth disabled → `null`. Otherwise not signed in → `/login?from=<encoded location with query>`; missing permission → `/forbidden`.
 - `safeReturnPath` accepts a `from` only if it parses as a relative URI with no scheme, no authority, a path starting with a single `/`, and a path that matches a policy with `returnable: true`. The query string is kept. Anything else → `/home`.
+- `LoginScreen` replaces its hard-coded `startsWith('/items/')` branch with the policy: a `shellTab` target is opened with `go`, anything else with `go(Routes.home)` then `push`.
+- The router reads auth through a new `authEnabledProvider` (default `Env.maybeInstance?.capabilities.auth ?? false`) so router tests can turn auth on.
 - `route_guards.dart` is deleted; its tests move to `test/app/router/route_policy_test.dart` with every existing case kept.
 - The generator inserts `RoutePolicy(Routes.<plural>),` above the `route-policies` anchor (new entry in `anchors` in `tool/generator/wiring.dart`).
 
@@ -166,19 +172,18 @@ class AppUnsavedChangesGuard extends StatelessWidget {
 ```
 
 - Wraps `PopScope(canPop: !dirty && !busy)`.
-- On a blocked pop (`didPop == false`): if `busy`, do nothing. If `dirty`, show `showAppConfirmDialog` (title `unsavedChangesTitle`, message `unsavedChangesMessage`, confirm `unsavedChangesDiscard`, cancel `unsavedChangesKeepEditing`, `destructive: true`). On confirm, pop with `null`.
+- On a blocked pop (`didPop == false`): if `busy`, do nothing. If `dirty`, show `showAppConfirmDialog` (title `unsavedChangesTitle`, message `unsavedChangesMessage`, confirm `unsavedChangesDiscard`, `destructive: true`). On confirm, pop with `null`. Closing the dialog (its corner close or the barrier) keeps editing; `AppConfirmDialog` has a single action and is not changed.
 - Covers the app-bar back button, Android system back and iOS swipe-back (all go through `PopScope`).
-- Doc comment: after a successful save, set the state clean **before** popping, or the guard will prompt.
-- `showAppConfirmDialog` gains an optional `cancelLabel` (default unchanged) so the guard can say "Keep editing".
+- Doc comment: after a successful save, leave with `Navigator.pop` / `context.pop`, which close the route without consulting `PopScope`; only `maybePop` and system back are guarded.
 
 ### `ItemFormScreen`
 
-- Records the initial values (trimmed name, description, status) and computes `_isDirty` by comparing them with the current values, so editing and then undoing an edit is clean. Text controllers notify `setState` through listeners.
-- `PopScope(canPop: !_saving)` becomes `AppUnsavedChangesGuard(dirty: _isDirty && !_saved, busy: _saving)`. On success the screen sets `_saved = true` and then calls `context.pop(true)`.
+- Records the initial values (trimmed name, description, status) as a record and computes `_isDirty` by comparing it with the current values, so editing and then undoing an edit is clean. Text controllers notify `setState` through listeners.
+- `PopScope(canPop: !_saving)` becomes `AppUnsavedChangesGuard(dirty: _isDirty, busy: _saving)`. On success the screen invalidates the list and the item and calls `context.pop(true)`.
 
 ### l10n
 
-`unsavedChangesTitle`, `unsavedChangesMessage`, `unsavedChangesDiscard`, `unsavedChangesKeepEditing` in en, ms and zh.
+`unsavedChangesTitle`, `unsavedChangesMessage`, `unsavedChangesDiscard` in en, ms and zh.
 
 ### Documented limit
 
@@ -194,7 +199,7 @@ class AppUnsavedChangesGuard extends StatelessWidget {
 "deepLinks": { "scheme": "bedrock", "httpsHost": "links.example.com" }
 ```
 
-`check_native_config.dart` asserts each value against the files below, with its existing `file:line` / expected / found reporting.
+`check_native_config.dart` asserts each value against the files below, with its existing `file:line` / expected / found reporting. Its checks and evaluation move into public functions (`nativeChecks(contract)`, `evaluateNativeChecks(checks, read:)`) so tests can feed it fixture text; `main` keeps its output. A check can be `optional` (skipped when its file is absent).
 
 ### Android (`android/app/src/main/AndroidManifest.xml`, `MainActivity`, already `singleTop`)
 
@@ -212,7 +217,8 @@ class AppUnsavedChangesGuard extends StatelessWidget {
 
 - `bedrock://app/<path>?<query>` and `https://<httpsHost>/<path>?<query>`. Both route to go_router location `/<path>?<query>`.
 - The fixed `app` host is required: with `bedrock://items/42` the platform treats `items` as the host and the router sees only `/42`.
-- Links go through `bedrockRedirect` and the route policy like any in-app navigation. A protected link redirects to `/login?from=…`, and because `/items/:id` is returnable, the user lands on the item after signing in.
+- If go_router hands the router a location that still carries the scheme or host, the top-level `redirect` first rewrites it to `path?query`.
+- Links go through `bedrockRedirect` and the route policy like any in-app navigation. A protected link redirects to `/login?from=…`; because the target is returnable, `LoginScreen` sends the user there after signing in.
 
 ### Not-found page
 
@@ -230,8 +236,8 @@ On rename, it rewrites the scheme in the manifest, `Info.plist` and `native_cont
 - **URL codec:** round-trip; defaults left out; invalid and missing values fall back to defaults; `withQuery` with empty params gives the bare path.
 - **Items screen** (router-level): opening `/home?q=…&status=…` restores the search text, the status dropdown and the filtered results (the roadmap's "state restore from a route"); changing a filter updates the location without adding a history entry; Back from detail returns with the same filters; load more, load-more error and retry.
 - **Route policy:** every case from `route_guards_test.dart`; plus `/items/42` returnable, query kept, `//evil.com`, `https://…`, `/unknown` and `/items/1/edit/x` rejected to `/home`.
-- **Unsaved-changes guard:** clean pops; dirty prompts; "Keep editing" stays; "Discard" pops with `null`; edit-then-undo is clean; no prompt after a successful save; no pop and no prompt while busy.
-- **Deep links** (router-level widget tests sending `pushRouteInformation` on the `flutter/navigation` channel, as the engine does): `bedrock://app/items/42` shows the detail; `bedrock://app/home?q=pump` restores the filter; a protected link redirects to login with `from` and returns after sign-in; an unknown path shows the not-found page.
+- **Unsaved-changes guard:** clean pops; dirty prompts; closing the dialog stays; "Discard" pops with `null`; edit-then-undo is clean; no prompt after a successful save; no pop and no prompt while busy.
+- **Deep links** (router-level widget tests sending `pushRouteInformation` on the `flutter/navigation` channel, as the engine does): `bedrock://app/items/1` shows the detail; `bedrock://app/home?q=Desk` restores the filter; with auth on, a protected link redirects to `/login?from=…`; an unknown path shows the not-found page. The return after sign-in is covered by the `safeReturnPath` unit tests and the login screen's policy branch.
 - **`check_native_config`:** the deep-link assertions pass on the tree, and a drifted scheme or host fails with `file:line`.
 - **Generator:** template and wiring tests for the paged output and the `route-policies` anchor; CI's `verify_generators` analyzes and tests the generated feature.
 - `shared_widget_usage_test`, `check_architecture` (core must not import features or shared) and `check_design_tokens` stay green.
@@ -241,7 +247,7 @@ On rename, it rewrites the scheme in the manifest, `Info.plist` and `native_cont
 - New `docs/state-and-navigation.md`: the list standard and when to use it, URL-backed filters, the route-policy table, the unsaved-changes guard and its `go()` limit.
 - New `docs/deep-links.md`: link format, the `app` host, Android App Links verification (`assetlinks.json`), the iOS Universal Links opt-in, and manual on-device checks (`adb shell am start -W -a android.intent.action.VIEW -d "bedrock://app/items/1"`, `xcrun simctl openurl booted "bedrock://app/items/1"`).
 - Cross-links from `docs/generators.md`; new rows in `docs/react-bedrock-parity.md` for TanStack Query, `useUrlState` and `useUnsavedChangesWarning`.
-- `CHANGELOG.md` entry (Kuala Lumpur date/time) listing the breaking changes: `itemsControllerProvider` → `itemsListProvider(query)`; `ItemsState` removed; `ItemQuery` loses `page`/`pageSize`; `ItemPage` → `PageSlice<Item>`; `ItemRepository.list(query)` → `list(query, page:, pageSize:)`; `route_guards.dart` → `route_policy.dart`; `itemForEditProvider` → `itemProvider`; `showAppConfirmDialog` gains `cancelLabel`.
+- `CHANGELOG.md` entry (Kuala Lumpur date/time) listing the breaking changes: `itemsControllerProvider` → `itemsListProvider(query)`; `ItemsState` removed; `ItemQuery` loses `page`/`pageSize`; `ItemPage` → `PageSlice<Item>`; `ItemRepository.list(query)` → `list(query, page:, pageSize:)`; `route_guards.dart` → `route_policy.dart`; `itemForEditProvider` → `itemProvider`; `bedrockRedirect` takes a `Uri`; `ItemsScreen` takes a `query`.
 - Roadmap: status row and carry-forward notes.
 
 ### Delivery
