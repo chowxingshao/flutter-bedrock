@@ -4,6 +4,7 @@ import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/pump_router.dart';
@@ -52,7 +53,29 @@ void main() {
       find.descendant(of: find.byType(TextField), matching: find.text('Desk')),
       findsOneWidget,
     );
-    expect(find.text('Active'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(AppDropdownField<String>),
+        matching: find.text('Active'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a status-only URL filters the list and sets the dropdown', (
+    tester,
+  ) async {
+    // The mock backend seeds only active items.
+    await pumpRouter(tester, '/home?status=archived');
+    expect(find.text('No items yet'), findsOneWidget);
+    expect(find.text('Desk lamp'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AppDropdownField<String>),
+        matching: find.text('Archived'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('searching rewrites the URL without a history entry', (
