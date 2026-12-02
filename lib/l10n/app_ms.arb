@@ -205,5 +205,7 @@
   "catalogAnimate": "Animasikan",
   "unsavedChangesTitle": "Buang perubahan?",
   "unsavedChangesMessage": "Anda mempunyai perubahan yang belum disimpan. Jika anda keluar sekarang, perubahan itu akan hilang.",
-  "unsavedChangesDiscard": "Buang"
+  "unsavedChangesDiscard": "Buang",
+  "routeNotFoundTitle": "Halaman tidak ditemui",
+  "routeNotFoundAction": "Ke laman utama"
 }

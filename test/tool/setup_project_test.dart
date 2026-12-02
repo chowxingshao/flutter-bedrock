@@ -66,4 +66,37 @@ void main() {
     );
     expect(pubspec.readAsStringSync(), 'name: fixture_app\n');
   });
+
+  test('rename rewrites the deep-link scheme everywhere it is pinned', () {
+    final root = Directory.systemTemp.createTempSync('bedrock-scheme-test-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    File('${root.path}/pubspec.yaml').writeAsStringSync('name: fixture_app\n');
+    File('${root.path}/tool/native_contract.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        '{"deepLinks": {"scheme": "bedrock", "httpsHost": "links.example.com"}}',
+      );
+    File('${root.path}/android/app/src/main/AndroidManifest.xml')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('<data android:scheme="bedrock" />');
+    File('${root.path}/ios/Runner/Info.plist')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('<array><string>bedrock</string></array>');
+    final edits = {
+      for (final edit in planProjectRename(
+        root,
+        name: 'my_app',
+        displayName: 'My App',
+        androidId: 'com.example.myapp',
+        iosId: 'com.example.myapp',
+      ))
+        edit.path: edit.content,
+    };
+    expect(
+      edits['android/app/src/main/AndroidManifest.xml'],
+      contains('android:scheme="myapp"'),
+    );
+    expect(edits['ios/Runner/Info.plist'], contains('<string>myapp</string>'));
+    expect(edits['tool/native_contract.json'], contains('"scheme": "myapp"'));
+  });
 }

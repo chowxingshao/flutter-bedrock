@@ -485,4 +485,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unsavedChangesDiscard => '放弃';
+
+  @override
+  String get routeNotFoundTitle => '找不到页面';
+
+  @override
+  String get routeNotFoundAction => '返回首页';
 }

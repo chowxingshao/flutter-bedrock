@@ -957,6 +957,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get unsavedChangesDiscard;
+
+  /// No description provided for @routeNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routeNotFoundTitle;
+
+  /// No description provided for @routeNotFoundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get routeNotFoundAction;
 }
 
 class _AppLocalizationsDelegate

@@ -205,5 +205,7 @@
   "catalogAnimate": "播放动画",
   "unsavedChangesTitle": "放弃更改？",
   "unsavedChangesMessage": "你有未保存的更改。现在离开，这些更改将会丢失。",
-  "unsavedChangesDiscard": "放弃"
+  "unsavedChangesDiscard": "放弃",
+  "routeNotFoundTitle": "找不到页面",
+  "routeNotFoundAction": "返回首页"
 }

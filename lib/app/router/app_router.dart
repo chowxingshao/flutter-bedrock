@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/route_policy.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/app/screens/route_not_found_screen.dart';
 import 'package:flutter_bedrock/app/screens/settings_screen.dart';
 import 'package:flutter_bedrock/app/shell/main_shell.dart';
 import 'package:flutter_bedrock/app/shell/shell_branch_container.dart';
@@ -28,12 +29,24 @@ final goRouterProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: Routes.home,
     refreshListenable: ref.watch(sessionManagerProvider),
-    redirect: (context, state) => bedrockRedirect(
-      location: state.uri,
-      authEnabled: ref.read(authEnabledProvider),
-      signedIn: ref.read(sessionManagerProvider).isAuthenticated,
-      permissions: ref.read(sessionManagerProvider).currentUser?.roles ?? {},
-    ),
+    errorBuilder: (_, _) => const RouteNotFoundScreen(),
+    redirect: (context, state) {
+      final uri = state.uri;
+      // A deep link can arrive as `bedrock://app/items/1` or
+      // `https://<host>/items/1`; route on its path and query only.
+      if (uri.hasScheme || uri.hasAuthority) {
+        return Uri(
+          path: uri.path.isEmpty ? '/' : uri.path,
+          query: uri.query.isEmpty ? null : uri.query,
+        ).toString();
+      }
+      return bedrockRedirect(
+        location: uri,
+        authEnabled: ref.read(authEnabledProvider),
+        signedIn: ref.read(sessionManagerProvider).isAuthenticated,
+        permissions: ref.read(sessionManagerProvider).currentUser?.roles ?? {},
+      );
+    },
     observers: [PushBackRouteObserver(ref.watch(pushBackControllerProvider))],
     routes: [
       // Routes pushed over the shell. `tool/generate.dart feature` inserts

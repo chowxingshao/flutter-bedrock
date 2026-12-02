@@ -205,5 +205,7 @@
   "catalogAnimate": "Animate",
   "unsavedChangesTitle": "Discard changes?",
   "unsavedChangesMessage": "You have unsaved changes. If you leave now, they will be lost.",
-  "unsavedChangesDiscard": "Discard"
+  "unsavedChangesDiscard": "Discard",
+  "routeNotFoundTitle": "Page not found",
+  "routeNotFoundAction": "Go home"
 }

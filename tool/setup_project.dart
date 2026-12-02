@@ -55,6 +55,18 @@ List<ProjectEdit> planProjectRename(
     '.symlinks',
     'Pods',
   };
+  final contractFile = File('${root.path}/tool/native_contract.json');
+  String? oldScheme;
+  if (contractFile.existsSync()) {
+    final contract =
+        jsonDecode(contractFile.readAsStringSync()) as Map<String, dynamic>;
+    final deepLinks = contract['deepLinks'];
+    if (deepLinks is Map<String, dynamic>) {
+      oldScheme = deepLinks['scheme'] as String?;
+    }
+  }
+  // URL schemes allow letters, digits, `+`, `-` and `.`, not `_`.
+  final newScheme = name.replaceAll('_', '');
   void visit(Directory dir) {
     for (final entity in dir.listSync(followLinks: false)) {
       final relative = entity.path
@@ -73,7 +85,8 @@ List<ProjectEdit> planProjectRename(
         continue;
       }
       if (entity is! File) continue;
-      if (!(relative.endsWith('.dart') ||
+      if (!(relative == 'tool/native_contract.json' ||
+          relative.endsWith('.dart') ||
           relative.endsWith('.arb') ||
           relative.endsWith('.plist') ||
           relative.endsWith('.pbxproj') ||
@@ -113,6 +126,26 @@ List<ProjectEdit> planProjectRename(
         final map = jsonDecode(after) as Map<String, dynamic>;
         map['appTitle'] = displayName;
         after = '${const JsonEncoder.withIndent('  ').convert(map)}\n';
+      }
+      if (oldScheme != null && oldScheme != newScheme) {
+        if (relative == 'android/app/src/main/AndroidManifest.xml') {
+          after = after.replaceAll(
+            'android:scheme="$oldScheme"',
+            'android:scheme="$newScheme"',
+          );
+        }
+        if (relative == 'ios/Runner/Info.plist') {
+          after = after.replaceAll(
+            '<string>$oldScheme</string>',
+            '<string>$newScheme</string>',
+          );
+        }
+        if (relative == 'tool/native_contract.json') {
+          after = after.replaceAll(
+            '"scheme": "$oldScheme"',
+            '"scheme": "$newScheme"',
+          );
+        }
       }
       String? destination;
       if (relative.startsWith(
@@ -174,5 +207,10 @@ void main(List<String> args) {
   }
   stdout.writeln(
     'Renamed. Run pub get, fix import ordering, regenerate localization/code, replace launcher icons, then analyze and test.',
+  );
+  stdout.writeln(
+    'Deep links now use the scheme ${value('name').replaceAll('_', '')}://app/…; set '
+    'deepLinks.httpsHost in tool/native_contract.json and the Android '
+    'manifest to your domain (docs/deep-links.md).',
   );
 }

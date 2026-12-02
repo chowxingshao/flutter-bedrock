@@ -495,4 +495,10 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get unsavedChangesDiscard => 'Buang';
+
+  @override
+  String get routeNotFoundTitle => 'Halaman tidak ditemui';
+
+  @override
+  String get routeNotFoundAction => 'Ke laman utama';
 }

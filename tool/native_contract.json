@@ -26,5 +26,10 @@
   "ios": {
     "deploymentTarget": "15.0",
     "swiftVersion": "5.0"
+  },
+
+  "deepLinks": {
+    "scheme": "bedrock",
+    "httpsHost": "links.example.com"
   }
 }

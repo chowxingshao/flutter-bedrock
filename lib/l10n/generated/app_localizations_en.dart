@@ -498,4 +498,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unsavedChangesDiscard => 'Discard';
+
+  @override
+  String get routeNotFoundTitle => 'Page not found';
+
+  @override
+  String get routeNotFoundAction => 'Go home';
 }
