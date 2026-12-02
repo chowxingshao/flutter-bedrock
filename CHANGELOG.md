@@ -9,6 +9,7 @@ All notable changes to this template are documented here. Dates are in
 - Release builds show a localized `AppBuildErrorView` instead of Flutter's grey error box.
 - An offline banner in `AppScaffold`, driven by `connectivity_plus` 7.3.1 with a 2-second grace period.
 - A Dio `RetryInterceptor` retries GET/HEAD (and opted-in calls) on connection errors, timeouts and 502/503/504, at most twice with capped, jittered backoff.
+- Crash-reporting setup failures no longer block app start; Riverpod provider failures are logged through the redacting `AppLogger`.
 - Breaking for custom code: `AppLogger.error` takes `error`/`stackTrace` as named parameters, and `AppLogger.handle`'s message is now `message:`.
 
 ## 2026-12-02 — CI on the pinned Flutter 3.44.6 toolchain

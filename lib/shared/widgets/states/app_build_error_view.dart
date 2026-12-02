@@ -57,7 +57,9 @@ class AppBuildErrorView extends StatelessWidget {
           return Center(
             child: AppIcon(
               AppIcons.error,
-              color: AppColors.light.error,
+              color: themed
+                  ? Theme.of(context).extension<AppColors>()!.error
+                  : AppColors.light.error,
               semanticLabel: title,
             ),
           );

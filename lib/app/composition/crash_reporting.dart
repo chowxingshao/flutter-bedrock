@@ -19,7 +19,18 @@ Future<void> registerCrashTransports(
   Future<List<LogTransport>> Function(Env env) factory = buildCrashTransports,
 }) async {
   if (!env.capabilities.crashReporting) return;
-  final transports = await factory(env);
+  final List<LogTransport> transports;
+  try {
+    transports = await factory(env);
+  } on Object catch (e, st) {
+    // A broken SDK setup must never stop the app from launching.
+    logger.handle(
+      e,
+      st,
+      message: 'Crash reporting setup failed; continuing without it',
+    );
+    return;
+  }
   if (transports.isEmpty) {
     logger.info(
       'ENABLE_CRASH_REPORTING is on but no LogTransport is registered '

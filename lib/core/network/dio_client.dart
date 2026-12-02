@@ -10,7 +10,7 @@ import 'package:flutter_bedrock/core/session/session_manager.dart';
 /// Builds the app's configured [Dio] instance.
 ///
 /// Interceptor order matters:
-/// 1. [AuthInterceptor] â€” injects the bearer token.
+/// 1. [AuthInterceptor] - injects the bearer token.
 /// 2. [RetryInterceptor] - retries transient failures of safe requests; a
 ///    retry re-enters the chain, so the current token is attached again.
 /// 3. [ErrorInterceptor] - normalises [DioException] into typed AppExceptions.

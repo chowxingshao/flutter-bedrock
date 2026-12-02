@@ -15,8 +15,10 @@ import 'package:talker_flutter/talker_flutter.dart' hide LogLevel;
 ///
 /// Every call through this class is redacted once (see [Redactor]); the
 /// redacted text goes to Talker and, as a [LogEntry], to each registered
-/// [LogTransport]. The Dio and Riverpod integrations write to [talker]
-/// directly and do not reach transports.
+/// [LogTransport]. Provider failures are routed through [handle]; the Dio
+/// logger writes to [talker] directly (it hides sensitive headers and never
+/// logs bodies, but logs URLs as-is) and does not reach transports. Stack
+/// traces are not redacted.
 class AppLogger {
   AppLogger({
     Talker? talker,
@@ -70,7 +72,7 @@ class AppLogger {
     Map<String, Object?>? context,
   }) => _log(
     LogLevel.error,
-    message ?? '',
+    message ?? error.runtimeType.toString(),
     error: error,
     stackTrace: stackTrace,
     context: context,
@@ -92,9 +94,14 @@ class AppLogger {
     if (error != null && _isRepeat(error, level)) return;
 
     final cleanMessage = _redactor.redactText(message);
-    final cleanContext = context == null || context.isEmpty
+    final redactedContext = context == null || context.isEmpty
+        ? null
+        : _redactor.redactValue(context);
+    final cleanContext = redactedContext is Map<String, Object?>
+        ? redactedContext
+        : redactedContext == null
         ? const <String, Object?>{}
-        : (_redactor.redactValue(context)! as Map<String, Object?>);
+        : <String, Object?>{'context': redactedContext};
     final redactedError = error == null
         ? null
         : RedactedError(

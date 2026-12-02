@@ -29,16 +29,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Responsibilities, in order:
 /// 1. Run everything inside a guarded zone so *no* async error goes unlogged.
 /// 2. Load the flavor's `.env`, then build the DI graph.
-/// 3. Install global Flutter/platform error handlers (no raw red screens).
-/// 4. Restore any persisted session before the first frame.
-/// 5. Run the app with the Riverpod observer attached.
+/// 3. Register crash-report transports (only when ENABLE_CRASH_REPORTING is
+///    on). This happens *before* the global handlers below are installed, so
+///    any handlers an SDK installs during its setup are replaced and every
+///    error still goes through the redacting logger.
+/// 4. Install global Flutter/platform error handlers (no raw red screens),
+///    then `installErrorWidgetBuilder` for a calm build-error view.
+/// 5. Restore any persisted session before the first frame.
+/// 6. Run the app with the Riverpod observers attached.
 Future<void> bootstrap(Flavor flavor) async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
       // House-timed defaults for every flutter_animate effect chain (the
-      // reveal-motion engine â€” see AppMotion / AppReveal). Individual effects
+      // reveal-motion engine - see AppMotion / AppReveal). Individual effects
       // may still override duration/curve, but the convention is not to.
       Animate.defaultDuration = AppDuration.moderate;
       Animate.defaultCurve = AppCurve.enter;
@@ -93,7 +98,10 @@ Future<void> bootstrap(Flavor flavor) async {
 
       runApp(
         ProviderScope(
-          observers: [buildProviderObserver(logger)],
+          observers: [
+            buildProviderObserver(logger),
+            AppProviderFailureObserver(logger),
+          ],
           child: const App(),
         ),
       );

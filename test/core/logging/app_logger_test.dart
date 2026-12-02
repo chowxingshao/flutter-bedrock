@@ -25,6 +25,11 @@ class _LeakyError implements Exception {
   String toString() => 'failed with password=hunter2 and Bearer abc123';
 }
 
+class _ThrowingKey {
+  @override
+  String toString() => throw StateError('no string');
+}
+
 AppLogger _logger() => AppLogger(
   talker: Talker(settings: TalkerSettings(useConsoleLogs: false)),
   now: () => DateTime.utc(2026, 12, 2),
@@ -116,5 +121,29 @@ void main() {
     remove();
     logger.info('two');
     expect(transport.entries.map((e) => e.message), ['one']);
+  });
+
+  test('handle without a message uses the error type', () {
+    final logger = _logger();
+    final transport = _RecordingTransport();
+    logger
+      ..addTransport(transport)
+      ..handle(StateError('x'), null);
+    expect(transport.entries.single.message, 'StateError');
+  });
+
+  test('a context whose map key cannot be stringified still delivers', () {
+    final logger = _logger();
+    final transport = _RecordingTransport();
+    logger
+      ..addTransport(transport)
+      ..info(
+        'hello',
+        context: {
+          'bad': {_ThrowingKey(): 1},
+        },
+      );
+    expect(transport.entries, hasLength(1));
+    expect(transport.entries.single.message, 'hello');
   });
 }

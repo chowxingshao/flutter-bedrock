@@ -55,4 +55,22 @@ void main() {
       contains('no LogTransport is registered'),
     );
   });
+
+  test('a throwing factory is logged and does not propagate', () async {
+    final logger = _logger();
+    final transport = _Recording();
+    final remove = logger.addTransport(transport);
+    remove();
+    await registerCrashTransports(
+      logger,
+      Env.fromMap(Flavor.dev, const {'ENABLE_CRASH_REPORTING': 'true'}),
+      factory: (_) async => throw StateError('bad dsn'),
+    );
+    expect(
+      logger.talker.history.map((e) => e.generateTextMessage()).join(),
+      contains('Crash reporting setup failed; continuing without it'),
+    );
+    logger.error('later');
+    expect(transport.entries, isEmpty);
+  });
 }

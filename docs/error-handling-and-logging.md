@@ -18,7 +18,13 @@ logger.handle(e, st, message: 'Unexpected');
 
 The same error object reported twice (for example by `FlutterError.onError` and the zone) is sent once; a later report at a higher level still goes through. A transport that throws is isolated from the others.
 
-The Dio and Riverpod Talker integrations write to Talker directly and do not reach transports. The Dio logger already hides `Authorization`, `Cookie`, `Set-Cookie` and `X-Api-Key` and never logs bodies. The push service logs notification payloads, which carry no credentials.
+Riverpod provider failures are routed through `AppLogger.handle` (`AppProviderFailureObserver`), so they are redacted and reach transports; the Talker Riverpod observer no longer prints failure data.
+
+The Dio Talker logger writes to Talker directly and does not reach transports. It hides `Authorization`, `Cookie`, `Set-Cookie` and `X-Api-Key` and never logs bodies, but it logs request URLs as-is, so query parameters are **not** redacted. It is off in prod via `ENABLE_LOGGING=false`; avoid secrets in query strings. The push service logs notification payloads, which carry no credentials.
+
+Limits of redaction: stack traces are passed through unredacted (they normally hold only file paths and symbols), and redaction of values nested more than one bracket level deep under a sensitive key is not guaranteed.
+
+If the crash-reporting factory throws, the failure is logged and the app starts without crash reporting.
 
 ## Redaction rules
 
@@ -42,6 +48,8 @@ No SDK ships. To add one:
 3. Initialise it and return its transport from `buildCrashTransports` in `lib/app/composition/crash_reporting.dart`. The function only runs when the flag is on, so the SDK never starts while disabled.
 
 ### Sentry
+
+Imports omitted (`dart:async` for `unawaited`, plus the SDK packages).
 
 ```dart
 // pubspec: sentry_flutter: <exact version>
@@ -85,6 +93,8 @@ class SentryTransport implements LogTransport {
 ### Firebase Crashlytics
 
 Firebase is initialised in `bootstrap.dart` only when push is enabled, so initialise it here if needed.
+
+Imports omitted (`dart:async` for `unawaited`, plus the SDK packages).
 
 ```dart
 // pubspec: firebase_crashlytics: <exact version>
