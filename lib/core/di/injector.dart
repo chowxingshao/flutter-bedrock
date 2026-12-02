@@ -1,7 +1,9 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/dio_client.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
@@ -23,11 +25,15 @@ final GetIt getIt = GetIt.instance;
 Future<void> configureDependencies(
   Env env, {
   HttpClientAdapter? adapter,
+  ConnectivityService? connectivity,
 }) async {
   getIt
     ..registerSingleton<Env>(env)
     ..registerSingleton<AppLogger>(AppLogger())
-    ..registerSingleton<SecureStorage>(SecureStorage());
+    ..registerSingleton<SecureStorage>(SecureStorage())
+    ..registerSingleton<ConnectivityService>(
+      connectivity ?? ConnectivityPlusService(Connectivity()),
+    );
   if (env.capabilities.database) {
     getIt.registerSingleton<AppDatabase>(AppDatabase());
   }

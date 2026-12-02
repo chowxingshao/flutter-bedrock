@@ -1,6 +1,7 @@
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
@@ -30,6 +31,20 @@ final keyValueStoreProvider = Provider<KeyValueStore>(
 );
 
 final baseApiProvider = Provider<BaseApi>((ref) => getIt<BaseApi>());
+
+/// The registered [ConnectivityService], or an always-online stand-in when
+/// DI has not registered one (widget tests, the catalog).
+final connectivityServiceProvider = Provider<ConnectivityService>(
+  (ref) => getIt.isRegistered<ConnectivityService>()
+      ? getIt<ConnectivityService>()
+      : const AssumeOnlineConnectivityService(),
+);
+
+/// `true` while online. Offline is reported only after a 2-second grace
+/// period; see [onlineStatus]. Feeds `OnlineStatusScope` in `app.dart`.
+final onlineStatusProvider = StreamProvider<bool>(
+  (ref) => onlineStatus(ref.watch(connectivityServiceProvider)),
+);
 
 final pushNotificationServiceProvider = Provider<PushNotificationService>(
   (ref) => getIt<PushNotificationService>(),
