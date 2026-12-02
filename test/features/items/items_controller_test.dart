@@ -1,22 +1,32 @@
-import 'dart:async';
-
-import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class PendingRepository implements ItemRepository {
-  final requests = <Completer<Result<ItemPage>>>[];
-  final queries = <ItemQuery>[];
+Item _item(String id) => Item(
+  id: id,
+  name: 'Item $id',
+  description: '',
+  status: 'active',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+class _RecordingRepository implements ItemRepository {
+  final calls = <(ItemQuery, int, int)>[];
+
   @override
-  FutureResult<ItemPage> list(ItemQuery query) {
-    queries.add(query);
-    final c = Completer<Result<ItemPage>>();
-    requests.add(c);
-    return c.future;
+  FutureResult<PageSlice<Item>> list(
+    ItemQuery query, {
+    required int page,
+    required int pageSize,
+  }) async {
+    calls.add((query, page, pageSize));
+    return Success(PageSlice(items: [_item('$page')], total: 2));
   }
 
   @override
@@ -24,49 +34,25 @@ class PendingRepository implements ItemRepository {
 }
 
 void main() {
-  test('failed pagination retries the same page', () async {
-    final repo = PendingRepository();
+  test('each query is its own list, paged through the repository', () async {
+    final repo = _RecordingRepository();
     final container = ProviderContainer(
-      overrides: [itemsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        itemsRepositoryProvider.overrideWithValue(repo),
+        onlineStatusProvider.overrideWith((ref) => const Stream<bool>.empty()),
+      ],
     );
     addTearDown(container.dispose);
-    container.read(itemsControllerProvider);
-    await Future<void>.delayed(Duration.zero);
-    repo.requests[0].complete(
-      const Success(ItemPage(items: [], total: 60, page: 1, pageSize: 20)),
-    );
-    await Future<void>.delayed(Duration.zero);
-    final controller = container.read(itemsControllerProvider.notifier);
-    final next = controller.loadNextPage();
-    repo.requests[1].complete(const Failure(UnknownException('failure')));
-    await next;
-    final retry = controller.loadNextPage();
-    expect(repo.queries[2].page, 2);
-    repo.requests[2].complete(
-      const Success(ItemPage(items: [], total: 60, page: 2, pageSize: 20)),
-    );
-    await retry;
-  });
+    const active = ItemQuery(status: 'active');
+    container.listen(itemsListProvider(active), (_, _) {});
+    await container.read(itemsListProvider(active).future);
+    await container.read(itemsListProvider(active).notifier).loadMore();
 
-  test('older search response cannot overwrite newer query', () async {
-    final repo = PendingRepository();
-    final container = ProviderContainer(
-      overrides: [itemsRepositoryProvider.overrideWithValue(repo)],
+    expect(repo.calls, [(active, 1, 20), (active, 2, 20)]);
+    expect(
+      container.read(itemsListProvider(active)).value!.items.map((i) => i.id),
+      ['1', '2'],
     );
-    addTearDown(container.dispose);
-    container.read(itemsControllerProvider);
-    await Future<void>.delayed(Duration.zero);
-    final controller = container.read(itemsControllerProvider.notifier);
-    final newest = controller.setQuery(search: 'latest');
-    repo.requests[1].complete(
-      const Success(ItemPage(items: [], total: 9, page: 1, pageSize: 20)),
-    );
-    await newest;
-    repo.requests[0].complete(
-      const Success(ItemPage(items: [], total: 1, page: 1, pageSize: 20)),
-    );
-    await Future<void>.delayed(Duration.zero);
-    expect(container.read(itemsControllerProvider).total, 9);
-    expect(container.read(itemsControllerProvider).query.search, 'latest');
+    expect(container.exists(itemsListProvider(const ItemQuery())), isFalse);
   });
 }

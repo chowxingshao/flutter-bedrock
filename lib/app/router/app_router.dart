@@ -8,6 +8,8 @@ import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/navigation/push_back_controller.dart';
 import 'package:flutter_bedrock/features/auth/presentation/screens/login_screen.dart';
+import 'package:flutter_bedrock/features/items/domain/item.dart';
+import 'package:flutter_bedrock/features/items/presentation/screens/item_detail_screen.dart';
 import 'package:flutter_bedrock/features/items/presentation/screens/item_form_screen.dart';
 import 'package:flutter_bedrock/features/items/presentation/screens/items_screen.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
@@ -44,6 +46,12 @@ final goRouterProvider = Provider<GoRouter>(
         builder: (_, _) => const ItemFormScreen(),
       ),
       GoRoute(
+        path: Routes.item,
+        name: Routes.itemName,
+        builder: (_, state) =>
+            ItemDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: Routes.itemEdit,
         name: Routes.itemEditName,
         builder: (_, state) => ItemEditRoute(id: state.pathParameters['id']!),
@@ -71,7 +79,9 @@ final goRouterProvider = Provider<GoRouter>(
               GoRoute(
                 path: Routes.home,
                 name: Routes.homeName,
-                builder: (_, _) => const ItemsScreen(),
+                builder: (_, state) => ItemsScreen(
+                  query: ItemQuery.codec.decode(state.uri.queryParameters),
+                ),
               ),
             ],
           ),

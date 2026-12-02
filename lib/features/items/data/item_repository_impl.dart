@@ -1,4 +1,5 @@
 import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 
@@ -24,16 +25,18 @@ class ItemRepositoryImpl implements ItemRepository {
     'status': draft.status,
   };
   @override
-  FutureResult<ItemPage> list(ItemQuery query) => api.get(
+  FutureResult<PageSlice<Item>> list(
+    ItemQuery query, {
+    required int page,
+    required int pageSize,
+  }) => api.get(
     '/items',
-    queryParameters: query.toParameters(),
-    parser: (json) => ItemPage(
+    queryParameters: query.toParameters(page: page, pageSize: pageSize),
+    parser: (json) => PageSlice(
       items: (json['items']! as List<dynamic>)
           .map((entry) => _item(entry as Json))
           .toList(),
       total: json['total']! as int,
-      page: json['page']! as int,
-      pageSize: json['pageSize']! as int,
     ),
   );
   @override

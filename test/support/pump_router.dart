@@ -1,0 +1,60 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/app/app.dart';
+import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/demo/mock_backend.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
+import 'package:flutter_bedrock/features/items/data/item_repository_impl.dart';
+import 'package:flutter_bedrock/features/items/domain/item.dart';
+import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockSecureStorage extends Mock implements SecureStorage {}
+
+/// Pumps the real [App] and router, then goes to [location]. Items come from
+/// the in-memory mock backend (Desk lamp, Notebook, Travel mug) unless
+/// [items] is given. The session starts signed out.
+Future<GoRouter> pumpRouter(
+  WidgetTester tester,
+  String location, {
+  ItemRepository? items,
+  bool authEnabled = false,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  final store = await KeyValueStore.create();
+  final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
+    ..httpClientAdapter = MockDioAdapter(MockBackend());
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        keyValueStoreProvider.overrideWithValue(store),
+        sessionManagerProvider.overrideWithValue(
+          SessionManager(_MockSecureStorage()),
+        ),
+        authEnabledProvider.overrideWithValue(authEnabled),
+        itemsRepositoryProvider.overrideWithValue(
+          items ?? ItemRepositoryImpl(BaseApi(dio)),
+        ),
+      ],
+      child: const App(),
+    ),
+  );
+  final router = ProviderScope.containerOf(
+    tester.element(find.byType(App)),
+  ).read(goRouterProvider);
+  router.go(location);
+  await tester.pumpAndSettle();
+  return router;
+}
+
+/// The location on screen, including a route pushed over the shell
+/// (`currentConfiguration.uri` keeps the base location after a `push`).
+String currentLocation(GoRouter router) => router.state.uri.toString();

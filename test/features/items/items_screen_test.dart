@@ -8,6 +8,7 @@ import 'package:flutter_bedrock/features/items/presentation/controllers/items_co
 import 'package:flutter_bedrock/features/items/presentation/screens/items_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/pump_app.dart';
+import '../../support/pump_router.dart';
 
 void main() {
   testWidgets('large text and keyboard keep list controls scrollable', (
@@ -35,20 +36,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('list loads and search renders empty state', (tester) async {
-    final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
-      ..httpClientAdapter = MockDioAdapter(MockBackend());
-    await pumpApp(
-      tester,
-      const ItemsScreen(),
-      overrides: [
-        itemsRepositoryProvider.overrideWithValue(
-          ItemRepositoryImpl(BaseApi(dio)),
-        ),
-      ],
-    );
+  testWidgets('list loads and an unmatched search shows the empty state', (
+    tester,
+  ) async {
+    await pumpRouter(tester, '/home');
     expect(find.text('Desk lamp'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'not present');
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('No items yet'), findsOneWidget);
   });

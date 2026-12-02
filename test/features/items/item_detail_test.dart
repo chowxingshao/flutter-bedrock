@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
@@ -20,14 +22,17 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
       ..httpClientAdapter = MockDioAdapter(MockBackend());
     final router = GoRouter(
-      initialLocation: '/item',
+      initialLocation: '/items/1',
       routes: [
         GoRoute(
-          path: '/item',
-          builder: (_, _) => const ItemDetailScreen(id: '1'),
+          path: Routes.item,
+          name: Routes.itemName,
+          builder: (_, state) =>
+              ItemDetailScreen(id: state.pathParameters['id']!),
         ),
         GoRoute(
-          path: '/items/:id/edit',
+          path: Routes.itemEdit,
+          name: Routes.itemEditName,
           builder: (_, state) => ItemEditRoute(id: state.pathParameters['id']!),
         ),
       ],
@@ -38,6 +43,9 @@ void main() {
         overrides: [
           itemsRepositoryProvider.overrideWithValue(
             ItemRepositoryImpl(BaseApi(dio)),
+          ),
+          onlineStatusProvider.overrideWith(
+            (ref) => const Stream<bool>.empty(),
           ),
         ],
         child: MaterialApp.router(

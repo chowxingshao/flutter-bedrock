@@ -12,7 +12,11 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
       ..httpClientAdapter = MockDioAdapter(MockBackend());
     final repository = ItemRepositoryImpl(BaseApi(dio));
-    final list = await repository.list(const ItemQuery());
+    final list = await repository.list(
+      const ItemQuery(),
+      page: 1,
+      pageSize: 20,
+    );
     expect(list.valueOrNull!.total, 3);
     final created = await repository.create(const ItemDraft(name: 'New item'));
     expect(created.valueOrNull!.name, 'New item');

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
@@ -13,8 +11,9 @@ import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_area.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:flutter_bedrock/shared/widgets/lists/app_async_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:go_router/go_router.dart';
 
 class ItemFormScreen extends ConsumerStatefulWidget {
   const ItemFormScreen({this.item, super.key});
@@ -76,8 +75,10 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
-        unawaited(ref.read(itemsControllerProvider.notifier).refresh());
-        Navigator.of(context).pop(true);
+        ref.invalidate(itemsListProvider);
+        final item = widget.item;
+        if (item != null) ref.invalidate(itemProvider(item.id));
+        context.pop(true);
       case Failure(:final error):
         setState(() {
           _saving = false;
@@ -164,35 +165,25 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
   }
 }
 
-final FutureProviderFamily<Result<Item>, String> itemForEditProvider =
-    FutureProvider.autoDispose.family<Result<Item>, String>(
-      (ref, id) => ref.watch(itemsRepositoryProvider).get(id),
-    );
-
+/// Loads the item, then shows the form. Keeps the form on screen while
+/// `itemProvider` refreshes after a save.
 class ItemEditRoute extends ConsumerWidget {
   const ItemEditRoute({required this.id, super.key});
   final String id;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(itemForEditProvider(id))
-      .when(
-        loading: () => AppScaffold(
-          title: context.l10n.itemsEdit,
-          body: const AppLoadingIndicator(),
-        ),
-        error: (_, _) => AppScaffold(
-          title: context.l10n.itemsEdit,
-          body: Text(context.l10n.itemsError),
-        ),
-        data: (result) => switch (result) {
-          Success(:final value) => ItemFormScreen(item: value),
-          Failure() => AppScaffold(
-            title: context.l10n.itemsEdit,
-            body: AppButton(
-              label: context.l10n.itemsRetry,
-              onPressed: () => ref.invalidate(itemForEditProvider(id)),
-            ),
-          ),
-        },
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = itemProvider(id);
+    final value = ref.watch(provider);
+    final item = value.value;
+    if (item != null) return ItemFormScreen(item: item);
+    return AppScaffold(
+      title: context.l10n.itemsEdit,
+      body: AppAsyncView<Item>(
+        value: value,
+        onRetry: () => ref.invalidate(provider),
+        loadingBuilder: (_) => const AppLoadingIndicator(),
+        data: (_) => const SizedBox.shrink(),
+      ),
+    );
+  }
 }

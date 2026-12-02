@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter_bedrock/core/navigation/url_query.dart';
+import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 
 class Item {
@@ -28,40 +31,63 @@ class ItemDraft {
   final String status;
 }
 
+/// The Items list filter. It lives in the URL (`/home?q=lamp&status=active`).
+@immutable
 class ItemQuery {
-  const ItemQuery({
-    this.search = '',
-    this.status,
-    this.page = 1,
-    this.pageSize = 20,
-  });
+  const ItemQuery({this.search = '', this.status});
+
   final String search;
+
+  /// `active`, `archived`, or `null` for all.
   final String? status;
-  final int page;
-  final int pageSize;
-  Map<String, dynamic> toParameters() => {
+
+  static const statuses = {'active', 'archived'};
+
+  static const UrlQueryCodec<ItemQuery> codec = _ItemQueryCodec();
+
+  Map<String, dynamic> toParameters({
+    required int page,
+    required int pageSize,
+  }) => {
     'search': search,
     if (status != null) 'status': status,
     'page': page,
     'pageSize': pageSize,
   };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ItemQuery && other.search == search && other.status == status;
+
+  @override
+  int get hashCode => Object.hash(search, status);
 }
 
-class ItemPage {
-  const ItemPage({
-    required this.items,
-    required this.total,
-    required this.page,
-    required this.pageSize,
-  });
-  final List<Item> items;
-  final int total;
-  final int page;
-  final int pageSize;
+class _ItemQueryCodec implements UrlQueryCodec<ItemQuery> {
+  const _ItemQueryCodec();
+
+  @override
+  ItemQuery decode(Map<String, String> params) {
+    final status = params['status'];
+    return ItemQuery(
+      search: (params['q'] ?? '').trim(),
+      status: ItemQuery.statuses.contains(status) ? status : null,
+    );
+  }
+
+  @override
+  Map<String, String> encode(ItemQuery query) => {
+    if (query.search.isNotEmpty) 'q': query.search,
+    if (query.status != null) 'status': query.status!,
+  };
 }
 
 abstract interface class ItemRepository {
-  FutureResult<ItemPage> list(ItemQuery query);
+  FutureResult<PageSlice<Item>> list(
+    ItemQuery query, {
+    required int page,
+    required int pageSize,
+  });
   FutureResult<Item> get(String id);
   FutureResult<Item> create(ItemDraft draft);
   FutureResult<Item> update(String id, ItemDraft draft);
