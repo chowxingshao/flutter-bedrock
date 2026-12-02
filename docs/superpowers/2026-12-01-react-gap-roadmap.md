@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-2 done. Sub-projects 3-4 not started.**
+Created 2026-12-01. Status: **sub-projects 1-3 done. Sub-project 4 not started.**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -26,7 +26,7 @@ The owner built Flutter Bedrock with less Flutter knowledge, then built React Be
 | Orval/OpenAPI | `packages/bedrock_api`, `tool/api_codegen.dart` with CI drift check |
 | axe/Playwright a11y | `test/shared/widgets/accessibility_test.dart`, `integration_test/` |
 | `<Can>` / permissions | `lib/shared/widgets/role_gate.dart` |
-| Return-to after login | `?from=` in `lib/app/router/route_guards.dart` |
+| Return-to after login | `?from=` in `lib/app/router/route_policy.dart` |
 | Env validation | `lib/core/config/env.dart`; production rejects mocks |
 | Feature flags | `lib/core/config/app_capabilities.dart` |
 | i18n | gen-l10n; en/ms/zh; `test/l10n_test.dart` |
@@ -134,7 +134,7 @@ From `CLAUDE.md` (re-read it before starting):
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trustworthy foundations | Done | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | 2026-12-01 |
 | 2 | Resilience | Done | [spec](specs/2026-12-02-resilience-design.md) | [plan](plans/2026-12-02-resilience.md) | 2026-12-02 |
-| 3 | State and navigation patterns | Not started | - | - | - |
+| 3 | State and navigation patterns | Done | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
 | 4 | Contributor workflow | Not started | - | - | - |
 
 ### Carry-forward notes
@@ -157,3 +157,13 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - Also recorded on 2026-12-02: `main` CI was red after PR #2 because the Build Android job ran out of runner disk; fixed in PR #3 (`.github/actions/free-disk-space`).
   - Rulings made during implementation: `connectivity_plus` is pinned to 7.3.1 (7.3.2 needs dbus ^0.8, which conflicts with `file_picker` ^12.2.0, and bumping `file_picker` would be an unrelated upgrade); redaction also covers `[...]` and JSON values, escaped and single-quoted keys, multi-word values and URL userinfo; `AuthInterceptor` is replay-safe under retries (flags in `RequestOptions.extra`); `tool/verify_generators.dart` can only be run on CI's Flutter 3.44.6, not on a local 3.41 SDK.
   - Deferred: network breadcrumbs for transports; reachability (Wi-Fi without internet); a maintenance screen for `MaintenanceException`.
+- **Sub-project 3 (2026-12-02):**
+  - **Lists.** `PagedListController` (`lib/core/state/`) is the standard; each feature declares an auto-dispose family keyed by its query and passes `retry: (_, _) => null`. Invalidate the family after writes. The generator emits it. Guide: `docs/state-and-navigation.md`.
+  - **URL filters.** `UrlQueryCodec` + `locationWith`. Shell tabs write filters with `go`; pushed routes use `replace` (`go` would drop Home from beneath). Guard against rewriting the URL to itself (`next == query`), because `AppSearchBar` reports its initial value on mount.
+  - **Route policy.** `lib/app/router/route_policy.dart`, first match wins, `// bedrock:anchor route-policies` for the generator. `safeReturnPath` accepts only returnable internal paths and keeps the query.
+  - **Guard.** `AppUnsavedChangesGuard(dirty:, busy:)`; its limit is that `context.go()` replacing the stack is not intercepted.
+  - **Deep links.** Values live in `tool/native_contract.json` (scheme `bedrock`, host `links.example.com`), the manifest and `Info.plist`, enforced by `check_native_config`. iOS Universal Links are opt-in (`Runner.entitlements`); the check is skipped unless that file declares `applinks:`. See `docs/deep-links.md`.
+  - **Router tests.** `authEnabledProvider` lets a test turn auth on without `Env`. `test/support/pump_router.dart` provides `currentLocation(router)`, which reads `router.state.uri` (go_router 17's `currentConfiguration.uri` lags after `push`).
+  - `PagedListController`'s reconnect guard is `state.hasError && !state.isLoading`.
+  - Deferred: guarding `go()` with `GoRoute.onExit`; a parent page beneath a deep-linked detail; verifying links on a real domain and device; push-notification tap routing.
+  - Not verifiable locally: the iOS build of the new `Info.plist` keys and of `connectivity_plus` 7.3.1 is checked only by the PR's Build iOS job (as is `tool/verify_generators.dart`, which needs CI's Flutter 3.44.6).

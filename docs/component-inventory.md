@@ -6,6 +6,7 @@ The reference is React Bedrock's `src/components/ui`. The Flutter equivalents be
 | --- | --- | --- |
 | Actions | AppButton, AppIconButton, AppFloatingActionButton | Material buttons / Button |
 | Labels and text | AppFieldLabel, AppTextField, AppTextArea | TextFormField / Label, Input, Textarea |
+| Unsaved changes | AppUnsavedChangesGuard | PopScope + AppConfirmDialog / useUnsavedChangesWarning |
 | Select | AppDropdownField | DropdownMenu / Select |
 | Suggestions | AppAutocomplete | Autocomplete / combobox-style input |
 | Search | AppSearchBar | SearchBar / search Input |

@@ -78,7 +78,7 @@ The query type must implement `==` and `hashCode`.
 - `ItemsController extends PagedListController<Item, ItemQuery>`: `fetchPage` maps to `ItemRepository.list(query, page: page, pageSize: pageSize)`, returning `PageSlice<Item>`; `idOf` is `item.id`. `_generation`, `_disposed`, `scheduleMicrotask` and `ItemsState` are deleted.
 - `ItemQuery` drops `page` and `pageSize`, gains `==`/`hashCode` and the URL codec (section 2). `ItemPage` is replaced by `PageSlice<Item>`; the repository maps the API's page envelope to it.
 - `ItemsScreen` takes the `ItemQuery` from the route and watches `itemsListProvider(query)`. The page stays one `RefreshIndicator` + `AppListView` (the large-text-plus-keyboard test needs the controls to scroll): the filter bar (new button, search, status) comes first, then an `AppAsyncView` whose `data` builder renders the empty state or the rows (no `emptyBuilder`, whose centred refreshable layout cannot sit inside a list) and a `loadingBuilder` of `AppProgressIndicator`. A footer shows "Load more" while `hasMore`, a loading indicator while `isLoadingMore`, and an `AppErrorView` with retry when `loadMoreError` is set.
-- After create, edit or delete: `ref.invalidate(itemsListProvider)` (all queries) and, for edit and delete, `ref.invalidate(itemProvider(id))`. Screens no longer chain `await push(); refresh()`.
+- After create or edit: `ref.invalidate(itemsListProvider)` (all queries) and, for edit, `ref.invalidate(itemProvider(id))`. After delete: invalidate only the list; the item provider auto-disposes. Screens no longer chain `await push(); refresh()`.
 
 ### Generator
 
@@ -172,7 +172,7 @@ class AppUnsavedChangesGuard extends StatelessWidget {
 ```
 
 - Wraps `PopScope(canPop: !dirty && !busy)`.
-- On a blocked pop (`didPop == false`): if `busy`, do nothing. If `dirty`, show `showAppConfirmDialog` (title `unsavedChangesTitle`, message `unsavedChangesMessage`, confirm `unsavedChangesDiscard`, `destructive: true`). On confirm, pop with `null`. Closing the dialog (its corner close or the barrier) keeps editing; `AppConfirmDialog` has a single action and is not changed.
+- On a blocked pop (`didPop == false`): if `busy`, do nothing. If `dirty`, show `showAppConfirmDialog` (title `unsavedChangesTitle`, message `unsavedChangesMessage`, confirm `unsavedChangesDiscard`, `destructive: true`). On confirm, pop with `null`. Dismissing the dialog with its close button keeps editing (a barrier tap does not dismiss `AppConfirmDialog`); `AppConfirmDialog` has a single action and is not changed.
 - Covers the app-bar back button, Android system back and iOS swipe-back (all go through `PopScope`).
 - Doc comment: after a successful save, leave with `Navigator.pop` / `context.pop`, which close the route without consulting `PopScope`; only `maybePop` and system back are guarded.
 
@@ -211,7 +211,7 @@ class AppUnsavedChangesGuard extends StatelessWidget {
 
 - `CFBundleURLTypes` with one entry: `CFBundleURLName` = the bundle id, `CFBundleURLSchemes` = `[bedrock]`.
 - `FlutterDeepLinkingEnabled` = `true`.
-- No entitlements file ships. Associated Domains needs a paid team's provisioning and would break device builds for a free personal team. `docs/deep-links.md` gives the opt-in steps (add `Runner.entitlements` with `applinks:<host>`, set `CODE_SIGN_ENTITLEMENTS`, host `apple-app-site-association`). `check_native_config` asserts the host in `ios/Runner/Runner.entitlements` only when that file exists.
+- No entitlements file ships. Associated Domains needs a paid team's provisioning and would break device builds for a free personal team. `docs/deep-links.md` gives the opt-in steps (add `Runner.entitlements` with `applinks:<host>`, set `CODE_SIGN_ENTITLEMENTS`, host `apple-app-site-association`). `check_native_config` checks the Universal Links host only when `ios/Runner/Runner.entitlements` exists and declares `applinks:` (an `optional` check is skipped when its file is absent or its pattern matches nothing; a different host still fails).
 
 ### Link format
 
@@ -236,7 +236,7 @@ On rename, it rewrites the scheme in the manifest, `Info.plist` and `native_cont
 - **URL codec:** round-trip; defaults left out; invalid and missing values fall back to defaults; `withQuery` with empty params gives the bare path.
 - **Items screen** (router-level): opening `/home?q=…&status=…` restores the search text, the status dropdown and the filtered results (the roadmap's "state restore from a route"); changing a filter updates the location without adding a history entry; Back from detail returns with the same filters; load more, load-more error and retry.
 - **Route policy:** every case from `route_guards_test.dart`; plus `/items/42` returnable, query kept, `//evil.com`, `https://…`, `/unknown` and `/items/1/edit/x` rejected to `/home`.
-- **Unsaved-changes guard:** clean pops; dirty prompts; closing the dialog stays; "Discard" pops with `null`; edit-then-undo is clean; no prompt after a successful save; no pop and no prompt while busy.
+- **Unsaved-changes guard:** clean pops; dirty prompts; dismissing the dialog with its close button stays; "Discard" pops with `null`; edit-then-undo is clean; no prompt after a successful save; no pop and no prompt while busy.
 - **Deep links** (router-level widget tests sending `pushRouteInformation` on the `flutter/navigation` channel, as the engine does): `bedrock://app/items/1` shows the detail; `bedrock://app/home?q=Desk` restores the filter; with auth on, a protected link redirects to `/login?from=…`; an unknown path shows the not-found page. The return after sign-in is covered by the `safeReturnPath` unit tests and the login screen's policy branch.
 - **`check_native_config`:** the deep-link assertions pass on the tree, and a drifted scheme or host fails with `file:line`.
 - **Generator:** template and wiring tests for the paged output and the `route-policies` anchor; CI's `verify_generators` analyzes and tests the generated feature.

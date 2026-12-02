@@ -23,6 +23,10 @@ The local React Bedrock source is the reference for completeness, not a requirem
 | Error boundary | Release ErrorWidget.builder → AppBuildErrorView | resilience |
 | Offline banner | connectivity_plus → onlineStatusProvider → AppOfflineBanner in AppScaffold | resilience |
 | Query retry | Dio RetryInterceptor for GET/HEAD, opt-in elsewhere | resilience |
+| TanStack Query | `PagedListController` + Riverpod families ([State and navigation](state-and-navigation.md)) | state and navigation |
+| `useUrlState` | `UrlQueryCodec` + go_router query params | state and navigation |
+| `useUnsavedChangesWarning` | `AppUnsavedChangesGuard` | state and navigation |
+| Route guards | `lib/app/router/route_policy.dart` | state and navigation |
 | Feature flags | Explicit typed capabilities; business flags owned by consumers | 2 |
 | CI/dependency updates/PR templates | Retain and adapt existing GitHub workflows and Dependabot | 10 |
 | Delivery | Android/iOS build/signing, no web/desktop | 10 |

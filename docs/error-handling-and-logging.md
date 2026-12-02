@@ -139,7 +139,7 @@ Every `AppScaffold` shows `AppOfflineBanner` under the app bar while offline. Op
 ```dart
 ref.listen(onlineStatusProvider, (previous, next) {
   if (previous?.value == false && next.value == true) {
-    ref.invalidate(itemsControllerProvider);
+    ref.invalidate(itemsListProvider);
   }
 });
 ```

@@ -11,15 +11,16 @@ Names are `lower_snake_case`; reserved Dart words are refused, and `<plural>` mu
 
 ## Feature
 
-`dart run tool/generate.dart feature purchase_orders purchase_order` creates a list slice:
+`dart run tool/generate.dart feature purchase_orders purchase_order` creates a list slice that follows the standard in [State and navigation](state-and-navigation.md): a `PagedListController`, a `?q=` search kept in the URL, a route policy and four localized strings (Title, Empty, Search, More).
 
 | File | Contents |
 | --- | --- |
 | `lib/features/purchase_orders/domain/purchase_order.dart` | Entity with `id` and `name` |
-| `.../domain/purchase_orders_repository.dart` | Repository interface returning `Result` |
+| `.../domain/purchase_orders_query.dart` | `PurchaseOrdersQuery` (`search`) with `==`/`hashCode` and a `UrlQueryCodec` for `?q=` |
+| `.../domain/purchase_orders_repository.dart` | Repository interface `list(query, page:, pageSize:)` returning `Result<PageSlice<...>>` |
 | `.../data/sample_purchase_orders_repository.dart` | Three in-memory sample records; replace with a `BaseApi` repository |
-| `.../presentation/purchase_orders_controller.dart` | Repository provider and an `AsyncNotifier` with `refresh()` |
-| `.../presentation/purchase_orders_screen.dart` | `AppScaffold` + `AppAsyncView`: skeleton loading, error with retry, empty state, pull-to-refresh |
+| `.../presentation/purchase_orders_controller.dart` | Repository provider, the `purchaseOrdersListProvider(query)` family and a `PurchaseOrdersController extends PagedListController` |
+| `.../presentation/purchase_orders_screen.dart` | `AppScaffold` + `AppSearchBar` (writes `?q=` with `replace`) + `AppAsyncView`: loading, error with retry, empty state, rows, "Load more" footer, pull-to-refresh |
 | `test/features/purchase_orders/*_test.dart` | Repository contract and screen loading/data/empty/error-retry tests |
 
 It also edits existing files:
@@ -27,17 +28,18 @@ It also edits existing files:
 | File | Edit |
 | --- | --- |
 | `lib/app/router/routes.dart` | `Routes.purchaseOrders = '/purchase-orders'` and `Routes.purchaseOrdersName` |
-| `lib/app/router/app_router.dart` | A `GoRoute` pushed over the shell, plus its import |
-| `lib/l10n/app_*.arb` | `purchaseOrdersTitle` and `purchaseOrdersEmpty` in every locale (English text in all of them) |
+| `lib/app/router/app_router.dart` | A `GoRoute` pushed over the shell whose screen reads the query from the URL, plus its imports |
+| `lib/app/router/route_policy.dart` | `RoutePolicy(Routes.purchaseOrders)` above the anchor |
+| `lib/l10n/app_*.arb` | `purchaseOrdersTitle`, `purchaseOrdersEmpty`, `purchaseOrdersSearch` and `purchaseOrdersMore` in every locale (English text in all of them) |
 
 Then it runs `dart format` on the touched Dart files and `flutter gen-l10n`.
 
 | Derived name | Example |
 | --- | --- |
 | Classes | `PurchaseOrder`, `PurchaseOrdersRepository`, `PurchaseOrdersController`, `PurchaseOrdersScreen` |
-| Providers | `purchaseOrdersRepositoryProvider`, `purchaseOrdersControllerProvider` |
+| Providers | `purchaseOrdersRepositoryProvider`, `purchaseOrdersListProvider` |
 | Route | path `/purchase-orders`, name `purchase-orders` |
-| l10n keys | `purchaseOrdersTitle`, `purchaseOrdersEmpty` |
+| l10n keys | `purchaseOrdersTitle`, `purchaseOrdersEmpty`, `purchaseOrdersSearch`, `purchaseOrdersMore` |
 
 ### After generating
 

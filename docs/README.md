@@ -8,6 +8,8 @@ Start with [Starting a project](starting-a-project.md).
 - [Starting a project](starting-a-project.md)
 - [Developer guide](developer-guide.md)
 - [Generators](generators.md)
+- [State and navigation](state-and-navigation.md)
+- [Deep links](deep-links.md)
 
 ## Architecture and services
 

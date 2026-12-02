@@ -3,6 +3,16 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-02 — State and navigation patterns
+
+- `PagedListController` (`lib/core/state/`) is the standard for async, paged, filtered lists: one auto-dispose provider per query, de-duplicated pages, `loadMore`/`refresh`, a refresh when the connection returns after a failure, and a 30 second cache. Guide: `docs/state-and-navigation.md`.
+- The Items list keeps its filters in the URL (`/home?q=lamp&status=active`) through `UrlQueryCodec`, so Back and deep links restore them. Item detail is a routed page (`/items/:id`) instead of a `MaterialPageRoute`.
+- `lib/app/router/route_policy.dart` replaces the hard-coded route guards with one table (`permission`, `signedIn`, `returnable`, `shellTab`); the feature generator adds its entry above a new `bedrock:anchor route-policies` line.
+- `AppUnsavedChangesGuard` asks before leaving a form with unsaved edits; the Items form uses it.
+- Deep links: the `bedrock://app/<path>` scheme, https App Links for the host in `tool/native_contract.json`, and a not-found page for unknown paths. iOS Universal Links are an opt-in documented in `docs/deep-links.md`. `check_native_config` enforces the scheme and host, and checks the iOS host only when `Runner.entitlements` declares `applinks:`.
+- The feature generator now emits a `PagedListController`, a `?q=` search, a route policy entry and four ARB keys (Title, Empty, Search, More).
+- Breaking for custom code: `itemsControllerProvider` is now `itemsListProvider(query)`; `ItemsState` is removed; `ItemQuery` loses `page`/`pageSize`; `ItemPage` is now `PageSlice<Item>`; `ItemRepository.list(query)` is now `list(query, page:, pageSize:)`; `route_guards.dart` is now `route_policy.dart`; `bedrockRedirect` takes a `Uri`; `itemForEditProvider` is now `itemProvider`; `ItemsScreen` takes a `query`.
+
 ## 2026-12-02 — Resilience
 
 - `AppLogger` redacts secrets (keys, bearer tokens, JWTs, sensitive `key=value` pairs) before anything reaches Talker, and forwards redacted entries to pluggable `LogTransport`s. `ENABLE_CRASH_REPORTING` (off by default) gates a single registration point; Sentry and Crashlytics examples are in `docs/error-handling-and-logging.md`.
