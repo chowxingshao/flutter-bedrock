@@ -25,7 +25,6 @@
 
   "ios": {
     "deploymentTarget": "15.0",
-    "podfilePlatform": "15.0",
     "swiftVersion": "5.0"
   }
 }

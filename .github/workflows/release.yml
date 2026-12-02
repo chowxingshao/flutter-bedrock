@@ -244,15 +244,6 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -switch /Applications/Xcode_26.3.app/Contents/Developer
 
-      - name: Cache CocoaPods
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ios/Pods
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile', 'pubspec.lock') }}
-          restore-keys: pods-${{ runner.os }}-
-
       - name: Import certificate and profile
         env:
           CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}

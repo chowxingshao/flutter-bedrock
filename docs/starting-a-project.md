@@ -17,7 +17,7 @@ GitHub template repositories do not share history with the template; future chan
 
 ## 2. Verify the untouched baseline
 
-Install the Flutter version in `.flutter-version`. Android needs its SDK, accepted licenses, a compatible JDK and an emulator/device. iOS needs macOS/Xcode/CocoaPods and a simulator or device. See [native delivery](ci-cd.md).
+Install the Flutter version in `.flutter-version`. Android needs its SDK, accepted licenses, a compatible JDK and an emulator/device. iOS needs macOS/Xcode and a simulator or device (plugins come in as Swift packages, so CocoaPods is not needed). See [native delivery](ci-cd.md).
 
 ```sh
 flutter doctor -v

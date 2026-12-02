@@ -35,7 +35,7 @@ Two files, and everything else reads them:
 | File | Holds | Read by |
 | --- | --- | --- |
 | [`.flutter-version`](../.flutter-version) | The Flutter SDK version, alone on one line | CI (`setup-flutter/action.yml`), `tool/doctor.dart`, the docs |
-| [`tool/native_contract.json`](../tool/native_contract.json) | Gradle, AGP, Kotlin, JDK, minSdk, Java target, desugar, iOS deployment target, Swift, CocoaPods platform | `tool/check_native_config.dart` |
+| [`tool/native_contract.json`](../tool/native_contract.json) | Gradle, AGP, Kotlin, JDK, minSdk, Java target, desugar, iOS deployment target, Swift | `tool/check_native_config.dart` |
 
 The `.flutter-version` pin is enforced, not advisory: `setup-flutter/action.yml`
 reads the file itself and passes the value to `subosito/flutter-action` via
@@ -46,8 +46,7 @@ to latest stable, so the pin was never actually taking effect.)
 
 `check_native_config.dart` asserts every value in the contract against the
 file that actually declares it — `gradle-wrapper.properties`,
-`settings.gradle.kts`, `app/build.gradle.kts`, `ios/Podfile`,
-`project.pbxproj`. A mismatch fails with the file, the line, the expected
+`settings.gradle.kts`, `app/build.gradle.kts`, `project.pbxproj`. A mismatch fails with the file, the line, the expected
 value, the actual value, and the fix.
 
 **On a deliberate upgrade, edit the contract and the native file in the same
@@ -116,8 +115,11 @@ something publishable.
 
 `flutter build ios --release --no-codesign` runs on **every pull request**,
 including from forks, because it needs no secrets. It is the Swift / Xcode /
-CocoaPods compile safeguard: it proves the Swift target, the bridging header,
-every plugin's pod, and the deployment-target floor all still compile.
+Swift Package Manager compile safeguard: it proves the Swift target, the
+bridging header, every plugin's Swift package, and the deployment-target floor
+all still compile. There is no CocoaPods step: on Flutter 3.44 every plugin
+this template uses ships as a Swift package, and `flutter build` wires them in
+itself.
 
 The job is gated to `pull_request` (`if: github.event_name == 'pull_request'`)
 and does not re-run on the push to `main` that follows a merge — macOS
@@ -279,7 +281,7 @@ flutter test
 
 `doctor` checks your *machine* (SDK versions, JDK, whether codegen has run);
 `check_native_config` checks the *repo*. On Windows and Linux, doctor's
-Xcode/CocoaPods checks report `SKIP` rather than failing.
+Xcode check reports `SKIP` rather than failing.
 
 ## Adopting this in your own project
 
@@ -292,15 +294,11 @@ Xcode/CocoaPods checks report `SKIP` rather than failing.
    `main` builds are labelled `UNRELEASABLE` and tags fail the readiness gate.
 4. **Add the iOS secrets** once you have an Apple Developer account. Until
    then the unsigned iOS job still guards the Xcode toolchain on every PR.
-5. **Commit `ios/Podfile.lock`.** Run `cd ios && pod install` on a Mac and
-   commit the result — without it, every CI run re-resolves pods and an
-   upstream pod release can break a build that passed an hour earlier.
-   `doctor` warns about this on macOS.
-6. **Decide about R8.** It is off (`isMinifyEnabled = false`). Flip that one
+5. **Decide about R8.** It is off (`isMinifyEnabled = false`). Flip that one
    line in `android/app/build.gradle.kts` once you have app code worth
    shrinking; `proguard-rules.pro` already carries the keep rules the bundled
    plugins need.
-7. **Leave `.github/dependabot.yml` scoped to `github-actions`.** Adding `pub`
+6. **Leave `.github/dependabot.yml` scoped to `github-actions`.** Adding `pub`
    would open a PR per package and fight the version pins every week — see
    [Developer Guide](developer-guide.md).
 

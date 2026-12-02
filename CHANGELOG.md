@@ -3,6 +3,11 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-02 — CI on the pinned Flutter 3.44.6 toolchain
+
+- iOS plugins now come in through Swift Package Manager only: removed `ios/Podfile`, the CocoaPods CI cache, and the Podfile/`Podfile.lock` checks in `check_native_config`, `check_release_readiness` and `doctor`. The leftover Podfile made the iOS build fail with "The sandbox is not in sync with the Podfile.lock".
+- Restored the `cupertino.dart` import that Flutter 3.44 needs for `CupertinoPageTransitionsBuilder`, locked `meta` 1.18.0, and applied the Dart 3.12 formatting of two enums.
+
 ## 2026-12-01 — Trustworthy generators and design-token guard
 
 - The feature generator now emits a wired list slice (entity, Result repository with sample data, AsyncNotifier, AppAsyncView screen, tests) and registers its route and localized strings automatically; the component generator wraps AppCard.
