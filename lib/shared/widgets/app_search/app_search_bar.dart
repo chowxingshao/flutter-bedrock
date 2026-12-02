@@ -107,6 +107,21 @@ class _AppSearchBarState extends State<AppSearchBar> {
     });
   }
 
+  /// Follows a new [AppSearchBar.initialValue] — a deep link or Back to a
+  /// different `?q=` — unless the user has a keystroke waiting to be sent,
+  /// so the owner's echo of a half-typed term never overwrites the field.
+  @override
+  void didUpdateWidget(AppSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final next = widget.initialValue ?? '';
+    final pending = _debounce?.isActive ?? false;
+    if (next != (oldWidget.initialValue ?? '') &&
+        !pending &&
+        next != _controller.text.trim()) {
+      _controller.text = next;
+    }
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
