@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bedrock/app/app.dart';
+import 'package:flutter_bedrock/app/composition/crash_reporting.dart';
 import 'package:flutter_bedrock/app/observers/app_provider_observer.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
@@ -60,6 +61,9 @@ Future<void> bootstrap(Flavor flavor) async {
       );
 
       final logger = getIt<AppLogger>();
+      // Crash-reporting transports. The factory runs only when
+      // ENABLE_CRASH_REPORTING is on, so a disabled SDK never initialises.
+      await registerCrashTransports(logger, env);
 
       // Framework errors (build/layout/paint) -> logger instead of red screen.
       FlutterError.onError = (details) {

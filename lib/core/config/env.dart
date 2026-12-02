@@ -58,6 +58,7 @@ class Env {
         biometrics: flag('ENABLE_BIOMETRICS', fallback: false),
         database: flag('ENABLE_DATABASE', fallback: false),
         media: flag('ENABLE_MEDIA', fallback: false),
+        crashReporting: flag('ENABLE_CRASH_REPORTING', fallback: false),
       ),
     );
     env.validate();

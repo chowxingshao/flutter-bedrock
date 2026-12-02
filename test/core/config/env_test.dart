@@ -31,4 +31,20 @@ void main() {
       throwsFormatException,
     );
   });
+  test('crash reporting is off by default and parsed strictly', () {
+    expect(
+      Env.fromMap(Flavor.dev, const {}).capabilities.crashReporting,
+      isFalse,
+    );
+    expect(
+      Env.fromMap(Flavor.dev, const {
+        'ENABLE_CRASH_REPORTING': 'true',
+      }).capabilities.crashReporting,
+      isTrue,
+    );
+    expect(
+      () => Env.fromMap(Flavor.dev, const {'ENABLE_CRASH_REPORTING': 'yes'}),
+      throwsFormatException,
+    );
+  });
 }
