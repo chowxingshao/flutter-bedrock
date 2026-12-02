@@ -95,6 +95,68 @@ void main() {
       expect(out.length, lessThan(huge.length));
       expect(out, endsWith('…[truncated]'));
     });
+
+    test('redacts bracketed list values such as header maps', () {
+      final out = redactor.redactText('{x-api-key: [abc123]}');
+      expect(out, isNot(contains('abc123')));
+      expect(out, '{x-api-key: [REDACTED]}');
+      expect(
+        redactor.redactText('{password: [hunter2]}'),
+        '{password: [REDACTED]}',
+      );
+      final auth = redactor.redactText('{authorization: [Token xyz]}');
+      expect(auth, isNot(contains('xyz')));
+      expect(auth, '{authorization: [REDACTED]}');
+    });
+
+    test('redacts multi-word unquoted values up to a delimiter', () {
+      expect(
+        redactor.redactText('Authorization: Token abc123'),
+        'Authorization: [REDACTED]',
+      );
+      expect(
+        redactor.redactText('{password: my secret phrase, x: 1}'),
+        '{password: [REDACTED], x: 1}',
+      );
+    });
+
+    test('redacts non-string JSON values', () {
+      expect(
+        redactor.redactText('{"password": 123456, "n": 1}'),
+        '{"password": [REDACTED], "n": 1}',
+      );
+      expect(
+        redactor.redactText('{"token": ["a","b"]}'),
+        '{"token": [REDACTED]}',
+      );
+      expect(
+        redactor.redactText('{"authorization": {"x": 1}}'),
+        '{"authorization": [REDACTED]}',
+      );
+    });
+
+    test('redacts escaped JSON inside a string', () {
+      final out = redactor.redactText(r'{\"password\":\"x\"}');
+      expect(out, isNot(contains('"x')));
+      expect(out, r'{\"password\":\"[REDACTED]\"}');
+    });
+
+    test('redacts single-quoted pairs', () {
+      expect(
+        redactor.redactText("'password': 'x'"),
+        "'password': [REDACTED]",
+      );
+    });
+
+    test('redacts URL userinfo', () {
+      final out = redactor.redactText('https://user:pass@host/x');
+      expect(out, isNot(contains('pass')));
+      expect(out, 'https://[REDACTED]@host/x');
+    });
+
+    test('leaves prose that starts with basic alone', () {
+      expect(redactor.redactText('basic settings'), 'basic settings');
+    });
   });
 
   group('redactValue', () {
@@ -128,6 +190,18 @@ void main() {
         redactor.redactValue(Uri.parse('https://x.test/?token=abc')),
         'https://x.test/?token=[REDACTED]',
       );
+    });
+
+    test('redacts list-valued header maps under sensitive keys', () {
+      final out = redactor.redactValue({
+        'headers': {
+          'authorization': ['Bearer abc'],
+        },
+      });
+      expect(out, {
+        'headers': {'authorization': '[REDACTED]'},
+      });
+      expect(out.toString(), isNot(contains('abc')));
     });
 
     test('keeps primitives and formats dates', () {

@@ -8,8 +8,8 @@
 ///   A key is sensitive when, lower-cased with every non-alphanumeric
 ///   character removed, it *contains* a needle (`api_key`, `X-Api-Key` and
 ///   `apiKey` all match `apikey`).
-/// * **Text** — `Bearer`/`Basic` credentials, JWT-shaped strings, cookie
-///   headers, and `key=value` / `key: value` / `"key": "value"` pairs with a
+/// * **Text** — cookie headers, URL userinfo, `Bearer`/`Basic` credentials,
+///   JWT-shaped strings, and `key=value` / `key: value` / JSON pairs with a
 ///   sensitive key are replaced inside any string.
 ///
 /// Nothing here throws: input that cannot be processed becomes
@@ -36,33 +36,73 @@ class Redactor {
   /// Additional needles (normalised the same way as keys).
   final List<String> extraKeys;
 
+  /// Normalised needles per instance. A const constructor cannot hold a
+  /// computed field, so the list is built on first use and cached here.
+  static final Expando<List<String>> _needleCache = Expando<List<String>>();
+
   static final RegExp _nonAlphanumeric = RegExp('[^a-z0-9]');
-  static final RegExp _authScheme = RegExp(
-    r'\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+',
-    caseSensitive: false,
-  );
-  static final RegExp _jwt = RegExp(
-    r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*',
-  );
   static final RegExp _cookieHeader = RegExp(
     r'\b(set-cookie|cookie)\s*:[^\n]*',
     caseSensitive: false,
   );
-  static final RegExp _jsonPair = RegExp(
-    r'"([^"\\]{1,64})"(\s*:\s*)"((?:[^"\\]|\\.)*)"',
+  static final RegExp _userinfo = RegExp(
+    r'\b([a-z][a-z0-9+.\-]*://)[^\s/@]+@',
+    caseSensitive: false,
   );
-  static final RegExp _pairKey = RegExp(r'([A-Za-z0-9_\-]{1,64})(\s*[=:]\s*)');
-  static final RegExp _pairValue = RegExp(
-    r'''"[^"]*"|'[^']*'|[^\s&,;"'})\[\]]+''',
+
+  /// Key with an optional quote style: bare, `"key"`, `'key'` or `\"key\"`.
+  /// Group 1 is the opening quote token, group 2 the key, group 3 the
+  /// separator (`:` or `=`, with optional spaces or tabs around it).
+  static final RegExp _pairKey = RegExp(
+    r'''(\\?["']?)([A-Za-z0-9_\-]{1,64})\1([ \t]*[=:][ \t]*)''',
+  );
+
+  /// Quoted or bracketed value at the start of a match. Group 1 is an escaped
+  /// `\"...\"` string, group 2 a `"..."` string, group 3 a `'...'` string and
+  /// group 4 a non-nested `[...]` or `{...}`.
+  static final RegExp _quotedValue = RegExp(
+    r'''\\"((?:[^\\]|\\(?!"))*?)\\"|"((?:[^"\\]|\\.)*)"|'([^']*)'|(\[[^\[\]]*\]|\{[^{}]*\})''',
+  );
+
+  /// Unquoted value after `:`. Runs to the first `,` `;` `&` `)` `}` `]` or
+  /// newline, trailing spaces trimmed, so multi-word values are covered.
+  static final RegExp _colonUnquoted = RegExp(
+    r'''[^,;&)\]}\r\n]*[^,;&)\]}\r\n \t]''',
+  );
+
+  /// Unquoted value after `=`. Stops at whitespace as query strings do.
+  static final RegExp _equalsUnquoted = RegExp(
+    r'''[^\s&,;"'})\[\]]+''',
+  );
+
+  static final RegExp _bearer = RegExp(
+    r'\b(Bearer)\s+[A-Za-z0-9._~+/=-]+',
+    caseSensitive: false,
+  );
+
+  /// `Basic` must be followed by a base64-looking token of at least 8 chars
+  /// that contains a digit, an upper-case letter or `+ / =`, so prose such as
+  /// "basic settings" is left alone. The word itself is matched in either case
+  /// explicitly, so the lookahead stays case-sensitive.
+  static final RegExp _basic = RegExp(
+    r'\b([Bb][Aa][Ss][Ii][Cc])\s+(?=[A-Za-z0-9+/=]*[0-9A-Z+/=])[A-Za-z0-9+/=]{8,}',
+  );
+  static final RegExp _jwt = RegExp(
+    r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*',
   );
 
   static String _normalise(String key) =>
       key.toLowerCase().replaceAll(_nonAlphanumeric, '');
 
+  List<String> get _needles => _needleCache[this] ??= [
+    ...defaultKeys,
+    ...extraKeys.map(_normalise),
+  ];
+
   bool isSensitiveKey(String key) {
     final normalised = _normalise(key);
     if (normalised.isEmpty) return false;
-    for (final needle in [...defaultKeys, ...extraKeys.map(_normalise)]) {
+    for (final needle in _needles) {
       if (needle.isNotEmpty && normalised.contains(needle)) return true;
     }
     return false;
@@ -73,39 +113,64 @@ class Redactor {
       var out = text.length > maxTextLength
           ? '${text.substring(0, maxTextLength)}…[truncated]'
           : text;
+      // Cookie and userinfo first: they span text the pair scan would split.
       out = out
           .replaceAllMapped(_cookieHeader, (m) => '${m[1]}: $redacted')
-          .replaceAllMapped(_authScheme, (m) => '${m[1]} $redacted')
-          .replaceAll(_jwt, redacted)
-          .replaceAllMapped(
-            _jsonPair,
-            (m) =>
-                isSensitiveKey(m[1]!) ? '"${m[1]}"${m[2]}"$redacted"' : m[0]!,
-          );
-      return _redactPairs(out);
+          .replaceAllMapped(_userinfo, (m) => '${m[1]}$redacted@');
+      // Pairs before the credential schemes, so `Authorization: Bearer x` is
+      // consumed whole as one value under a sensitive key.
+      out = _redactPairs(out)
+          .replaceAllMapped(_bearer, (m) => '${m[1]} $redacted')
+          .replaceAllMapped(_basic, (m) => '${m[1]} $redacted')
+          .replaceAll(_jwt, redacted);
+      return out;
     } on Object {
       return unredactable;
     }
   }
 
-  /// Replaces the value of every `key=value` / `key: value` pair whose key is
-  /// sensitive. Scans key+separator matches and consumes a value only for a
-  /// sensitive key, so a harmless pair can never swallow a later one
-  /// (`https://x.test/?token=abc` still redacts `abc`). A value starting with
-  /// `[` is skipped, which leaves earlier `[REDACTED]` markers alone.
+  /// Replaces the value of every pair whose key is sensitive. Scans
+  /// key+separator matches and consumes a value only for a sensitive key, so a
+  /// harmless pair can never swallow a later one (`https://x.test/?token=abc`
+  /// still redacts `abc`). A value that is already literally `[REDACTED]` is
+  /// left as it is.
   String _redactPairs(String text) {
     final out = StringBuffer();
     var last = 0;
     for (final key in _pairKey.allMatches(text)) {
-      if (key.start < last || !isSensitiveKey(key[1]!)) continue;
-      final value = _pairValue.matchAsPrefix(text, key.end);
-      if (value == null) continue;
+      if (key.start < last || !isSensitiveKey(key[2]!)) continue;
+      final value = _valueAt(text, key.end, key[3]!.contains(':'));
+      if (value == null || value.inner == redacted) continue;
       out
         ..write(text.substring(last, key.end))
-        ..write(redacted);
+        ..write(value.replacement);
       last = value.end;
     }
     return (out..write(text.substring(last))).toString();
+  }
+
+  /// Finds the value starting at [start]. Quoted strings keep their quotes
+  /// (`"x"` becomes `"[REDACTED]"`, `\"x\"` becomes `\"[REDACTED]\"`), single
+  /// quoted strings and every other kind of value become a bare [redacted].
+  static _Value? _valueAt(String text, int start, bool colon) {
+    final quoted = _quotedValue.matchAsPrefix(text, start);
+    if (quoted != null) {
+      if (quoted[1] != null) {
+        return _Value(quoted.end, quoted[1]!, '\\"$redacted\\"');
+      }
+      if (quoted[2] != null) {
+        return _Value(quoted.end, quoted[2]!, '"$redacted"');
+      }
+      if (quoted[3] != null) {
+        return _Value(quoted.end, quoted[3]!, redacted);
+      }
+      return _Value(quoted.end, quoted[4]!, redacted);
+    }
+    final bare = (colon ? _colonUnquoted : _equalsUnquoted).matchAsPrefix(
+      text,
+      start,
+    );
+    return bare == null ? null : _Value(bare.end, bare[0]!, redacted);
   }
 
   Object? redactValue(Object? value) {
@@ -146,4 +211,14 @@ class Redactor {
       return unredactable;
     }
   }
+}
+
+/// A value found after a sensitive key: where it ends, its unwrapped content
+/// (used to spot an existing `[REDACTED]`) and the text that replaces it.
+class _Value {
+  const _Value(this.end, this.inner, this.replacement);
+
+  final int end;
+  final String inner;
+  final String replacement;
 }
