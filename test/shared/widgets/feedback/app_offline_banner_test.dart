@@ -38,6 +38,41 @@ void main() {
     );
   });
 
+  testWidgets('banner spans the full screen width while offline', (
+    tester,
+  ) async {
+    await pumpApp(tester, _screen(online: false));
+    expect(
+      tester.getSize(find.byType(AppOfflineBanner)).width,
+      tester.view.physicalSize.width / tester.view.devicePixelRatio,
+    );
+  });
+
+  testWidgets('banner leaves the body position and size unchanged', (
+    tester,
+  ) async {
+    Future<(Offset, Size)> measure({required bool show}) async {
+      await pumpApp(
+        tester,
+        OnlineStatusScope(
+          isOnline: true,
+          child: AppScaffold(
+            title: 'T',
+            showOfflineBanner: show,
+            body: const Text('short'),
+          ),
+        ),
+      );
+      final f = find.text('short');
+      return (tester.getTopLeft(f), tester.getSize(f));
+    }
+
+    final withBanner = await measure(show: true);
+    final without = await measure(show: false);
+    expect(withBanner.$1, without.$1);
+    expect(withBanner.$2, without.$2);
+  });
+
   testWidgets('hidden while online and without a scope', (tester) async {
     await pumpApp(tester, _screen(online: true));
     expect(find.text(_message), findsNothing);

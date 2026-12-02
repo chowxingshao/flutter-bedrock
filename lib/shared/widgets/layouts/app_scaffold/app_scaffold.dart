@@ -175,9 +175,10 @@ class AppScaffold extends StatelessWidget {
     // (or at the top of the safe area when there is no app bar).
     final content = showOfflineBanner
         ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const AppOfflineBanner(),
-              Expanded(child: padded),
+              Flexible(child: padded),
             ],
           )
         : padded;
