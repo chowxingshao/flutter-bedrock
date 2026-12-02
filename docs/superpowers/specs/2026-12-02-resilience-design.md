@@ -60,7 +60,7 @@ Synchronous: SDK transports queue or send internally; the logger never awaits th
 
 ### `AppLogger` changes
 
-- `debug`, `info`, `warning`, `error` and `handle` gain an optional named `Map<String, Object?>? context`.
+- `debug`, `info`, `warning` gain an optional named `Map<String, Object?>? context`. Because Dart cannot mix optional positional and named parameters, `error` becomes `error(String message, {Object? error, StackTrace? stackTrace, Map<String, Object?>? context})` and `handle` becomes `handle(Object error, StackTrace? stackTrace, {String? message, Map<String, Object?>? context})`; the three existing `handle` call sites (bootstrap ×2, push service ×1) move to `message:`.
 - Each call is redacted once:
   - message → `redactText`; context → `redactValue`;
   - an error object becomes `RedactedError(type, message)` (a small `Exception` holding the type name and redacted `toString()`), keeping the original stack trace.
@@ -73,8 +73,8 @@ Synchronous: SDK transports queue or send internally; the logger never awaits th
 ### Composition
 
 - `AppCapabilities.crashReporting`, parsed from `ENABLE_CRASH_REPORTING` (default `false`) in `Env.fromMap`.
-- `lib/app/composition/crash_reporting.dart`: `List<LogTransport> buildCrashTransports(Env env)` returns `const []` as shipped and documents where an SDK transport goes.
-- A small function, `registerCrashTransports(AppLogger, Env, {factory})`, is called from `bootstrap.dart` after the DI graph is built and before the global handlers are installed. It calls the factory **only** when `crashReporting` is on; with the flag on and an empty list it logs one info line that no transport is registered.
+- `lib/app/composition/crash_reporting.dart`: `Future<List<LogTransport>> buildCrashTransports(Env env)` returns `const []` as shipped and documents where an SDK transport goes (async so an SDK can initialise inside it).
+- A small function, `Future<void> registerCrashTransports(AppLogger, Env, {factory})`, is awaited from `bootstrap.dart` after the DI graph is built and before the global handlers are installed. It calls the factory **only** when `crashReporting` is on; with the flag on and an empty list it logs one info line that no transport is registered.
 
 ### Tests
 
@@ -97,7 +97,7 @@ Synchronous: SDK transports queue or send internally; the logger never awaits th
 The view replaces whichever subtree failed, so it cannot assume its ancestors:
 
 1. **Full context** — `AppLocalizations` and the app theme extension are both present: render the existing `AppErrorView` with `title: l10n.errorTitle` ("Something went wrong") and `message: l10n.errorBuildMessage` (new key: "This part of the screen couldn't be shown."), no retry action.
-2. **Partial or no context** — plain `Text` + `Icon` with a fixed English string, wrapping itself in `Directionality(ltr)` when none exists, colours from `Theme.of` or neutral defaults. This block is the one place allowed to bypass shared widgets and tokens; it is marked `// token-ok:` with the reason (shared widgets need the ancestors that may be missing).
+2. **Partial or no context** — `AppIcon(AppIcons.error)` + plain `Text` with a fixed English string, wrapping itself in `Directionality(ltr)` when none exists. Colours come from the constant `AppColors.light` palette and spacing from `AppSpacing`, neither of which needs an ancestor, so no `// token-ok:` marker is needed. `AppErrorView` is not used here because it reads the theme extension and localizations.
 3. **Tight constraints** — under 120 logical px tall or 200 wide: the error icon only, with a semantics label, so a failed list row cannot overflow and cascade.
 
 No providers, no animation, no `MediaQuery`-derived sizing.
@@ -132,7 +132,8 @@ A catalog entry showing the view at full size and at list-tile size.
   - `ConnectivityPlusService(Connectivity connectivity)`: online when the result list contains anything other than `ConnectivityResult.none`.
   - Registered in GetIt (`injector.dart`).
 - **`connectivityServiceProvider`** and **`onlineStatusProvider`** (hand-written Riverpod providers in `lib/core/di/providers.dart`, matching `pushNotificationTapProvider`): `onlineStatusProvider` is a `StreamProvider<bool>`, seeded from `isOnline()`. Going offline is applied only after a **2-second grace period** (Android briefly reports `none` during Wi-Fi ↔ mobile handoff); going online is immediate and cancels a pending offline.
-- **`OnlineStatusScope`** (`InheritedWidget`, `lib/shared/`): fed by a `Consumer` in `app.dart`'s `MaterialApp.builder`. `OnlineStatusScope.maybeOf(context)` returns `null` without a scope, treated as online. This keeps shared widgets free of Riverpod and leaves existing widget tests (no `ProviderScope`) unaffected.
+- **`OnlineStatusScope`** (`InheritedWidget`, `lib/shared/widgets/feedback/`): fed by a `Consumer` in `app.dart`'s `MaterialApp.builder`. `OnlineStatusScope.isOnlineOf(context)` returns `true` without a scope. `AppScaffold` already contains a Riverpod `ConsumerWidget`, so the point is not Riverpod-freedom: it is that widget tests and the catalog, which never register a `ConnectivityService`, see "online" with no setup.
+- **`AssumeOnlineConnectivityService`**: `connectivityServiceProvider` falls back to it when GetIt has no `ConnectivityService` (tests that pump `App` with provider overrides only). Without the fallback the provider would throw and Riverpod 3's automatic retry would leave pending timers in those tests.
 - **`AppOfflineBanner`** (`lib/shared/widgets/feedback/`): a slim warning-tone strip with `AppIcons.offline` (new entry; `dart run tool/check_material_icons.dart` stays clean) and `l10n.offlineBannerMessage` (new key: "You're offline. Some things may not load."). Text wraps; no fixed height. An always-present `Semantics(liveRegion: true)` wrapper so the message is announced when it appears. Show/hide uses the repo's motion tokens and is instant under reduced motion. `AppBanner` is not reused: it is a Material-banner shape with required actions.
 - **`AppScaffold`**: new `showOfflineBanner = true`. The banner sits directly under the app bar (under `appBarBottom` when present), or at the top of the safe area for screens with an in-body header.
 
@@ -155,7 +156,7 @@ A catalog entry showing the view at full size and at list-tile size.
   - `GET` and `HEAD` by default (includes `BaseApi.getBytes`).
   - Others only when opted in. `BaseApi.get/post/put/delete` gain `bool? retry`: `null` = policy default, `true` = opt in, `false` = opt out. Carried in `Options.extra`.
   - Never `FormData` bodies (single-use) and never `ResponseType.stream` (`sse`, `sseEvents`).
-- **Backoff:** at most 2 retries. Delay for retry `n` (0-based) = `min(4 s, 400 ms × 2ⁿ) × (0.5 + random × 0.5)`. A 503 `Retry-After` (seconds or HTTP date) of 4 s or less replaces the computed delay; a longer one stops retrying and returns the original failure.
+- **Backoff:** at most 2 retries. Delay for retry `n` (0-based) = `min(4 s, 400 ms × 2ⁿ) × (0.5 + random × 0.5)`. A `Retry-After` header (seconds or HTTP date) on a retryable response, of 4 s or less, replaces the computed delay; a longer one stops retrying and returns the original failure.
 - **Cancellation:** after each backoff, a cancelled token stops the retry and returns a cancel error (mapped to `CancelledException`).
 - **Offline:** if `isOnline()` returns `false`, no retry is attempted.
 - Attempt count lives in `requestOptions.extra`.
