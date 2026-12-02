@@ -33,10 +33,12 @@ final goRouterProvider = Provider<GoRouter>(
     redirect: (context, state) {
       final uri = state.uri;
       // A deep link can arrive as `bedrock://app/items/1` or
-      // `https://<host>/items/1`; route on its path and query only.
+      // `https://<host>/items/1`; route on its path and query only. Leading
+      // slashes collapse to one, so `bedrock://app//evil.com/x` becomes
+      // `/evil.com/x` rather than a location with an `evil.com` host.
       if (uri.hasScheme || uri.hasAuthority) {
         return Uri(
-          path: uri.path.isEmpty ? '/' : uri.path,
+          path: uri.path.replaceFirst(RegExp('^/*'), '/'),
           query: uri.query.isEmpty ? null : uri.query,
         ).toString();
       }

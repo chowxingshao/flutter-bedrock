@@ -58,7 +58,15 @@ Future<GoRouter> pumpRouter(
 
 /// The location on screen, including a route pushed over the shell
 /// (`currentConfiguration.uri` keeps the base location after a `push`).
-String currentLocation(GoRouter router) => router.state.uri.toString();
+/// On the not-found page `router.state` has no match and throws, so this
+/// falls back to `currentConfiguration.uri`.
+String currentLocation(GoRouter router) {
+  try {
+    return router.state.uri.toString();
+  } on Object {
+    return router.routerDelegate.currentConfiguration.uri.toString();
+  }
+}
 
 /// Delivers [link] the way the engine does when the OS opens the app.
 Future<void> openLink(WidgetTester tester, String link) async {

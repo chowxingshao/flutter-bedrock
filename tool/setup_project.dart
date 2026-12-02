@@ -113,6 +113,21 @@ List<ProjectEdit> planProjectRename(
           const HtmlEscape(HtmlEscapeMode.attribute).convert(displayName),
         );
       }
+      // Before the generic `<string>$original</string>` rewrite below: when
+      // the old scheme equals the old package name (a second rename), that
+      // rewrite would otherwise turn the scheme into the new package name,
+      // `_` included. Only the CFBundleURLSchemes entry is the scheme.
+      if (relative == 'ios/Runner/Info.plist' &&
+          oldScheme != null &&
+          oldScheme != newScheme) {
+        after = after.replaceAllMapped(
+          RegExp(
+            r'(<key>CFBundleURLSchemes</key>\s*<array>(?:\s*<string>[^<]*</string>)*?\s*)'
+            '<string>${RegExp.escape(oldScheme)}</string>',
+          ),
+          (match) => '${match[1]}<string>$newScheme</string>',
+        );
+      }
       if (relative.startsWith('ios/')) {
         after = after
             .replaceAll('com.example.flutterbedrock', iosId)
@@ -132,12 +147,6 @@ List<ProjectEdit> planProjectRename(
           after = after.replaceAll(
             'android:scheme="$oldScheme"',
             'android:scheme="$newScheme"',
-          );
-        }
-        if (relative == 'ios/Runner/Info.plist') {
-          after = after.replaceAll(
-            '<string>$oldScheme</string>',
-            '<string>$newScheme</string>',
           );
         }
         if (relative == 'tool/native_contract.json') {

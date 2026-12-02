@@ -81,7 +81,9 @@ void main() {
       ..writeAsStringSync('<data android:scheme="bedrock" />');
     File('${root.path}/ios/Runner/Info.plist')
       ..createSync(recursive: true)
-      ..writeAsStringSync('<array><string>bedrock</string></array>');
+      ..writeAsStringSync(
+        '<key>CFBundleURLSchemes</key><array><string>bedrock</string></array>',
+      );
     final edits = {
       for (final edit in planProjectRename(
         root,
@@ -98,5 +100,50 @@ void main() {
     );
     expect(edits['ios/Runner/Info.plist'], contains('<string>myapp</string>'));
     expect(edits['tool/native_contract.json'], contains('"scheme": "myapp"'));
+  });
+
+  test('a second rename keeps `_` out of a scheme that matched the package', () {
+    // After a first rename to `shop`, the package name and the scheme are both
+    // `shop`, so the plist has `<string>shop</string>` twice.
+    final root = Directory.systemTemp.createTempSync('bedrock-rescheme-test-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    File('${root.path}/pubspec.yaml').writeAsStringSync('name: shop\n');
+    File('${root.path}/tool/native_contract.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        '{"deepLinks": {"scheme": "shop", "httpsHost": "links.example.com"}}',
+      );
+    File('${root.path}/ios/Runner/Info.plist')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        '<key>CFBundleName</key>\n'
+        '<string>shop</string>\n'
+        '<key>CFBundleURLSchemes</key>\n'
+        '<array>\n'
+        '  <string>shop</string>\n'
+        '</array>\n',
+      );
+    final edits = {
+      for (final edit in planProjectRename(
+        root,
+        name: 'my_shop',
+        displayName: 'My Shop',
+        androidId: 'com.example.myshop',
+        iosId: 'com.example.myshop',
+      ))
+        edit.path: edit.content,
+    };
+    final plist = edits['ios/Runner/Info.plist']!;
+    expect(
+      plist,
+      contains(
+        '<key>CFBundleURLSchemes</key>\n<array>\n  <string>myshop</string>',
+      ),
+    );
+    expect(
+      plist,
+      contains('<key>CFBundleName</key>\n<string>my_shop</string>'),
+    );
+    expect(edits['tool/native_contract.json'], contains('"scheme": "myshop"'));
   });
 }

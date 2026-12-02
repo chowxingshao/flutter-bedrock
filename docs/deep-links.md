@@ -13,6 +13,12 @@ Both open the go_router location `/items/1`, and a query string is kept (`bedroc
 
 The custom scheme needs the fixed `app` host. With `bedrock://items/1` the platform treats `items` as the host, and the router would see only `/1`.
 
+## Security
+
+Any app can register the same custom scheme, so another app on the device may receive a `bedrock://` link instead of this one. Never put tokens, one-time codes or other secrets in a `bedrock://` link. Use a verified https link (Android App Links, iOS Universal Links) for those: the OS hands it only to the app the domain vouches for.
+
+Treat every link as untrusted input. The router routes on the path and query only, and the route policy still asks for sign-in or a permission before a protected page opens.
+
 ## Where the values live
 
 `tool/native_contract.json` is the single source:

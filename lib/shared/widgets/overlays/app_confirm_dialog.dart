@@ -47,8 +47,9 @@ Future<bool> showAppConfirmDialog(
 /// rest of the app's dialogs.
 ///
 /// One full-width confirm button; the corner close (from [AppDialogLayout])
-/// pops with no result, which [showAppConfirmDialog] already normalises to
-/// `false` — same as a barrier dismiss.
+/// pops with no result, which [showAppConfirmDialog] normalises to `false`.
+/// The close button is the only way to cancel: tapping the barrier does not
+/// dismiss the dialog.
 class AppConfirmDialog extends StatelessWidget {
   const AppConfirmDialog({
     required this.title,

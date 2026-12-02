@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-3 done. Sub-project 4 not started.**
+Created 2026-12-01. Status: **sub-projects 1-2 done; sub-project 3 done locally, PR CI (Build iOS, generators) pending. Sub-project 4 not started.**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -134,7 +134,7 @@ From `CLAUDE.md` (re-read it before starting):
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trustworthy foundations | Done | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | 2026-12-01 |
 | 2 | Resilience | Done | [spec](specs/2026-12-02-resilience-design.md) | [plan](plans/2026-12-02-resilience.md) | 2026-12-02 |
-| 3 | State and navigation patterns | Done | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
+| 3 | State and navigation patterns | Done locally; PR CI (Build iOS, generators) pending | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
 | 4 | Contributor workflow | Not started | - | - | - |
 
 ### Carry-forward notes
