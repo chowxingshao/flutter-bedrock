@@ -123,6 +123,9 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.tag }}
 
+      # Same disk headroom as CI's Android job (release AAB + APK in one job).
+      - uses: ./.github/actions/free-disk-space
+
       - name: Set up JDK
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:

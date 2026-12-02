@@ -193,6 +193,10 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
+      # The push run builds three APK/AAB variants in one job and ran out of
+      # disk on 2026-12-02; clear unused preinstalled toolchains first.
+      - uses: ./.github/actions/free-disk-space
+
       - name: Set up JDK
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
