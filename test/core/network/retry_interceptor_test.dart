@@ -4,10 +4,13 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/network/interceptors/auth_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/error_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 /// Replies with the scripted outcomes in order: an `int` is a status code
 /// (optionally with a Retry-After via [_WithRetryAfter]), a
@@ -62,6 +65,8 @@ class _WithRetryAfter {
   final String value;
 }
 
+class _MockSession extends Mock implements SessionManager {}
+
 class _TokenInterceptor extends Interceptor {
   _TokenInterceptor(this.token);
   final String Function() token;
@@ -84,6 +89,7 @@ _Harness _harness(
   bool online = true,
   Future<void> Function(Duration)? onDelay,
   String Function()? token,
+  SessionManager? session,
 }) {
   final delays = <Duration>[];
   final adapter = _ScriptedAdapter(script);
@@ -91,6 +97,7 @@ _Harness _harness(
     ..httpClientAdapter = adapter;
   dio.interceptors.addAll([
     if (token != null) _TokenInterceptor(token),
+    if (session != null) AuthInterceptor(sessionManager: session),
     RetryInterceptor(
       dio: dio,
       isOnline: () async => online,
@@ -236,5 +243,44 @@ void main() {
     const policy = RetryPolicy();
     expect(policy.backoff(10, 1), const Duration(seconds: 4));
     expect(policy.backoff(0, 0), const Duration(milliseconds: 200));
+  });
+
+  test('a retried skipAuth request never carries Authorization', () async {
+    final session = _MockSession();
+    when(() => session.sessionToken).thenReturn('secret');
+    final h = _harness([503, 200], session: session);
+    final result = await h.api.get(
+      '/items',
+      parser: _ok,
+      headers: BaseApi.skipAuth,
+    );
+    expect(result, isA<Success<Object?>>());
+    expect(h.adapter.authHeaders, [null, null]);
+  });
+
+  test('a session that ends during backoff is not replayed', () async {
+    final session = _MockSession();
+    when(() => session.sessionToken).thenReturn('secret');
+    final h = _harness(
+      [503, 200],
+      session: session,
+      onDelay: (_) async => when(() => session.sessionToken).thenReturn(null),
+    );
+    await h.api.get('/items', parser: _ok);
+    expect(h.adapter.authHeaders, ['Bearer secret', null]);
+  });
+
+  test('an absurd Retry-After does not retry', () async {
+    final h = _harness([const _WithRetryAfter(503, '99999999999999999')]);
+    await h.api.get('/items', parser: _ok);
+    expect(h.adapter.requests, hasLength(1));
+  });
+
+  test('a far-future HTTP-date Retry-After does not retry', () async {
+    final h = _harness([
+      const _WithRetryAfter(503, 'Fri, 31 Dec 2100 23:59:59 GMT'),
+    ]);
+    await h.api.get('/items', parser: _ok);
+    expect(h.adapter.requests, hasLength(1));
   });
 }

@@ -4,7 +4,8 @@ import 'package:flutter_bedrock/core/session/session_manager.dart';
 /// Attaches the bearer token to outgoing requests when a session exists.
 ///
 /// This is deliberately thin: it injects `Authorization: Bearer <sessionToken>`
-/// and nothing else. **401-refresh is a documented extension point** — this
+/// and nothing else. It may run more than once per request (retries replay
+/// the same options), so flags in `extra` keep it idempotent. **401-refresh is a documented extension point** — this
 /// template makes no assumption about your backend's refresh shape (some
 /// APIs use a rotating refresh token, some a cookie, some nothing at all). To
 /// add refresh-on-401:
@@ -26,12 +27,28 @@ class AuthInterceptor extends Interceptor {
   /// Header flag marking a request that should skip auth (e.g. login).
   static const skipAuthHeader = 'x-skip-auth';
 
+  /// `extra` flag remembering that the request skips auth (the header is
+  /// consumed on the first pass).
+  static const skipAuthExtra = 'bedrock.skipAuth';
+
+  /// `extra` flag remembering that this interceptor attached `Authorization`.
+  static const authAttachedExtra = 'bedrock.authAttached';
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (options.headers.remove(skipAuthHeader) == null) {
+    final skip =
+        options.headers.remove(skipAuthHeader) != null ||
+        options.extra[skipAuthExtra] == true;
+    if (skip) {
+      options.extra[skipAuthExtra] = true;
+    } else {
       final token = _session.sessionToken;
       if (token != null) {
         options.headers['Authorization'] = 'Bearer $token';
+        options.extra[authAttachedExtra] = true;
+      } else if (options.extra[authAttachedExtra] == true) {
+        options.headers.remove('Authorization');
+        options.extra.remove(authAttachedExtra);
       }
     }
     handler.next(options);

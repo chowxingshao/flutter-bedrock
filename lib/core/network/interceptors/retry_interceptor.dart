@@ -61,7 +61,8 @@ class RetryInterceptor extends Interceptor {
   static const String attemptKey = 'bedrock.retryAttempt';
 
   /// `Options.extra` for a per-request override; `null` follows the policy.
-  // ignore: avoid_positional_boolean_parameters, signature fixed by the API.
+  // The positional bool is part of the public signature.
+  // ignore: avoid_positional_boolean_parameters
   static Map<String, dynamic>? extraFor(bool? retry) =>
       retry == null ? null : {retryKey: retry};
 
@@ -109,7 +110,9 @@ class RetryInterceptor extends Interceptor {
     try {
       handler.resolve(await _dio.fetch<dynamic>(options));
     } on DioException catch (e) {
-      handler.next(e);
+      // The nested chain already ran ErrorInterceptor and logging for this
+      // failure; reject so the outer levels don't map and log it again.
+      handler.reject(e);
     }
   }
 
@@ -146,7 +149,7 @@ class RetryInterceptor extends Interceptor {
 
   static Duration? _parseRetryAfter(String value) {
     final seconds = int.tryParse(value);
-    if (seconds != null) return Duration(seconds: max(0, seconds));
+    if (seconds != null) return Duration(seconds: min(86400, max(0, seconds)));
     try {
       final until = HttpDate.parse(value).difference(DateTime.now());
       return until.isNegative ? Duration.zero : until;
