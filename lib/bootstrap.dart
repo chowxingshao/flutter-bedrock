@@ -63,11 +63,15 @@ Future<void> bootstrap(Flavor flavor) async {
 
       // Framework errors (build/layout/paint) -> logger instead of red screen.
       FlutterError.onError = (details) {
-        logger.handle(details.exception, details.stack, 'FlutterError');
+        logger.handle(
+          details.exception,
+          details.stack,
+          message: 'FlutterError',
+        );
       };
       // Errors escaping the framework (e.g. in platform callbacks).
       PlatformDispatcher.instance.onError = (error, stack) {
-        logger.handle(error, stack, 'PlatformDispatcher');
+        logger.handle(error, stack, message: 'PlatformDispatcher');
         return true;
       };
 
@@ -88,7 +92,7 @@ Future<void> bootstrap(Flavor flavor) async {
     (error, stack) {
       // Last line of defence for uncaught async errors.
       if (getIt.isRegistered<AppLogger>()) {
-        getIt<AppLogger>().handle(error, stack, 'Uncaught zone error');
+        getIt<AppLogger>().handle(error, stack, message: 'Uncaught zone error');
       } else {
         // Logger not yet built (error during very early init).
         debugPrint('Fatal bootstrap error: $error\n$stack');

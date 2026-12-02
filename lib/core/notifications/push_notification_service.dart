@@ -400,7 +400,7 @@ class PushNotificationService {
       if (decoded is! Map<String, dynamic>) return;
       data = decoded;
     } on FormatException catch (e, st) {
-      _logger.handle(e, st, 'Malformed notification payload');
+      _logger.handle(e, st, message: 'Malformed notification payload');
       return;
     }
 
