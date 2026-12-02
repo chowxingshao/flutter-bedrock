@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/error/error_mapper.dart';
+import 'package:flutter_bedrock/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_bedrock/core/network/sse_event.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
@@ -29,16 +30,23 @@ class BaseApi {
   /// Header value used to bypass the auth interceptor for public endpoints.
   static Map<String, dynamic> get skipAuth => {'x-skip-auth': 'true'};
 
+  /// [retry] overrides the retry policy for this call: `true` opts a
+  /// non-GET request into retries (only for endpoints that are safe to
+  /// repeat), `false` opts a GET out, `null` follows the policy.
   FutureResult<T> get<T>(
     String path, {
     required JsonParser<T> parser,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    bool? retry,
   }) => _send(
     () => _dio.get<dynamic>(
       path,
       queryParameters: queryParameters,
-      options: Options(headers: headers),
+      options: Options(
+        headers: headers,
+        extra: RetryInterceptor.extraFor(retry),
+      ),
     ),
     parser,
   );
@@ -83,12 +91,16 @@ class BaseApi {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    bool? retry,
   }) => _send(
     () => _dio.post<dynamic>(
       path,
       data: data,
       queryParameters: queryParameters,
-      options: Options(headers: headers),
+      options: Options(
+        headers: headers,
+        extra: RetryInterceptor.extraFor(retry),
+      ),
     ),
     parser,
   );
@@ -148,12 +160,16 @@ class BaseApi {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    bool? retry,
   }) => _send(
     () => _dio.put<dynamic>(
       path,
       data: data,
       queryParameters: queryParameters,
-      options: Options(headers: headers),
+      options: Options(
+        headers: headers,
+        extra: RetryInterceptor.extraFor(retry),
+      ),
     ),
     parser,
   );
@@ -203,12 +219,16 @@ class BaseApi {
     Object? data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    bool? retry,
   }) => _send(
     () => _dio.delete<dynamic>(
       path,
       data: data,
       queryParameters: queryParameters,
-      options: Options(headers: headers),
+      options: Options(
+        headers: headers,
+        extra: RetryInterceptor.extraFor(retry),
+      ),
     ),
     parser,
   );

@@ -55,6 +55,7 @@ Future<void> configureDependencies(
         adapter: adapter,
         sessionManager: sessionManager,
         logger: getIt<AppLogger>(),
+        isOnline: getIt<ConnectivityService>().isOnline,
       ),
     )
     ..registerSingleton<BaseApi>(BaseApi(getIt<Dio>()));
