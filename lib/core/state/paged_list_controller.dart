@@ -69,12 +69,15 @@ abstract class PagedListController<T, Q> extends AsyncNotifier<PagedList<T>> {
   }
 
   /// Fetches and appends the next page. Does nothing while the list is
-  /// loading or when every row is loaded. A failure keeps the rows and sets
-  /// [PagedList.loadMoreError]; calling again retries the same page.
+  /// loading, shows an error, or has every row loaded. A failure keeps the
+  /// rows and sets [PagedList.loadMoreError]; calling again retries the same
+  /// page.
   Future<void> loadMore() async {
     final current = state.value;
+    // An AsyncError keeps the previous value, so check hasError explicitly.
     if (current == null ||
         state.isLoading ||
+        state.hasError ||
         current.isLoadingMore ||
         !current.hasMore) {
       return;
@@ -88,7 +91,11 @@ abstract class PagedListController<T, Q> extends AsyncNotifier<PagedList<T>> {
     state = AsyncData(loading);
     final result = await fetchPage(query, current.page + 1, pageSize);
     // A refresh or rebuild during the fetch replaced the state: drop the page.
-    if (!ref.mounted || state.isLoading || !identical(state.value, loading)) {
+    // A failed refresh keeps `loading` as its previous value, hence hasError.
+    if (!ref.mounted ||
+        state.isLoading ||
+        state.hasError ||
+        !identical(state.value, loading)) {
       return;
     }
     state = AsyncData(switch (result) {

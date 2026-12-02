@@ -186,6 +186,44 @@ void main() {
     expect(_ids(t), ['9']);
   });
 
+  test('a page that arrives after a failed refresh keeps the error', () async {
+    final t = _harness();
+    t.fetcher.succeed(0, ['1'], total: 3);
+    await t.container.read(_rows('q').future);
+    final notifier = t.container.read(_rows('q').notifier);
+    final more = notifier.loadMore();
+    final refresh = notifier.refresh();
+    await _flush();
+    expect(t.fetcher.calls, [('q', 1), ('q', 2), ('q', 1)]);
+    t.fetcher.fail(2);
+    await refresh;
+    expect(t.container.read(_rows('q')).hasError, isTrue);
+    t.fetcher.succeed(1, ['2'], total: 3);
+    await more;
+    await _flush();
+    final state = t.container.read(_rows('q'));
+    expect(state.hasError, isTrue);
+    expect(state.error, isA<NetworkException>());
+    // The stale value is the pre-refresh list; the late page was not appended.
+    expect(state.value?.items.map((row) => row.id), isNot(contains('2')));
+  });
+
+  test('loadMore does nothing while the list shows an error', () async {
+    final t = _harness();
+    t.fetcher.succeed(0, ['1'], total: 3);
+    await t.container.read(_rows('q').future);
+    final notifier = t.container.read(_rows('q').notifier);
+    final refresh = notifier.refresh();
+    await _flush();
+    t.fetcher.fail(1);
+    await refresh;
+    expect(t.container.read(_rows('q')).hasError, isTrue);
+    unawaited(notifier.loadMore());
+    await _flush();
+    expect(t.fetcher.calls, hasLength(2));
+    expect(t.container.read(_rows('q')).hasError, isTrue);
+  });
+
   test('refresh reports a failure through state instead of throwing', () async {
     final t = _harness();
     t.fetcher.succeed(0, ['1'], total: 1);
