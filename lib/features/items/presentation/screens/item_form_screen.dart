@@ -10,6 +10,7 @@ import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.da
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_area.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_unsaved_changes_guard.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_bedrock/shared/widgets/lists/app_async_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,26 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
         _rejectedFields.remove(field);
       });
     }
+  }
+
+  late final ({String name, String description, String status}) _initial;
+
+  ({String name, String description, String status}) get _values => (
+    name: _name.text.trim(),
+    description: _description.text,
+    status: _status,
+  );
+
+  bool get _isDirty => _values != _initial;
+
+  void _onEdit() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    _initial = _values;
+    _name.addListener(_onEdit);
+    _description.addListener(_onEdit);
   }
 
   @override
@@ -93,8 +114,9 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return PopScope(
-      canPop: !_saving,
+    return AppUnsavedChangesGuard(
+      dirty: _isDirty,
+      busy: _saving,
       child: AppScaffold(
         title: widget.item == null ? l.itemsNew : l.itemsEdit,
         body: Form(

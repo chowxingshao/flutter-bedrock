@@ -202,5 +202,8 @@
   "scrollToTop": "滚动到顶部",
   "catalogMotion": "动效",
   "catalogMotionHelp": "使用共享动效引擎构建弹簧、数值和入场动画。减少动态效果模式会跳过动画。",
-  "catalogAnimate": "播放动画"
+  "catalogAnimate": "播放动画",
+  "unsavedChangesTitle": "放弃更改？",
+  "unsavedChangesMessage": "你有未保存的更改。现在离开，这些更改将会丢失。",
+  "unsavedChangesDiscard": "放弃"
 }

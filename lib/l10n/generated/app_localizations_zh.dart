@@ -476,4 +476,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get catalogAnimate => '播放动画';
+
+  @override
+  String get unsavedChangesTitle => '放弃更改？';
+
+  @override
+  String get unsavedChangesMessage => '你有未保存的更改。现在离开，这些更改将会丢失。';
+
+  @override
+  String get unsavedChangesDiscard => '放弃';
 }

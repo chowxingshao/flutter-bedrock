@@ -202,5 +202,8 @@
   "scrollToTop": "Tatal ke atas",
   "catalogMotion": "Gerakan",
   "catalogMotionHelp": "Bina animasi spring, nilai dan kemunculan dengan enjin gerakan dikongsi. Mod kurang gerakan melangkau animasi.",
-  "catalogAnimate": "Animasikan"
+  "catalogAnimate": "Animasikan",
+  "unsavedChangesTitle": "Buang perubahan?",
+  "unsavedChangesMessage": "Anda mempunyai perubahan yang belum disimpan. Jika anda keluar sekarang, perubahan itu akan hilang.",
+  "unsavedChangesDiscard": "Buang"
 }

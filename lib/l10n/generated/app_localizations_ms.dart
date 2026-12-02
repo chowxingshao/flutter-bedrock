@@ -485,4 +485,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get catalogAnimate => 'Animasikan';
+
+  @override
+  String get unsavedChangesTitle => 'Buang perubahan?';
+
+  @override
+  String get unsavedChangesMessage =>
+      'Anda mempunyai perubahan yang belum disimpan. Jika anda keluar sekarang, perubahan itu akan hilang.';
+
+  @override
+  String get unsavedChangesDiscard => 'Buang';
 }

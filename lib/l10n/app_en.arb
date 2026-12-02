@@ -202,5 +202,8 @@
   "scrollToTop": "Scroll to top",
   "catalogMotion": "Motion",
   "catalogMotionHelp": "Build your own spring, value and entrance animations with the shared motion engine. Reduced motion skips the animation.",
-  "catalogAnimate": "Animate"
+  "catalogAnimate": "Animate",
+  "unsavedChangesTitle": "Discard changes?",
+  "unsavedChangesMessage": "You have unsaved changes. If you leave now, they will be lost.",
+  "unsavedChangesDiscard": "Discard"
 }

@@ -488,4 +488,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogAnimate => 'Animate';
+
+  @override
+  String get unsavedChangesTitle => 'Discard changes?';
+
+  @override
+  String get unsavedChangesMessage =>
+      'You have unsaved changes. If you leave now, they will be lost.';
+
+  @override
+  String get unsavedChangesDiscard => 'Discard';
 }
