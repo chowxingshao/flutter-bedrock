@@ -63,6 +63,7 @@
   "errorBuildMessage": "无法显示此部分内容。",
   "errorGeneric": "出了点问题，请重试。",
   "errorTitle": "出了点问题",
+  "offlineBannerMessage": "您已离线，部分内容可能无法加载。",
   "leaveAttachmentsLabel": "附件（选填）",
   "leaveStartDate": "开始日期",
   "leaveType": "类型",

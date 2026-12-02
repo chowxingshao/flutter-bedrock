@@ -183,6 +183,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTitle => 'Something went wrong';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some things may not load.';
+
+  @override
   String get leaveAttachmentsLabel => 'Attachments (optional)';
 
   @override

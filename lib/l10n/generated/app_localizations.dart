@@ -436,6 +436,12 @@ abstract class AppLocalizations {
   /// **'Something went wrong'**
   String get errorTitle;
 
+  /// No description provided for @offlineBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Some things may not load.'**
+  String get offlineBannerMessage;
+
   /// No description provided for @leaveAttachmentsLabel.
   ///
   /// In en, this message translates to:

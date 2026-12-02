@@ -184,6 +184,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get errorTitle => 'Sesuatu telah berlaku';
 
   @override
+  String get offlineBannerMessage =>
+      'Anda di luar talian. Sesetengah kandungan mungkin tidak dimuatkan.';
+
+  @override
   String get leaveAttachmentsLabel => 'Lampiran (pilihan)';
 
   @override

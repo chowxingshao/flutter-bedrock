@@ -208,6 +208,11 @@ abstract final class AppIcons {
   static const AppIconData info = AppGlyphData(
     HugeIcons.strokeRoundedInformationCircle,
   );
+
+  /// No network connection (the offline banner).
+  static const AppIconData offline = AppGlyphData(
+    HugeIcons.strokeRoundedWifiDisconnected01,
+  );
   static const AppIconData help = AppGlyphData(
     HugeIcons.strokeRoundedHelpCircle,
   );

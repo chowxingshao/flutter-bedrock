@@ -11,6 +11,7 @@ import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_skeletonizer_scope.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/loading_overlay.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/online_status_scope.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Root widget. Wires together theming, localization, routing, and the global
@@ -75,9 +76,15 @@ class _AppState extends ConsumerState<App> {
             systemNavigationBarColor: Colors.transparent,
             systemNavigationBarIconBrightness: iconBrightness,
           ),
-          child: LoadingOverlay(
-            child: AppSkeletonizerScope(
-              child: child ?? const SizedBox.shrink(),
+          child: Consumer(
+            builder: (context, ref, child) => OnlineStatusScope(
+              isOnline: ref.watch(onlineStatusProvider).value ?? true,
+              child: child!,
+            ),
+            child: LoadingOverlay(
+              child: AppSkeletonizerScope(
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         );

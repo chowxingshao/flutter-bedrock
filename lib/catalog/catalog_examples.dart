@@ -26,8 +26,10 @@ import 'package:flutter_bedrock/shared/widgets/app_table/app_table.dart';
 import 'package:flutter_bedrock/shared/widgets/app_tabs/app_tabs.dart';
 import 'package:flutter_bedrock/shared/widgets/app_tooltip/app_tooltip.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_offline_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_progress_indicator.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_snack_bar.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/online_status_scope.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_autocomplete.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_calendar.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_checkbox.dart';
@@ -376,6 +378,7 @@ class _CatalogExamplesState extends State<CatalogExamples> {
           const SizedBox(height: 260, child: AppBuildErrorView()),
           // token-ok: fixed demo frame showing the compact (row-sized) variant
           const SizedBox(height: 56, child: AppBuildErrorView()),
+          const OnlineStatusScope(isOnline: false, child: AppOfflineBanner()),
           Skeletonizer(
             enabled: _loading,
             child: AppListTile(title: sample, subtitle: l.itemsDescription),

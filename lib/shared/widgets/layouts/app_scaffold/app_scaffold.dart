@@ -11,6 +11,7 @@ import 'package:flutter_bedrock/shared/theme/resources/app_scale.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_offline_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_app_bar/app_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:motor/motor.dart';
@@ -43,6 +44,7 @@ class AppScaffold extends StatelessWidget {
     this.backgroundGradient,
     this.resizeToAvoidBottomInset,
     this.scrollToTop = true,
+    this.showOfflineBanner = true,
     super.key,
   });
 
@@ -107,6 +109,11 @@ class AppScaffold extends StatelessWidget {
   /// media pager).
   final bool scrollToTop;
 
+  /// Show the shared offline banner under the app bar while the app is
+  /// offline (see `AppOfflineBanner`). On by default; set `false` for
+  /// screens that present connectivity themselves.
+  final bool showOfflineBanner;
+
   @override
   Widget build(BuildContext context) {
     final hasActions = actions != null && actions!.isNotEmpty;
@@ -163,7 +170,17 @@ class AppScaffold extends StatelessWidget {
       );
     }
 
-    final content = Padding(padding: padding, child: body);
+    final padded = Padding(padding: padding, child: body);
+    // The banner sits above the page padding, full-bleed under the app bar
+    // (or at the top of the safe area when there is no app bar).
+    final content = showOfflineBanner
+        ? Column(
+            children: [
+              const AppOfflineBanner(),
+              Expanded(child: padded),
+            ],
+          )
+        : padded;
     // When an app bar is present the Scaffold already offsets the body below the
     // status bar; when there isn't one (e.g. a custom in-body header) SafeArea's
     // top inset does the guarding. On the bottom: a screen with its own footer/

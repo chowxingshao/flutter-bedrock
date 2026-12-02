@@ -63,6 +63,7 @@
   "errorBuildMessage": "Bahagian skrin ini tidak dapat dipaparkan.",
   "errorGeneric": "Sesuatu telah berlaku. Sila cuba lagi.",
   "errorTitle": "Sesuatu telah berlaku",
+  "offlineBannerMessage": "Anda di luar talian. Sesetengah kandungan mungkin tidak dimuatkan.",
   "leaveAttachmentsLabel": "Lampiran (pilihan)",
   "leaveStartDate": "Tarikh mula",
   "leaveType": "Jenis",

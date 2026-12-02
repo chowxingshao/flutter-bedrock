@@ -179,6 +179,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorTitle => '出了点问题';
 
   @override
+  String get offlineBannerMessage => '您已离线，部分内容可能无法加载。';
+
+  @override
   String get leaveAttachmentsLabel => '附件（选填）';
 
   @override
