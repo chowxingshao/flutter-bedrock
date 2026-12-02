@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bedrock/app/router/route_guards.dart';
+import 'package:flutter_bedrock/app/router/route_policy.dart';
+import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
@@ -44,11 +45,13 @@ class _LoginState extends ConsumerState<LoginScreen> {
         GoRouterState.of(context).uri.queryParameters['from'],
       );
       final router = GoRouter.of(context);
-      if (returnPath.startsWith('/items/')) {
-        router.go('/home');
-        await router.push<void>(returnPath);
-      } else {
+      // Tabs are opened directly; other routes are pushed over Home so Back
+      // has somewhere to go.
+      if (policyFor(Uri.parse(returnPath).path)?.shellTab ?? true) {
         router.go(returnPath);
+      } else {
+        router.go(Routes.home);
+        await router.push<void>(returnPath);
       }
     } else {
       setState(() {

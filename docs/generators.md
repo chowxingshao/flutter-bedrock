@@ -47,7 +47,7 @@ The generator prints these steps:
 2. Link to the screen, for example `context.pushNamed(Routes.purchaseOrdersName)`.
 3. Optional tab: move the `GoRoute` into a new `StatefulShellBranch` and add an `AppBottomNavItem` in `lib/app/shell/main_shell.dart`.
 4. Replace the sample repository with a `BaseApi`-backed one (see `lib/features/items/data/item_repository_impl.dart`).
-5. With auth enabled the route is public, like the Items list; protect it in `lib/app/router/route_guards.dart` if needed.
+5. With auth enabled the route is public, like the Items list; to protect it, give its `RoutePolicy` in `lib/app/router/route_policy.dart` a `permission` or `signedIn: true`.
 
 ## Component
 

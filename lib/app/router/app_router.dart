@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bedrock/app/router/route_guards.dart';
+import 'package:flutter_bedrock/app/router/route_policy.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/app/screens/settings_screen.dart';
 import 'package:flutter_bedrock/app/shell/main_shell.dart';
@@ -15,14 +15,20 @@ import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Whether sign-in is on. A provider so router tests can turn it on without
+/// loading `Env`.
+final authEnabledProvider = Provider<bool>(
+  (ref) => Env.maybeInstance?.capabilities.auth ?? false,
+);
+
 /// Public reference screens; the mock backend enforces optional write permissions.
 final goRouterProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: Routes.home,
     refreshListenable: ref.watch(sessionManagerProvider),
     redirect: (context, state) => bedrockRedirect(
-      location: state.uri.path,
-      authEnabled: Env.maybeInstance?.capabilities.auth ?? false,
+      location: state.uri,
+      authEnabled: ref.read(authEnabledProvider),
       signedIn: ref.read(sessionManagerProvider).isAuthenticated,
       permissions: ref.read(sessionManagerProvider).currentUser?.roles ?? {},
     ),
@@ -32,9 +38,14 @@ final goRouterProvider = Provider<GoRouter>(
       // its GoRoutes above the `bedrock:anchor` line; keep it
       // (docs/generators.md).
       // bedrock:anchor routes
-      GoRoute(path: '/items/new', builder: (_, _) => const ItemFormScreen()),
       GoRoute(
-        path: '/items/:id/edit',
+        path: Routes.itemNew,
+        name: Routes.itemNewName,
+        builder: (_, _) => const ItemFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.itemEdit,
+        name: Routes.itemEditName,
         builder: (_, state) => ItemEditRoute(id: state.pathParameters['id']!),
       ),
       GoRoute(
@@ -48,9 +59,7 @@ final goRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: Routes.login,
         name: Routes.loginName,
-        redirect: (_, _) => (Env.maybeInstance?.capabilities.auth ?? false)
-            ? null
-            : Routes.home,
+        redirect: (_, _) => ref.read(authEnabledProvider) ? null : Routes.home,
         builder: (_, _) => const LoginScreen(),
       ),
       StatefulShellRoute(

@@ -113,8 +113,8 @@ GenerationPlan generateFeature(
       'Replace Sample${pascal}Repository with a BaseApi-backed repository '
       '(see lib/features/items/data/item_repository_impl.dart).';
   final authTip =
-      'With auth enabled, /$kebab is public like the Items list; protect it in '
-      'lib/app/router/route_guards.dart if it must be.';
+      'With auth enabled, /$kebab is public like the Items list; to protect it, give its entry in '
+      'lib/app/router/route_policy.dart a permission or signedIn: true.';
   final untranslated = arbs.where((arb) => !arb.endsWith('_en.arb')).join(', ');
   return GenerationPlan(
     created: created,
