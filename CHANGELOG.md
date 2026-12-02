@@ -7,6 +7,7 @@ All notable changes to this template are documented here. Dates are in
 
 - iOS plugins now come in through Swift Package Manager only: removed `ios/Podfile`, the CocoaPods CI cache, and the Podfile/`Podfile.lock` checks in `check_native_config`, `check_release_readiness` and `doctor`. The leftover Podfile made the iOS build fail with "The sandbox is not in sync with the Podfile.lock".
 - Restored the `cupertino.dart` import that Flutter 3.44 needs for `CupertinoPageTransitionsBuilder`, locked `meta` 1.18.0, and applied the Dart 3.12 formatting of two enums.
+- The Android jobs in CI and the release workflow now free unused preinstalled toolchains first (`.github/actions/free-disk-space`). The push-to-main run builds a release AAB, a release APK and the catalog APK in one job and ran out of disk.
 
 ## 2026-12-01 — Trustworthy generators and design-token guard
 

@@ -1,0 +1,27 @@
+name: Free runner disk space
+description: >-
+  Deletes preinstalled toolchains an Android build never uses (.NET, Haskell,
+  Swift, CodeQL, Boost, PowerShell, cached Docker images) from a GitHub-hosted
+  Ubuntu runner. Several Gradle builds in one job (release AAB + APK, then the
+  catalog debug APK) otherwise fill the disk: the push-to-main CI run of
+  2026-12-02 failed with "No space left on device". Plain `rm`, no third-party
+  action. Never touches the Android SDK (/usr/local/lib/android), Java, or the
+  runner's own tool cache entries other than CodeQL.
+
+runs:
+  using: composite
+  steps:
+    - name: Free disk space
+      shell: bash
+      run: |
+        echo "Before:"; df -h /
+        sudo rm -rf \
+          /usr/share/dotnet \
+          /opt/ghc \
+          /usr/local/.ghcup \
+          /usr/share/swift \
+          /usr/local/share/boost \
+          /usr/local/share/powershell \
+          /opt/hostedtoolcache/CodeQL
+        sudo docker image prune --all --force > /dev/null 2>&1 || true
+        echo "After:"; df -h /
