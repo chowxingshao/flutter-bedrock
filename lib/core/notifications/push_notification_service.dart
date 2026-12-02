@@ -24,8 +24,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 enum PushPlatform {
   android,
   ios,
-  web
-  ;
+  web;
 
   /// A conventional wire value (`"Android"` / `"Ios"` / `"Web"`) — adjust to
   /// match your backend's actual device-registration contract.
