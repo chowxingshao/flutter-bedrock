@@ -163,6 +163,7 @@ void main() {
     final screen = plan
         .created['lib/features/bedrock_probe_orders/presentation/bedrock_probe_orders_screen.dart']!;
     expect(screen, contains('context.replace('));
+    expect(screen, contains('onBack: () => context.go(Routes.home)'));
   });
 
   test('CRLF files stay CRLF', () {

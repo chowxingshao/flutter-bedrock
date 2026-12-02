@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/router/navigation.dart';
+import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
@@ -99,7 +101,7 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
         ref.invalidate(itemsListProvider);
         final item = widget.item;
         if (item != null) ref.invalidate(itemProvider(item.id));
-        context.pop(true);
+        context.popOrGoHome(true);
       case Failure(:final error):
         setState(() {
           _saving = false;
@@ -117,8 +119,10 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
     return AppUnsavedChangesGuard(
       dirty: _isDirty,
       busy: _saving,
+      onDiscard: () => context.popOrGoHome(),
       child: AppScaffold(
         title: widget.item == null ? l.itemsNew : l.itemsEdit,
+        onBack: () => context.go(Routes.home),
         body: Form(
           key: _form,
           child: ListView(
@@ -200,6 +204,7 @@ class ItemEditRoute extends ConsumerWidget {
     if (item != null) return ItemFormScreen(item: item);
     return AppScaffold(
       title: context.l10n.itemsEdit,
+      onBack: () => context.go(Routes.home),
       body: AppAsyncView<Item>(
         value: value,
         onRetry: () => ref.invalidate(provider),

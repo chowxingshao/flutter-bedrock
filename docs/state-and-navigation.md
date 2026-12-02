@@ -114,14 +114,15 @@ Wrap a form in `AppUnsavedChangesGuard(dirty:, busy:)`. It covers the app-bar ba
 return AppUnsavedChangesGuard(
   dirty: _isDirty,
   busy: _saving,
-  child: AppScaffold(...),
+  onDiscard: () => context.popOrGoHome(),
+  child: AppScaffold(onBack: () => context.go(Routes.home), ...),
 );
 ```
 
 Compute `dirty` by comparing the current values with the initial ones, as the Items form does (`bool get _isDirty => _values != _initial;`), so editing and then undoing is clean. While `busy` (saving), leaving is blocked without a prompt.
 
-When `dirty`, a leave attempt shows the confirm dialog (title, message and a destructive "Discard" button). Discard leaves the form; the dialog's close button keeps editing.
+When `dirty`, a leave attempt shows the confirm dialog (title, message and a destructive "Discard" button). Discard calls `onDiscard` (without it, the guard pops when a page is beneath); the dialog's close button keeps editing.
 
-After a successful save, leave with `context.pop()`. A plain pop closes the route without consulting the guard.
+After a successful save, leave with `context.popOrGoHome()` (`lib/app/router/navigation.dart`). It pops when a page is beneath and goes Home when the form was opened by a deep link and stands alone; a pop closes the route without consulting the guard. `onBack` gives such a page an app-bar back button to Home ([Deep links](deep-links.md#what-a-deep-link-opens)).
 
 Limit: a `context.go()` that replaces the whole stack (an incoming deep link, a sign-out redirect) is not intercepted. If a product needs that, `GoRoute.onExit` is the way to guard it.

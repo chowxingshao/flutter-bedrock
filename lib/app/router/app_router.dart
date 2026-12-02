@@ -73,6 +73,7 @@ final goRouterProvider = Provider<GoRouter>(
         path: '/forbidden',
         builder: (context, _) => AppScaffold(
           title: context.l10n.itemsTitle,
+          onBack: () => context.go(Routes.home),
           body: Text(context.l10n.itemsForbidden),
         ),
       ),

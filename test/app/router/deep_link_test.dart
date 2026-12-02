@@ -1,19 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/pump_router.dart';
-
-/// Delivers [link] the way the engine does when the OS opens the app.
-Future<void> openLink(WidgetTester tester, String link) async {
-  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-    SystemChannels.navigation.name,
-    SystemChannels.navigation.codec.encodeMethodCall(
-      MethodCall('pushRouteInformation', {'location': link, 'state': null}),
-    ),
-    (_) {},
-  );
-  await tester.pumpAndSettle();
-}
 
 void main() {
   testWidgets('a scheme link opens an item', (tester) async {

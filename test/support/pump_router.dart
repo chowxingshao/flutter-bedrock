@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
@@ -58,3 +59,15 @@ Future<GoRouter> pumpRouter(
 /// The location on screen, including a route pushed over the shell
 /// (`currentConfiguration.uri` keeps the base location after a `push`).
 String currentLocation(GoRouter router) => router.state.uri.toString();
+
+/// Delivers [link] the way the engine does when the OS opens the app.
+Future<void> openLink(WidgetTester tester, String link) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    SystemChannels.navigation.name,
+    SystemChannels.navigation.codec.encodeMethodCall(
+      MethodCall('pushRouteInformation', {'location': link, 'state': null}),
+    ),
+    (_) {},
+  );
+  await tester.pumpAndSettle();
+}

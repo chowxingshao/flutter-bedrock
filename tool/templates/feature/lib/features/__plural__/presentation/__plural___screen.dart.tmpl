@@ -42,6 +42,8 @@ class {{Plural}}Screen extends ConsumerWidget {
     final controller = ref.read(provider.notifier);
     return AppScaffold(
       title: l10n.{{pluralCamel}}Title,
+      // A deep link can open this page alone; back then goes Home.
+      onBack: () => context.go(Routes.home),
       body: RefreshIndicator(
         onRefresh: controller.refresh,
         child: AppListView(

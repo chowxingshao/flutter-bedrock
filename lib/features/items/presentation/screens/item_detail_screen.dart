@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/router/navigation.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
@@ -42,7 +43,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
       // itemProvider(id) auto-disposes with this screen; invalidating it would
       // refetch a deleted item and flash an error.
       ref.invalidate(itemsListProvider);
-      context.pop();
+      context.popOrGoHome();
     } else {
       setState(() => _deleting = false);
       showAppSnackBar(context, message: l.itemsError);
@@ -55,6 +56,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
     final provider = itemProvider(widget.id);
     return AppScaffold(
       title: l.itemsTitle,
+      onBack: () => context.go(Routes.home),
       body: AppAsyncView<Item>(
         value: ref.watch(provider),
         onRetry: () => ref.invalidate(provider),

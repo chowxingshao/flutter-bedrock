@@ -6,9 +6,10 @@ import '../../support/pump_app.dart';
 
 /// A home screen that pushes a guarded page and records its pop result.
 class _Host extends StatefulWidget {
-  const _Host({required this.dirty, this.busy = false});
+  const _Host({required this.dirty, this.busy = false, this.onDiscard});
   final bool dirty;
   final bool busy;
+  final VoidCallback? onDiscard;
   @override
   State<_Host> createState() => _HostState();
 }
@@ -28,6 +29,7 @@ class _HostState extends State<_Host> {
                 builder: (_) => AppUnsavedChangesGuard(
                   dirty: widget.dirty,
                   busy: widget.busy,
+                  onDiscard: widget.onDiscard,
                   child: const Scaffold(body: Text('form')),
                 ),
               ),
@@ -45,8 +47,12 @@ Future<void> _open(
   WidgetTester tester, {
   required bool dirty,
   bool busy = false,
+  VoidCallback? onDiscard,
 }) async {
-  await pumpApp(tester, _Host(dirty: dirty, busy: busy));
+  await pumpApp(
+    tester,
+    _Host(dirty: dirty, busy: busy, onDiscard: onDiscard),
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 }
@@ -83,6 +89,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('form'), findsNothing);
     expect(find.text('result: null'), findsOneWidget);
+  });
+
+  testWidgets('Discard calls onDiscard instead of popping', (tester) async {
+    var discarded = 0;
+    await _open(tester, dirty: true, onDiscard: () => discarded++);
+    await _systemBack(tester);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(discarded, 1);
+    expect(find.text('form'), findsOneWidget);
+    expect(find.text('Discard changes?'), findsNothing);
+  });
+
+  testWidgets('Discard on a page with nothing beneath it stays put', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      const AppUnsavedChangesGuard(
+        dirty: true,
+        child: Scaffold(body: Text('form')),
+      ),
+    );
+    await _systemBack(tester);
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('form'), findsOneWidget);
   });
 
   testWidgets('a busy form neither leaves nor asks', (tester) async {

@@ -45,6 +45,7 @@ class AppScaffold extends StatelessWidget {
     this.resizeToAvoidBottomInset,
     this.scrollToTop = true,
     this.showOfflineBanner = true,
+    this.onBack,
     super.key,
   });
 
@@ -114,6 +115,11 @@ class AppScaffold extends StatelessWidget {
   /// screens that present connectivity themselves.
   final bool showOfflineBanner;
 
+  /// Where the default app bar's back button goes when the route has nothing
+  /// beneath it (a page opened by a deep link); see [AppAppBar.onBack].
+  /// Ignored when a fully custom [appBar] is supplied.
+  final VoidCallback? onBack;
+
   @override
   Widget build(BuildContext context) {
     final hasActions = actions != null && actions!.isNotEmpty;
@@ -130,6 +136,7 @@ class AppScaffold extends StatelessWidget {
                 actions: actions,
                 bottom: appBarBottom,
                 centerTitle: centerTitle,
+                onBack: onBack,
               )
             : null);
 

@@ -52,7 +52,8 @@ class AppBarAction {
 ///   is true and there's no [subtitle]).
 ///
 /// **Leading:** pass any [leading]; else a back button shows when the route can
-/// pop, and nothing otherwise (e.g. a top-level shell tab).
+/// pop, or when [onBack] is set, and nothing otherwise (e.g. a top-level shell
+/// tab).
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppAppBar({
     this.backgroundColor,
@@ -64,6 +65,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.centerTitle = true,
     this.automaticallyImplyLeading = true,
+    this.onBack,
     super.key,
   });
 
@@ -87,6 +89,13 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final PreferredSizeWidget? bottom;
   final bool centerTitle;
   final bool automaticallyImplyLeading;
+
+  /// Where back goes when the route has nothing beneath it to pop to - e.g. a
+  /// page opened by a deep link, which replaces the whole stack. When set, the
+  /// back button shows even then. A tap still offers the pop to the route
+  /// first, so a `PopScope` (an unsaved-changes guard) can ask; [onBack] runs
+  /// only when nothing handled it.
+  final VoidCallback? onBack;
 
   @override
   Size get preferredSize =>
@@ -149,13 +158,14 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   /// The custom [leading] if given; otherwise a back button when the route is
-  /// dismissible, or nothing on a top-level shell tab.
+  /// dismissible or has an [onBack] fallback, or nothing on a top-level shell
+  /// tab.
   Widget? _resolveLeading(BuildContext context) {
     if (leading != null) return leading;
     if (!automaticallyImplyLeading) return null;
     final parentRoute = ModalRoute.of(context);
-    if (parentRoute?.impliesAppBarDismissal ?? false) {
-      return const _AppBackButton();
+    if ((parentRoute?.impliesAppBarDismissal ?? false) || onBack != null) {
+      return _AppBackButton(onBack: onBack);
     }
     return null;
   }
@@ -204,12 +214,19 @@ class _AppBarIconButton extends StatelessWidget {
 }
 
 class _AppBackButton extends StatelessWidget {
-  const _AppBackButton();
+  const _AppBackButton({this.onBack});
+
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) => _AppBarIconButton(
     icon: AppIcons.back,
-    onPressed: () => Navigator.maybePop(context),
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    onPressed: () async {
+      // True when the route popped or a PopScope took the attempt.
+      final handled = await Navigator.maybePop(context);
+      if (!handled) onBack?.call();
+    },
   );
 }
 

@@ -49,7 +49,13 @@ To enable Universal Links:
 
 ## What a deep link opens
 
-A deep link opens its target alone. There is no list beneath the detail screen, so Back leaves the app instead of going to the list. Nest the routes if a product needs a parent page beneath.
+A deep link replaces the navigation stack, so the linked page (`/items/1`, `/items/1/edit`, `/items/new`, a generated feature page) opens alone, with nothing beneath it. The app handles that:
+
+- The app-bar back button still shows on a linked page and goes Home. It comes from `AppScaffold(onBack: () => context.go(Routes.home))`: `onBack` adds the back button when the route cannot pop and runs only then; a page pushed normally pops as usual. An unsaved-changes guard still asks first.
+- Deleting an item and saving a form leave with `context.popOrGoHome()` (`lib/app/router/navigation.dart`): they pop when a page is beneath and go Home when it is not. Discard in the unsaved-changes dialog does the same (`AppUnsavedChangesGuard(onDiscard: ...)`).
+- Android system Back on a page with nothing beneath it closes the app, as for any root page; iOS has no system back, so the app-bar button is the way out.
+
+Use `onBack` and `popOrGoHome()` on any new page that can be linked to. Nest the routes instead if a product needs a real parent page beneath (for example the list under a detail page).
 
 ## Checking by hand
 
