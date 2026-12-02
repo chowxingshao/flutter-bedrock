@@ -61,4 +61,15 @@ void main() {
     );
     expect(report.failures.single.actual, 'wrong.example');
   });
+
+  test('an entitlements file without applinks is not a failure', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: (path) => path == entitlements
+          ? '<dict><key>aps-environment</key><string>development</string>'
+                '</dict>'
+          : readRepo(path),
+    );
+    expect(report.failures, isEmpty);
+  });
 }

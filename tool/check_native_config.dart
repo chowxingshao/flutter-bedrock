@@ -63,7 +63,8 @@ class NativeCheck {
   /// What the reader should do when it doesn't.
   final String fix;
 
-  /// Skipped when the file is absent.
+  /// Skipped when the file is absent or the pattern matches nothing in it.
+  /// A present value that differs from [expected] still fails.
   final bool optional;
 }
 
@@ -309,6 +310,7 @@ NativeReport evaluateNativeChecks(
     }
     final matches = check.pattern.allMatches(text).toList();
     if (matches.isEmpty) {
+      if (check.optional) continue;
       failures.add(NativeFailure(check, null, 0));
       continue;
     }
