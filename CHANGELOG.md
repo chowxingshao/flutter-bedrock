@@ -3,6 +3,16 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-03 — Contributor workflow
+
+- Git hooks: `dart run tool/install_hooks.dart` points git at the committed `.githooks/`. `pre-commit` format-checks staged Dart files, runs `dart analyze` and the four guards (docs-only commits skip it); `commit-msg` requires Conventional Commits. `doctor` warns when the hooks are not installed. Guide: `docs/contributing.md`.
+- Rulebook: `docs/rules/` (styling, widgets, icons, forms, architecture, localization) shows each rule with Incorrect/Correct code and names its check; `test/tool/docs_rulebook_test.dart` fails when a named check or test case no longer exists.
+- New guides: `docs/contributing.md`, `docs/security.md`, `docs/forms.md`.
+- CI fails below 75 % line coverage of handwritten code (`tool/check_coverage.dart`; measured 78.0 %).
+- `check_design_tokens` also flags literal font sizes, icon sizes and animation durations.
+- Goldens for `AppButton`, `AppCard`, `AppListTile`, `AppTextField` and `AppEmptyState` in light and dark, with a 0.5 % cross-platform tolerance (`test/goldens/`).
+- A test fails on unused ARB keys; 38 unused keys (old forgot-password, OTP, reset, chat, media-picker and validator strings) were removed from all three ARBs.
+
 ## 2026-12-02 — State and navigation patterns
 
 - `PagedListController` (`lib/core/state/`) is the standard for async, paged, filtered lists: one auto-dispose provider per query, de-duplicated pages, `loadMore`/`refresh`, a refresh when the connection returns after a failure, and a 30 second cache. Guide: `docs/state-and-navigation.md`.
