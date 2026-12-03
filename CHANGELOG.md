@@ -5,7 +5,7 @@ All notable changes to this template are documented here. Dates are in
 
 ## 2026-12-03 — Contributor workflow
 
-- Git hooks: `dart run tool/install_hooks.dart` points git at the committed `.githooks/`. `pre-commit` format-checks staged Dart files, runs `dart analyze` and the four guards (docs-only commits skip it); `commit-msg` requires Conventional Commits. `doctor` warns when the hooks are not installed. Guide: `docs/contributing.md`.
+- Git hooks: `dart run tool/install_hooks.dart` points git at the committed `.githooks/`. `pre-commit` format-checks staged Dart files, runs `dart analyze` and the four guards (docs-only commits skip it; deleting code files counts as a code change); `commit-msg` requires Conventional Commits. `doctor` warns when the hooks are not installed. Guide: `docs/contributing.md`.
 - Rulebook: `docs/rules/` (styling, widgets, icons, forms, architecture, localization) shows each rule with Incorrect/Correct code and names its check; `test/tool/docs_rulebook_test.dart` fails when a named check or test case no longer exists.
 - New guides: `docs/contributing.md`, `docs/security.md`, `docs/forms.md`.
 - CI fails below 75 % line coverage of handwritten code (`tool/check_coverage.dart`; measured 78.0 %).

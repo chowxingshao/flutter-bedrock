@@ -9,7 +9,8 @@ import 'dart:io';
 //   commit-msg: the first line must be a Conventional Commit.
 //
 // Skip once with `git commit --no-verify`, or set BEDROCK_SKIP_HOOKS=1.
-// CI runs every check again, so skipping never lets a violation merge.
+// CI re-runs the pre-commit checks, so skipping them never lets a violation
+// merge. Commit messages are checked only here, by the hook.
 
 const conventionalTypes = [
   'feat',
@@ -58,8 +59,9 @@ const _codeRoots = [
   'android/',
   'ios/',
   'integration_test/',
+  'test_driver/',
 ];
-const _codeFiles = {'pubspec.yaml', 'analysis_options.yaml'};
+const _codeFiles = {'pubspec.yaml', 'analysis_options.yaml', 'l10n.yaml'};
 
 /// Whether staging [path] should run the pre-commit checks.
 bool isCodePath(String path) =>
@@ -136,23 +138,31 @@ List<HookStep> preCommitSteps(List<String> formatFiles) => [
 ];
 
 Future<int> _preCommit() async {
-  final staged = await Process.run('git', [
-    'diff',
-    '--cached',
-    '--name-only',
-    '--diff-filter=ACMR',
-    '-z',
-  ]);
-  if (staged.exitCode != 0) {
-    stderr.write(staged.stderr);
-    return 1;
+  Future<List<String>?> stagedPaths(String filter) async {
+    final result = await Process.run('git', [
+      'diff',
+      '--cached',
+      '--name-only',
+      '--diff-filter=$filter',
+      '-z',
+    ]);
+    if (result.exitCode != 0) {
+      stderr.write(result.stderr);
+      return null;
+    }
+    return (result.stdout as String)
+        .split('\x00')
+        .where((path) => path.isNotEmpty)
+        .toList();
   }
-  final paths = (staged.stdout as String)
-      .split('\x00')
-      .where((path) => path.isNotEmpty)
-      .toList();
-  if (!paths.any(isCodePath)) return 0;
-  for (final step in preCommitSteps(formatTargets(paths))) {
+
+  // Deletions count when deciding whether code changed (a removed file can
+  // leave dangling imports), but only files that still exist can be formatted.
+  final changed = await stagedPaths('ACMRD');
+  final present = await stagedPaths('ACMR');
+  if (changed == null || present == null) return 1;
+  if (!changed.any(isCodePath)) return 0;
+  for (final step in preCommitSteps(formatTargets(present))) {
     stdout.writeln('pre-commit: ${step.label}');
     final process = await Process.start(
       step.executable,

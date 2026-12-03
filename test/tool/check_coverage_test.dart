@@ -55,6 +55,30 @@ void main() {
     expect(coverageExitCode(const CoverageSummary(3, 4), 75), 0);
   });
 
+  test('a failure just under the floor shows enough decimals', () {
+    final dir = Directory.systemTemp.createTempSync('bedrock-coverage-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/lcov.info')
+      ..writeAsStringSync(
+        [
+          'SF:lib/a.dart',
+          for (var i = 0; i < 10000; i++) 'DA:$i,${i < 7497 ? 1 : 0}',
+          'end_of_record',
+        ].join('\n'),
+      );
+    final err = StringBuffer();
+    expect(
+      checkCoverageFile(
+        file.path,
+        minimum: 75,
+        out: StringBuffer(),
+        err: err,
+      ),
+      1,
+    );
+    expect(err.toString(), contains('Coverage 74.97% is below the 75.00%'));
+  });
+
   test('an empty report fails', () {
     expect(coverageExitCode(summarizeLcov(''), null), 1);
   });
@@ -79,6 +103,6 @@ void main() {
     final err = StringBuffer();
     expect(checkCoverageFile(file.path, minimum: 75, out: out, err: err), 1);
     expect(out.toString(), contains('Coverage: 66.7%'));
-    expect(err.toString(), contains('below the 75.0% floor'));
+    expect(err.toString(), contains('below the 75.00% floor'));
   });
 }

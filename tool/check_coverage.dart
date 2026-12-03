@@ -82,8 +82,8 @@ int checkCoverageFile(
   final code = coverageExitCode(summary, minimum);
   if (code != 0) {
     err.writeln(
-      'Coverage ${summary.percent.toStringAsFixed(1)}% is below the '
-      '${minimum!.toStringAsFixed(1)}% floor. Add tests for the code you '
+      'Coverage ${summary.percent.toStringAsFixed(2)}% is below the '
+      '${minimum!.toStringAsFixed(2)}% floor. Add tests for the code you '
       'changed (see docs/testing.md).',
     );
   }
