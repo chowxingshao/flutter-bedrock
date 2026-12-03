@@ -12,7 +12,7 @@ project, before anyone has generated a keystore.
 ## Pipeline map
 
 ```
-pull_request ─┬─ verify      codegen drift · format · analyze · test · coverage
+pull_request ─┬─ verify      codegen drift · format · analyze · test · coverage floor
               ├─ guards      icons · dead files · native contract · doctor · design tokens
               ├─ generators  generate a feature + component, then analyze & test them
               ├─ changelog   CHANGELOG.md must be touched
@@ -68,7 +68,7 @@ the output of both. After that: `dart format --set-exit-if-changed lib test
 tool` (scoped — formatting `.` walks `build/` and crashes on its deep
 paths once a Gradle build has run),
 `flutter analyze --fatal-infos --fatal-warnings`, `flutter test --coverage`,
-and a coverage line in the job summary.
+then `dart run tool/check_coverage.dart --min 75`, which writes handwritten-code coverage to the job summary and fails below 75 %. A golden mismatch uploads a `golden-failures` artifact.
 
 ### `guards` — the golden rules
 
@@ -264,9 +264,11 @@ error.
 
 ```bash
 dart run tool/doctor.dart                    # is this machine set up?
+dart run tool/install_hooks.dart             # once: pre-commit and commit-msg hooks
 dart run tool/check_native_config.dart       # does the repo match the contract?
 dart run tool/check_material_icons.dart
 dart run tool/check_design_tokens.dart
+dart run tool/check_rulebook.dart
 dart run tool/verify_generators.dart        # ~2 min: copies the repo, runs the full suite
 dart run tool/find_unused_dart.dart --strict
 dart run tool/check_release_readiness.dart
@@ -277,6 +279,8 @@ git diff --exit-code                         # codegen drift — what CI checks
 dart format --output=none --set-exit-if-changed lib test tool
 flutter analyze --fatal-infos --fatal-warnings
 flutter test
+flutter test --coverage
+dart run tool/check_coverage.dart --min 75
 ```
 
 `doctor` checks your *machine* (SDK versions, JDK, whether codegen has run);

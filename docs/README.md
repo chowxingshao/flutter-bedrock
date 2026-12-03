@@ -7,6 +7,7 @@ Start with [Starting a project](starting-a-project.md).
 - [Overview](overview.md)
 - [Starting a project](starting-a-project.md)
 - [Developer guide](developer-guide.md)
+- [Contributing](contributing.md)
 - [Generators](generators.md)
 - [State and navigation](state-and-navigation.md)
 - [Deep links](deep-links.md)
@@ -21,12 +22,14 @@ Start with [Starting a project](starting-a-project.md).
 - [OpenAPI generation](openapi-generation.md)
 - [Local persistence](local-persistence.md)
 - [Authentication](authentication.md)
+- [Security](security.md)
 - [Optional capabilities](optional-capabilities.md)
 
 ## UI and localization
 
 - [Customization](customization.md)
 - [UI component conventions](ui-conventions.md)
+- [Forms](forms.md)
 - [Component catalog](component-catalog.md)
 - [Component inventory](component-inventory.md)
 - [Localization](localization.md)

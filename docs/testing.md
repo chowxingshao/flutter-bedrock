@@ -15,3 +15,18 @@ flutter test integration_test/bedrock_test.dart -d <device-id>
 ```
 
 The native tests cover Items creation, invalid submission, editing and deletion; dark mode and locale changes; and viewer/admin permission flows through the optional demo authentication. They preserve stored appearance preferences after the run. Use a disposable development installation because the test starts the demo application.
+
+## Goldens
+
+`test/goldens/` holds pixel goldens for a few shared widgets in light and dark. They use flutter_test's FlutterTest font, a fixed size and DPR 1, and `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ, so the same images pass on Windows, macOS and Linux. After an intended visual change, regenerate them on any OS:
+
+    flutter test --no-pub --update-goldens test/goldens
+
+On a CI mismatch, the job uploads a `golden-failures` artifact with the diff images. Do not raise the tolerance to make a failure pass. Golden images alone do not prove accessibility.
+
+## Coverage
+
+CI fails when line coverage of handwritten code (generated `*.g.dart`, `*.freezed.dart` and `lib/l10n/generated/` excluded) drops below 75 %. Locally:
+
+    flutter test --no-pub --coverage
+    dart run tool/check_coverage.dart --min 75

@@ -7,6 +7,7 @@ Android/iOS only. Read README.md and docs/README.md before changes. The approved
 - Localize user-facing strings in all shipped ARBs and run flutter gen-l10n.
 - Use semantic tokens and AppIcons. App screens and catalog MUST use shared controls from lib/shared/widgets whenever an equivalent exists. Extend the shared component for missing behavior; do not bypass it with a raw Material control. Keep product-specific compositions in feature presentation, not the shared library.
 - The rulebook in docs/rules/ shows each rule with Incorrect/Correct code and the check that enforces it; keep it in sync when a check changes (test/tool/docs_rulebook_test.dart fails otherwise).
+- Contributor workflow (hooks, commits, checks before a PR) is in docs/contributing.md; install hooks with dart run tool/install_hooks.dart.
 - System fonts and system/light/dark appearance are defaults. Do not add runtime font downloads or disable OS text scaling.
 - Optional services must not initialize while disabled. Development mocks are explicit; production rejects mocks. Never persist account passwords or log secrets.
 - Keep version pins and native_contract.json coherent. Avoid unrelated dependency upgrades.

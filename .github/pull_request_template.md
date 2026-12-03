@@ -11,20 +11,22 @@
 These mirror `CLAUDE.md`. Items marked **(CI)** fail a CI check when broken;
 the rest are checked in review.
 
+Each rule, with examples, is in [docs/rules](../docs/rules/). Install the git hooks once with `dart run tool/install_hooks.dart` ([contributing](../docs/contributing.md)).
+
 - [ ] **(CI)** `CHANGELOG.md` has a dated entry for this change
 - [ ] Every user-facing string is localized (`.arb` + `context.l10n.x`), and
-      `flutter gen-l10n` has been run (**CI** checks key parity across ARBs)
+      `flutter gen-l10n` has been run (**CI** checks key parity across ARBs) ([rules](../docs/rules/localization.md))
 - [ ] **(CI)** Icons go through `AppIcon` + `AppIcons`/`AppImages` (no raw
-      `HugeIcons.*`, no Material `Icon`)
+      `HugeIcons.*`, no Material `Icon`) ([rules](../docs/rules/icons.md))
 - [ ] **(CI)** `flutter analyze` is clean, and codegen was re-run after any
       `@freezed`/`@JsonSerializable`/`@riverpod`/Drift change
 - [ ] **(CI)** Shared controls are used where one exists (`AppCard`,
       `AppListTile`, `AppTextField`, `AppFloatingActionButton`, ...); see
-      `test/tool/shared_widget_usage_test.dart`
+      `test/tool/shared_widget_usage_test.dart` ([rules](../docs/rules/widgets.md))
 - [ ] Buttons are `AppButton`/`AppIconButton`; screens are `AppScaffold`
 - [ ] **(CI)** Theme tokens only: `dart run tool/check_design_tokens.dart` is
-      clean (no raw spacing, radius or colours)
-- [ ] **(CI)** No cross-feature `data/`/`domain/` imports
+      clean (no raw spacing, radius, colours, font sizes, icon sizes or durations) ([rules](../docs/rules/styling.md))
+- [ ] **(CI)** No cross-feature `data/`/`domain/` imports ([rules](../docs/rules/architecture.md))
 - [ ] Loading states render the real widget under `Skeletonizer`, not a
       hand-drawn placeholder
 - [ ] `docs/` updated if this changes architecture or conventions
