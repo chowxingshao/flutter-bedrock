@@ -222,4 +222,8 @@ void main(List<String> args) {
     'deepLinks.httpsHost in tool/native_contract.json and the Android '
     'manifest to your domain (docs/deep-links.md).',
   );
+  stdout.writeln(
+    'Install the git hooks: dart run tool/install_hooks.dart '
+    '(docs/contributing.md).',
+  );
 }
