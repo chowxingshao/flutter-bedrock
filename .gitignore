@@ -72,3 +72,6 @@ ios/ExportOptions.plist
 # Local execution evidence and tooling caches
 .superpowers/
 .tool-cache/
+
+# Golden diff output (flutter_test writes it on a mismatch)
+test/goldens/failures/

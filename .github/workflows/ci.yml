@@ -80,6 +80,16 @@ jobs:
       - name: Test
         run: flutter test --coverage
 
+      # On a golden mismatch flutter_test writes masked/isolated diffs here.
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: golden-failures
+          path: test/goldens/failures/
+          if-no-files-found: ignore
+          retention-days: 14
+
       # Handwritten-code line coverage (generated code excluded), written to
       # the job summary, and a floor. Lower --min only deliberately
       # (docs/customization.md).
