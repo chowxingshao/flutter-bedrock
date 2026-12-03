@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-2 done; sub-project 3 done locally, PR CI (Build iOS, generators) pending. Sub-project 4 not started.**
+Created 2026-12-01. Status: **sub-projects 1-2 done; sub-project 3 done (on `main`; its iOS build is still unverified, see its carry-forward). Sub-project 4 not started.**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -134,7 +134,7 @@ From `CLAUDE.md` (re-read it before starting):
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trustworthy foundations | Done | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | 2026-12-01 |
 | 2 | Resilience | Done | [spec](specs/2026-12-02-resilience-design.md) | [plan](plans/2026-12-02-resilience.md) | 2026-12-02 |
-| 3 | State and navigation patterns | Done locally; PR CI (Build iOS, generators) pending | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
+| 3 | State and navigation patterns | Done (merged to `main` 2026-12-03; main CI green incl. generators; Build iOS not yet run) | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
 | 4 | Contributor workflow | Not started | - | - | - |
 
 ### Carry-forward notes
@@ -166,4 +166,5 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - **Router tests.** `authEnabledProvider` lets a test turn auth on without `Env`. `test/support/pump_router.dart` provides `currentLocation(router)`, which reads `router.state.uri` (go_router 17's `currentConfiguration.uri` lags after `push`).
   - `PagedListController`'s reconnect guard is `state.hasError && !state.isLoading`.
   - Deferred: guarding `go()` with `GoRoute.onExit`; a parent page beneath a deep-linked detail; verifying links on a real domain and device; push-notification tap routing.
-  - Not verifiable locally: the iOS build of the new `Info.plist` keys and of `connectivity_plus` 7.3.1 is checked only by the PR's Build iOS job (as is `tool/verify_generators.dart`, which needs CI's Flutter 3.44.6).
+  - Merged to `main` locally (fast-forward, no PR) and pushed 2026-12-03. Main CI run 47012029870 passed guards, Analyze & test, Build Android and "Generators produce clean code", so the changed templates are verified.
+  - **Still unverified: the iOS build.** `ci.yml` runs Build iOS only on `pull_request`, so the push to `main` skipped it. The new `Info.plist` deep-link keys, `connectivity_plus` 7.3.1 via Swift packages and the first `flutter build ios` pbxproj diff are first built by the next PR (sub-project 4's). If that job fails, suspect this work first.
