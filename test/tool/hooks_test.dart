@@ -63,6 +63,8 @@ void main() {
         'pubspec.yaml',
         'analysis_options.yaml',
         'lib/l10n/app_en.arb',
+        'test_driver/integration_test.dart',
+        'l10n.yaml',
       ]) {
         expect(isCodePath(path), isTrue, reason: path);
       }
@@ -166,17 +168,41 @@ void main() {
     });
   });
 
-  test('committed hook shims are executable and call tool/hooks.dart', () {
+  test('committed hook shims call tool/hooks.dart', () {
     for (final hook in ['pre-commit', 'commit-msg']) {
       final shim = File('.githooks/$hook').readAsStringSync();
       expect(shim, startsWith('#!/bin/sh\n'));
       expect(shim, contains('dart run tool/hooks.dart $hook'));
     }
-    final index = Process.runSync('git', ['ls-files', '-s', '.githooks']);
-    final lines = (index.stdout as String).trim().split('\n');
-    expect(lines, hasLength(2));
-    for (final line in lines) {
-      expect(line, startsWith('100755'), reason: line);
-    }
   });
+
+  // tool/verify_generators.dart runs the suite in a copy of the project
+  // without .git, where the index cannot be read.
+  final insideGit = () {
+    try {
+      final probe = Process.runSync('git', [
+        'rev-parse',
+        '--is-inside-work-tree',
+      ]);
+      return probe.exitCode == 0 && (probe.stdout as String).trim() == 'true';
+    } on ProcessException {
+      return false;
+    }
+  }();
+
+  test(
+    'committed hook shims are executable in the git index',
+    () {
+      final index = Process.runSync('git', ['ls-files', '-s', '.githooks']);
+      final lines = (index.stdout as String).trim().split('\n');
+      expect(lines, hasLength(2));
+      for (final line in lines) {
+        expect(line, startsWith('100755'), reason: line);
+      }
+    },
+    skip: insideGit
+        ? false
+        : 'not inside a git work tree (for example the generator verification '
+              'copy), so the index modes cannot be read',
+  );
 }
