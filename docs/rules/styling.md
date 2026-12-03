@@ -1,6 +1,6 @@
 # Styling rules
 
-Each rule shows an Incorrect and a Correct form. Enforced rules name their check; the rest are conventions reviewers watch for. Token values live in `lib/shared/theme/resources/`; this page shows how to use them. The guard covers `lib/` outside `lib/shared/theme`, generated code and l10n output.
+Each rule shows an Incorrect and a Correct form. Enforced rules name their check; the rest are conventions reviewers watch for. Token values live in `lib/shared/theme/resources/`; this page shows how to use them. The guard covers `lib/` outside `lib/shared/theme`, generated code and l10n output. `0` is allowed, and literals inside comments and strings are ignored. Fixed `SizedBox(width/height)` dimensions count as spacing, so a deliberate dimension needs `// token-ok: <reason>` (see Exceptions below).
 
 ## Spacing from AppSpacing
 
@@ -97,7 +97,7 @@ AppIcon(AppIcons.home, size: AppIconSize.md);
 
 ## Animation durations from AppDuration
 
-`duration:`, `reverseDuration:`, `transitionDuration:` and `reverseTransitionDuration:` take an `AppDuration` token (micro 100, fast 150, normal 250, moderate 400, slow 600 ms). Timeouts, debounce and retry delays are not animation and are not covered.
+`duration:`, `reverseDuration:`, `transitionDuration:` and `reverseTransitionDuration:` take an `AppDuration` token (micro 100, fast 150, normal 250, moderate 400, slow 600 ms). Timeouts, debounce and retry delays are not animation and are not covered, but the guard keys on the parameter name, so a non-animation `duration:` such as `SnackBar(duration: Duration(seconds: 4))` is flagged and takes `// token-ok: <reason>`.
 
 Incorrect:
 

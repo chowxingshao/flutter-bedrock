@@ -14,6 +14,7 @@ Configuration comes from `--dart-define` values read in `lib/core/config/env.dar
 
 - `AppLogger` passes every entry through `Redactor` (`lib/core/logging/redactor.dart`) before Talker or any crash transport sees it. `Redactor` removes keys, bearer tokens, JWTs and sensitive `key=value` pairs.
 - The network logging interceptor (`buildLoggingInterceptor` in `lib/core/network/interceptors/logging_interceptor.dart`) hides `Authorization`, `Cookie`, `Set-Cookie` and `X-Api-Key`, and does not log request or response bodies.
+- Keep secrets out of URLs and out of custom headers. The Dio logger writes straight to Talker, so it bypasses `Redactor`: it logs URLs as-is (including any query-string token), prints request headers other than those four, and stack traces are not redacted. Add any custom auth header name to `hiddenHeaders` in `buildLoggingInterceptor`. Logging is on by default in dev and staging and off in prod unless `ENABLE_LOGGING` is set.
 - Crash reporting is off unless `ENABLE_CRASH_REPORTING` is set. See [error handling and logging](error-handling-and-logging.md).
 
 ## Credentials on the device

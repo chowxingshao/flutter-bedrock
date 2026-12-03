@@ -278,7 +278,6 @@ flutter gen-l10n
 git diff --exit-code                         # codegen drift — what CI checks
 dart format --output=none --set-exit-if-changed lib test tool
 flutter analyze --fatal-infos --fatal-warnings
-flutter test
 flutter test --coverage
 dart run tool/check_coverage.dart --min 75
 ```
