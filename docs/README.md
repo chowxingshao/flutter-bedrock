@@ -33,6 +33,17 @@ Start with [Starting a project](starting-a-project.md).
 - [Motion](motion.md)
 - [Skeleton loading](skeleton-loading.md)
 
+## Rules
+
+Each rule shows Incorrect/Correct code and names the check that enforces it ([contributing](contributing.md) explains the hooks that run those checks).
+
+- [Styling](rules/styling.md)
+- [Widgets](rules/widgets.md)
+- [Icons](rules/icons.md)
+- [Forms](rules/forms.md)
+- [Architecture](rules/architecture.md)
+- [Localization](rules/localization.md)
+
 ## Testing and delivery
 
 - [Testing](testing.md)
