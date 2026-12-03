@@ -124,12 +124,6 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get settingsTheme;
 
-  /// No description provided for @settingsFont.
-  ///
-  /// In en, this message translates to:
-  /// **'Font'**
-  String get settingsFont;
-
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:
@@ -147,12 +141,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get logout;
-
-  /// No description provided for @fontSystemDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'System default'**
-  String get fontSystemDefault;
 
   /// No description provided for @languageSystem.
   ///
@@ -184,23 +172,11 @@ abstract class AppLocalizations {
   /// **'Let\'s Sign You In'**
   String get loginWelcomeBack;
 
-  /// No description provided for @loginWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to continue.'**
-  String get loginWelcomeSubtitle;
-
   /// No description provided for @loginEmail.
   ///
   /// In en, this message translates to:
   /// **'Email'**
   String get loginEmail;
-
-  /// No description provided for @loginEmailHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Your registered email'**
-  String get loginEmailHelper;
 
   /// No description provided for @loginEmailRequired.
   ///
@@ -220,173 +196,11 @@ abstract class AppLocalizations {
   /// **'Enter your password'**
   String get loginPasswordRequired;
 
-  /// No description provided for @loginForgotPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot password?'**
-  String get loginForgotPassword;
-
   /// No description provided for @loginSignIn.
   ///
   /// In en, this message translates to:
   /// **'Sign in'**
   String get loginSignIn;
-
-  /// No description provided for @loginUseBiometric.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with biometrics'**
-  String get loginUseBiometric;
-
-  /// No description provided for @loginBiometricNoCredentials.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in once with your password to enable biometric sign-in.'**
-  String get loginBiometricNoCredentials;
-
-  /// No description provided for @loginBiometricUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Biometric sign-in isn\'t available on this device.'**
-  String get loginBiometricUnavailable;
-
-  /// No description provided for @biometricReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticate to sign in'**
-  String get biometricReason;
-
-  /// No description provided for @forgotTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot Password'**
-  String get forgotTitle;
-
-  /// No description provided for @forgotSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your email and we\'ll send a reset code'**
-  String get forgotSubtitle;
-
-  /// No description provided for @forgotEmailHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll send a reset code here'**
-  String get forgotEmailHelper;
-
-  /// No description provided for @forgotSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Send reset code'**
-  String get forgotSend;
-
-  /// No description provided for @authBackToLogin.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to log in'**
-  String get authBackToLogin;
-
-  /// No description provided for @otpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify your email'**
-  String get otpTitle;
-
-  /// No description provided for @otpSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the 6-digit code sent to your email'**
-  String get otpSubtitle;
-
-  /// No description provided for @otpVerify.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify'**
-  String get otpVerify;
-
-  /// No description provided for @otpResendCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend code'**
-  String get otpResendCode;
-
-  /// No description provided for @otpResendIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend code in {seconds}s'**
-  String otpResendIn(String seconds);
-
-  /// No description provided for @otpSent.
-  ///
-  /// In en, this message translates to:
-  /// **'OTP sent successfully'**
-  String get otpSent;
-
-  /// No description provided for @resetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset Password'**
-  String get resetTitle;
-
-  /// No description provided for @resetSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the code from your email and a new password'**
-  String get resetSubtitle;
-
-  /// No description provided for @resetNewPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'New password'**
-  String get resetNewPassword;
-
-  /// No description provided for @resetNewPasswordHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'At least 8 characters'**
-  String get resetNewPasswordHelper;
-
-  /// No description provided for @resetConfirmPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm password'**
-  String get resetConfirmPassword;
-
-  /// No description provided for @resetConfirmHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Re-enter your new password'**
-  String get resetConfirmHelper;
-
-  /// No description provided for @resetSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset password'**
-  String get resetSubmit;
-
-  /// No description provided for @resetSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Password updated. Please sign in.'**
-  String get resetSuccess;
-
-  /// No description provided for @validatorRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'This field is required'**
-  String get validatorRequired;
-
-  /// No description provided for @validatorPasswordTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters'**
-  String get validatorPasswordTooShort;
-
-  /// No description provided for @validatorPasswordsDoNotMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match'**
-  String get validatorPasswordsDoNotMatch;
 
   /// No description provided for @exitAppPrompt.
   ///
@@ -442,12 +256,6 @@ abstract class AppLocalizations {
   /// **'You\'re offline. Some things may not load.'**
   String get offlineBannerMessage;
 
-  /// No description provided for @leaveAttachmentsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Attachments (optional)'**
-  String get leaveAttachmentsLabel;
-
   /// No description provided for @leaveStartDate.
   ///
   /// In en, this message translates to:
@@ -471,30 +279,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by name or email'**
   String get usersSearchHint;
-
-  /// No description provided for @chatGifTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'GIFs'**
-  String get chatGifTooltip;
-
-  /// No description provided for @chatEmojiEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No emoji found'**
-  String get chatEmojiEmpty;
-
-  /// No description provided for @chatEmojiSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search emoji'**
-  String get chatEmojiSearchHint;
-
-  /// No description provided for @chatEmojiTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Emoji'**
-  String get chatEmojiTooltip;
 
   /// No description provided for @profileChangePhoto.
   ///
@@ -579,18 +363,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open this attachment.'**
   String get mediaOpenFailed;
-
-  /// No description provided for @mediaPickerEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing added yet.'**
-  String get mediaPickerEmpty;
-
-  /// No description provided for @mediaPickerRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name}'**
-  String mediaPickerRemove(String name);
 
   /// No description provided for @itemsTitle.
   ///

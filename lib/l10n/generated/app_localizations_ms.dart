@@ -21,9 +21,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settingsTheme => 'Tema';
 
   @override
-  String get settingsFont => 'Fon';
-
-  @override
   String get settingsLanguage => 'Bahasa';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get logout => 'Log keluar';
-
-  @override
-  String get fontSystemDefault => 'Lalai sistem';
 
   @override
   String get languageSystem => 'Lalai sistem';
@@ -51,13 +45,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get loginWelcomeBack => 'Log masuk ke akaun anda';
 
   @override
-  String get loginWelcomeSubtitle => 'Log masuk untuk teruskan.';
-
-  @override
   String get loginEmail => 'E-mel';
-
-  @override
-  String get loginEmailHelper => 'E-mel berdaftar anda';
 
   @override
   String get loginEmailRequired => 'Masukkan e-mel anda';
@@ -69,95 +57,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get loginPasswordRequired => 'Masukkan kata laluan anda';
 
   @override
-  String get loginForgotPassword => 'Lupa kata laluan?';
-
-  @override
   String get loginSignIn => 'Log masuk';
-
-  @override
-  String get loginUseBiometric => 'Log masuk dengan biometrik';
-
-  @override
-  String get loginBiometricNoCredentials =>
-      'Log masuk sekali dengan kata laluan anda untuk mengaktifkan log masuk biometrik.';
-
-  @override
-  String get loginBiometricUnavailable =>
-      'Log masuk biometrik tidak tersedia pada peranti ini.';
-
-  @override
-  String get biometricReason => 'Sahkan untuk log masuk';
-
-  @override
-  String get forgotTitle => 'Lupa Kata Laluan';
-
-  @override
-  String get forgotSubtitle =>
-      'Masukkan e-mel anda dan kami akan hantar kod tetapan semula';
-
-  @override
-  String get forgotEmailHelper => 'Kami akan hantar kod tetapan semula ke sini';
-
-  @override
-  String get forgotSend => 'Hantar kod tetapan semula';
-
-  @override
-  String get authBackToLogin => 'Kembali ke log masuk';
-
-  @override
-  String get otpTitle => 'Sahkan e-mel anda';
-
-  @override
-  String get otpSubtitle => 'Masukkan kod 6 digit yang dihantar ke e-mel anda';
-
-  @override
-  String get otpVerify => 'Sahkan';
-
-  @override
-  String get otpResendCode => 'Hantar semula kod';
-
-  @override
-  String otpResendIn(String seconds) {
-    return 'Hantar semula kod dalam ${seconds}s';
-  }
-
-  @override
-  String get otpSent => 'OTP dihantar dengan berjaya';
-
-  @override
-  String get resetTitle => 'Tetapkan Semula Kata Laluan';
-
-  @override
-  String get resetSubtitle =>
-      'Masukkan kod dari e-mel anda dan kata laluan baharu';
-
-  @override
-  String get resetNewPassword => 'Kata laluan baharu';
-
-  @override
-  String get resetNewPasswordHelper => 'Sekurang-kurangnya 8 aksara';
-
-  @override
-  String get resetConfirmPassword => 'Sahkan kata laluan';
-
-  @override
-  String get resetConfirmHelper => 'Masukkan semula kata laluan baharu anda';
-
-  @override
-  String get resetSubmit => 'Tetapkan semula kata laluan';
-
-  @override
-  String get resetSuccess => 'Kata laluan dikemas kini. Sila log masuk.';
-
-  @override
-  String get validatorRequired => 'Medan ini diperlukan';
-
-  @override
-  String get validatorPasswordTooShort =>
-      'Kata laluan mesti sekurang-kurangnya 8 aksara';
-
-  @override
-  String get validatorPasswordsDoNotMatch => 'Kata laluan tidak sepadan';
 
   @override
   String get exitAppPrompt => 'Leret sekali lagi untuk menutup aplikasi';
@@ -188,9 +88,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Anda di luar talian. Sesetengah kandungan mungkin tidak dimuatkan.';
 
   @override
-  String get leaveAttachmentsLabel => 'Lampiran (pilihan)';
-
-  @override
   String get leaveStartDate => 'Tarikh mula';
 
   @override
@@ -201,18 +98,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get usersSearchHint => 'Cari mengikut nama atau e-mel';
-
-  @override
-  String get chatGifTooltip => 'GIF';
-
-  @override
-  String get chatEmojiEmpty => 'Tiada emoji dijumpai';
-
-  @override
-  String get chatEmojiSearchHint => 'Cari emoji';
-
-  @override
-  String get chatEmojiTooltip => 'Emoji';
 
   @override
   String get profileChangePhoto => 'Tukar foto';
@@ -299,14 +184,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get mediaOpenFailed => 'Tidak dapat membuka lampiran ini.';
-
-  @override
-  String get mediaPickerEmpty => 'Tiada apa-apa ditambah lagi.';
-
-  @override
-  String mediaPickerRemove(String name) {
-    return 'Alih keluar $name';
-  }
 
   @override
   String get itemsTitle => 'Item';
