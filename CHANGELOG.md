@@ -10,7 +10,7 @@ All notable changes to this template are documented here. Dates are in
 - New guides: `docs/contributing.md`, `docs/security.md`, `docs/forms.md`.
 - CI fails below 75 % line coverage of handwritten code (`tool/check_coverage.dart`; measured 78.0 %).
 - `check_design_tokens` also flags literal font sizes, icon sizes and animation durations.
-- Goldens for `AppButton`, `AppCard`, `AppListTile`, `AppTextField` and `AppEmptyState` in light and dark, with a 0.5 % cross-platform tolerance (`test/goldens/`).
+- Goldens for `AppButton`, `AppCard`, `AppListTile`, `AppTextField` and `AppEmptyState` in light and dark, with a 0.5 % cross-platform tolerance (`test/goldens/`). The two `AppEmptyState` images come from CI (Linux, Flutter 3.44.6): its wrapped text renders about 1 px lower there than on Windows with Flutter 3.41.6, a 0.96 % difference.
 - A test fails on unused ARB keys; 38 unused keys (old forgot-password, OTP, reset, chat, media-picker and validator strings) were removed from all three ARBs.
 
 ## 2026-12-02 — State and navigation patterns
