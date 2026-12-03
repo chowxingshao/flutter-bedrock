@@ -17,7 +17,7 @@ Correct:
 
 ```dart
 // lib/core/network/base_api.dart
-import 'package:flutter_bedrock/core/errors/app_exception.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
 ```
 
 **Enforced by:** `tool/check_architecture.dart` (case `core must not depend on examples`)
@@ -30,7 +30,7 @@ Incorrect:
 
 ```dart
 // lib/features/orders/...
-import 'package:flutter_bedrock/features/items/data/items_repository_impl.dart';
+import 'package:flutter_bedrock/features/items/data/item_repository_impl.dart';
 ```
 
 Correct:
