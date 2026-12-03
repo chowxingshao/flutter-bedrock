@@ -80,18 +80,11 @@ jobs:
       - name: Test
         run: flutter test --coverage
 
-      - name: Coverage summary
-        if: always()
-        run: |
-          if [ ! -f coverage/lcov.info ]; then
-            echo "No coverage/lcov.info produced." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          hit=$(grep -c '^DA:.*,[1-9]' coverage/lcov.info || true)
-          total=$(grep -c '^DA:' coverage/lcov.info || true)
-          if [ "${total:-0}" -gt 0 ]; then
-            echo "### Coverage: $(( 100 * hit / total ))% (${hit}/${total} lines)" >> "$GITHUB_STEP_SUMMARY"
-          fi
+      # Handwritten-code line coverage (generated code excluded), written to
+      # the job summary, and a floor. Lower --min only deliberately
+      # (docs/customization.md).
+      - name: Coverage floor
+        run: dart run tool/check_coverage.dart --min 75
 
   # ---------------------------------------------------------------------------
   # The repo's own golden-rule guards. CLAUDE.md says these "fail the build";
