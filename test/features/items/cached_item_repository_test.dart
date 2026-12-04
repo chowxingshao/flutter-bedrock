@@ -54,15 +54,22 @@ class _Remote implements ItemRepository {
   }
 
   @override
-  FutureResult<Item> create(ItemDraft draft) async =>
-      Success(_item('9', name: draft.name));
+  FutureResult<Item> create(ItemDraft draft) async {
+    await gate?.future;
+    return Success(_item('9', name: draft.name));
+  }
 
   @override
-  FutureResult<Item> update(String id, ItemDraft draft) async =>
-      Success(_item(id, name: draft.name));
+  FutureResult<Item> update(String id, ItemDraft draft) async {
+    await gate?.future;
+    return Success(_item(id, name: draft.name));
+  }
 
   @override
-  FutureResult<void> delete(String id) async => const Success<void>(null);
+  FutureResult<void> delete(String id) async {
+    await gate?.future;
+    return const Success<void>(null);
+  }
 }
 
 class _Capture implements LogTransport {
@@ -98,6 +105,23 @@ class _ThrowingDao implements ItemsDao {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => _fail();
+}
+
+/// Reads work, but the row stream never emits, like a watch whose first event
+/// is still pending when the fetch finishes.
+class _SilentWatchDao implements ItemsDao {
+  _SilentWatchDao(this.real);
+
+  final AppDatabase real;
+
+  @override
+  Future<CachedItem?> readItem(String id) => real.itemsDao.readItem(id);
+  @override
+  Stream<CachedItem?> watchItem(String id) => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
@@ -154,6 +178,56 @@ void main() {
     remote.gate!.complete();
     expect((await pending).isSuccess, isTrue);
     expect(await repository.readCachedFirstPage(const ItemQuery()), isNull);
+  });
+
+  group('a changed session generation skips the cache write for', () {
+    test('get', () async {
+      remote.getResults['1'] = Success(_item('1'));
+      remote.gate = Completer<void>();
+      final pending = repository.get('1');
+      generation++;
+      remote.gate!.complete();
+      expect((await pending).isSuccess, isTrue);
+      expect(await database.itemsDao.readItem('1'), isNull);
+    });
+
+    test('get of a missing item (no delete)', () async {
+      await database.itemsDao.saveItem(_item('1'), now);
+      remote.gate = Completer<void>();
+      final pending = repository.get('1'); // remote answers 404
+      generation++;
+      remote.gate!.complete();
+      expect((await pending).isFailure, isTrue);
+      expect(await database.itemsDao.readItem('1'), isNotNull);
+    });
+
+    test('create', () async {
+      remote.gate = Completer<void>();
+      final pending = repository.create(const ItemDraft(name: 'New'));
+      generation++;
+      remote.gate!.complete();
+      expect((await pending).isSuccess, isTrue);
+      expect(await database.itemsDao.readItem('9'), isNull);
+    });
+
+    test('update', () async {
+      remote.gate = Completer<void>();
+      final pending = repository.update('1', const ItemDraft(name: 'Renamed'));
+      generation++;
+      remote.gate!.complete();
+      expect((await pending).isSuccess, isTrue);
+      expect(await database.itemsDao.readItem('1'), isNull);
+    });
+
+    test('delete', () async {
+      await database.itemsDao.saveItem(_item('5'), now);
+      remote.gate = Completer<void>();
+      final pending = repository.delete('5');
+      generation++;
+      remote.gate!.complete();
+      expect((await pending).isSuccess, isTrue);
+      expect(await database.itemsDao.readItem('5'), isNotNull);
+    });
   });
 
   test('get saves the item; a 404 deletes it', () async {
@@ -286,6 +360,41 @@ void main() {
         ),
       );
     });
+
+    test(
+      'the row read at the start is used if the fetch fails first',
+      () async {
+        await database.itemsDao.saveItem(
+          _item('1', name: 'Saved'),
+          now.subtract(const Duration(minutes: 5)),
+        );
+        remote.getResults['1'] = const Failure(NetworkException('offline'));
+        final silent = CachedItemRepository(
+          remote: remote,
+          dao: _SilentWatchDao(database),
+          freshness: FreshnessPolicy(
+            maxAge: const Duration(minutes: 1),
+            maxStale: const Duration(days: 7),
+            now: () => now,
+          ),
+          generation: () => generation,
+          now: () => now,
+        );
+
+        await expectLater(
+          silent.watch('1'),
+          emits(
+            isA<Cached<Item>>()
+                .having((c) => c.value.name, 'name', 'Saved')
+                .having(
+                  (c) => c.revalidateError,
+                  'revalidateError',
+                  isA<NetworkException>(),
+                ),
+          ),
+        );
+      },
+    );
 
     test('no row and a failed fetch is an error', () async {
       remote.getResults['1'] = const Failure(NetworkException('offline'));

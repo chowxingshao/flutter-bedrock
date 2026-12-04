@@ -46,9 +46,16 @@ final _fetcherProvider = Provider<_Fetcher>(
 );
 
 class _CacheStore {
-  _CacheStore({this.page, this.freshness = Freshness.stale});
+  _CacheStore({
+    this.page,
+    this.freshness = Freshness.stale,
+    this.async = false,
+  });
   final CachedPage<_Row>? page;
   final Freshness freshness;
+
+  /// Return the cached page as a Future (the database path).
+  final bool async;
 }
 
 final _cacheProvider = Provider<_CacheStore>((ref) => _CacheStore());
@@ -67,8 +74,10 @@ class _Controller extends PagedListController<_Row, String> {
   Object idOf(_Row item) => item.id;
 
   @override
-  FutureOr<CachedPage<_Row>?> readCachedFirstPage(String query) =>
-      ref.read(_cacheProvider).page;
+  FutureOr<CachedPage<_Row>?> readCachedFirstPage(String query) {
+    final store = ref.read(_cacheProvider);
+    return store.async ? Future.value(store.page) : store.page;
+  }
 
   @override
   Freshness freshnessOf(CachedPage<_Row> page) =>
@@ -336,6 +345,49 @@ void main() {
     unawaited(notifier.loadMore());
     await _flush();
     expect(t.fetcher.calls, hasLength(2));
+    expect(t.container.read(_rows('q')).hasError, isTrue);
+  });
+
+  test('an async cache read shows the cached page, then the network', () async {
+    final t = _harness(cache: _CacheStore(page: cached(['c1']), async: true));
+    final shown = await t.container.read(_rows('q').future);
+    expect(shown.items.map((row) => row.id), ['c1']);
+    expect(shown.cachedAt, DateTime(2026));
+    await _flush();
+    expect(t.fetcher.calls, [('q', 1)]);
+    t.fetcher.succeed(0, ['n1'], total: 1);
+    await _flush();
+    expect(_ids(t), ['n1']);
+  });
+
+  test('a failed refresh keeps the cached rows and records why', () async {
+    final t = _harness(cache: _CacheStore(page: cached(['c1'])));
+    await t.container.read(_rows('q').future);
+    await _flush();
+    t.fetcher.fail(0); // the background fetch
+    await _flush();
+    final refresh = t.container.read(_rows('q').notifier).refresh();
+    await _flush();
+    t.fetcher.fail(1);
+    await expectLater(refresh, completes);
+
+    final state = t.container.read(_rows('q'));
+    expect(state.hasError, isFalse);
+    final list = state.value!;
+    expect(_ids(t), ['c1']);
+    expect(list.cachedAt, DateTime(2026));
+    expect(list.total, 9);
+    expect(list.revalidateError, isA<NetworkException>());
+  });
+
+  test('a failed refresh of network data is still the error state', () async {
+    final t = _harness();
+    t.fetcher.succeed(0, ['1'], total: 1);
+    await t.container.read(_rows('q').future);
+    final refresh = t.container.read(_rows('q').notifier).refresh();
+    await _flush();
+    t.fetcher.fail(1);
+    await refresh;
     expect(t.container.read(_rows('q')).hasError, isTrue);
   });
 

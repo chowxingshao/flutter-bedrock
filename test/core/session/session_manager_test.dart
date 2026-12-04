@@ -388,6 +388,38 @@ void main() {
       expect(session.status, AuthStatus.unauthenticated);
     });
 
+    test('run before the stored tokens are deleted', () async {
+      final events = <String>[];
+      when(() => storage.delete(any())).thenAnswer((invocation) async {
+        events.add('delete:${invocation.positionalArguments.first}');
+      });
+      await session.markAuthenticated(sessionToken: 'a');
+      events.clear();
+      session.addSessionEndHook((_) async => events.add('hook'));
+
+      await session.signOut();
+
+      expect(events.first, 'hook');
+      expect(events, contains('delete:${SecureStorageKeys.sessionToken}'));
+      expect(events.indexOf('hook'), lessThan(events.length - 1));
+    });
+
+    test('still run and notify when a storage delete throws', () async {
+      await session.markAuthenticated(sessionToken: 'a');
+      var hooks = 0;
+      var notified = 0;
+      session
+        ..addSessionEndHook((_) async => hooks++)
+        ..addListener(() => notified++);
+      when(() => storage.delete(any())).thenThrow(StateError('disk full'));
+
+      await expectLater(session.signOut(), throwsStateError);
+
+      expect(hooks, 1);
+      expect(notified, 1);
+      expect(session.status, AuthStatus.unauthenticated);
+    });
+
     test('an unregistered hook no longer runs', () async {
       var calls = 0;
       final unregister = session.addSessionEndHook((_) async => calls++);

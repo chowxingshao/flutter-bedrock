@@ -200,6 +200,9 @@ class CachedItemRepository implements ItemRepository {
         unawaited(() async {
           try {
             final first = await dao.readItem(id);
+            // A usable row the watch has not reported yet still counts when
+            // the fetch fails before its first event.
+            if (first != null) row ??= first;
             if (first != null &&
                 freshness.of(first.cachedAt) == Freshness.fresh) {
               return;

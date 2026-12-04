@@ -167,8 +167,9 @@ class SessionManager extends ChangeNotifier {
   /// this after showing the expired notice once).
   void acknowledgeSignOutReason() => _lastSignOutReason = null;
 
-  /// Runs [hook] every time a session ends (sign-out or expiry), after the
-  /// tokens are cleared and before listeners (the router) hear about it, so
+  /// Runs [hook] every time a session ends (sign-out or expiry), after memory
+  /// is cleared, before the stored tokens are deleted and before listeners (the
+  /// router) hear about it, so
   /// work such as wiping cached user data finishes before the next screen or
   /// sign-in. A hook that throws is ignored here: log inside the hook. Returns
   /// a callback that unregisters it.
@@ -185,10 +186,10 @@ class SessionManager extends ChangeNotifier {
     _status = AuthStatus.unauthenticated;
     _lastSignOutReason = reason;
     try {
-      await _deleteTokens();
-      await _secureStorage.delete(SecureStorageKeys.savedPassword);
-      await _secureStorage.delete(SecureStorageKeys.savedEmail);
-    } finally {
+      // Hooks run before the tokens are deleted: a hook may persist a marker
+      // (the database wipe flag), and an app killed between the two steps must
+      // still find the token and the marker so the next launch finishes the
+      // wipe.
       for (final hook in List.of(_endHooks)) {
         try {
           await hook(reason);
@@ -196,6 +197,10 @@ class SessionManager extends ChangeNotifier {
           // A hook logs its own failure; it must never block the sign-out.
         }
       }
+      await _deleteTokens();
+      await _secureStorage.delete(SecureStorageKeys.savedPassword);
+      await _secureStorage.delete(SecureStorageKeys.savedEmail);
+    } finally {
       // Memory already says signed out: listeners (the router) must hear it
       // even when storage fails.
       notifyListeners();

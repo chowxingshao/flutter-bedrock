@@ -190,14 +190,28 @@ abstract class PagedListController<T, Q> extends AsyncNotifier<PagedList<T>> {
 
   /// Reloads the first page from the network (never the cache). A failure is
   /// shown through the provider's error state, so it is not rethrown to
-  /// pull-to-refresh or retry buttons.
+  /// pull-to-refresh or retry buttons. A list that was showing cached rows
+  /// keeps them instead, with [PagedList.revalidateError] set, so going offline
+  /// never discards the saved data.
   Future<void> refresh() async {
+    final previous = state.value;
     _forceNetwork = true;
     ref.invalidateSelf();
     try {
       await future;
-    } on AppException {
-      // Already surfaced as the provider's AsyncError.
+    } on AppException catch (error) {
+      // Already surfaced as the provider's AsyncError; keep cached rows.
+      if (previous != null && previous.cachedAt != null && ref.mounted) {
+        state = AsyncData(
+          PagedList(
+            items: previous.items,
+            total: previous.total,
+            page: previous.page,
+            cachedAt: previous.cachedAt,
+            revalidateError: error,
+          ),
+        );
+      }
     }
   }
 
