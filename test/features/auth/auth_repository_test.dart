@@ -1,3 +1,6 @@
+import 'dart:io' show HttpException;
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
@@ -26,6 +29,30 @@ class MemoryStorage extends SecureStorage {
   Future<void> delete(String key) async {
     values.remove(key);
   }
+}
+
+/// Drops the connection after connecting (no response) on [path].
+class _DroppingAdapter implements HttpClientAdapter {
+  _DroppingAdapter(this.inner, this.path);
+  final HttpClientAdapter inner;
+  final String path;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) {
+    if (options.path == path) {
+      throw const HttpException(
+        'Connection closed before full header was received',
+      );
+    }
+    return inner.fetch(options, requestStream, cancelFuture);
+  }
+
+  @override
+  void close({bool force = false}) => inner.close(force: force);
 }
 
 class _Fixture {
@@ -60,11 +87,15 @@ class _Fixture {
   late final BaseApi api;
   late final DemoAuthRepository repo;
 
-  /// A fresh app run over the same device storage and backend.
-  DemoAuthRepository relaunch() {
-    final restartedSession = SessionManager(storage);
+  /// The session of the last [relaunch].
+  late SessionManager restartedSession;
+
+  /// A fresh app run over the same device storage and backend. [transport]
+  /// replaces the network the restarted app sees (the backend is unchanged).
+  DemoAuthRepository relaunch({HttpClientAdapter? transport}) {
+    final restartedSession = this.restartedSession = SessionManager(storage);
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
-      ..httpClientAdapter = adapter;
+      ..httpClientAdapter = transport ?? adapter;
     final restartedBridge = SessionRefreshBridge();
     dio.interceptors.addAll(
       buildInterceptors(
@@ -149,6 +180,25 @@ void main() {
       final restored = await restarted.restore();
 
       expect(restored.isFailure, isTrue);
+      expect(f.storage.values[SecureStorageKeys.sessionToken], isNotNull);
+      expect(f.storage.values[SecureStorageKeys.refreshToken], isNotNull);
+    },
+  );
+
+  test(
+    'a connection dropped at restore keeps the session without a user',
+    () async {
+      final f = _Fixture();
+      await f.repo.signIn('admin@example.com', 'demo1234');
+      final restarted = f.relaunch(
+        transport: _DroppingAdapter(f.adapter, '/auth/me'),
+      );
+
+      final restored = await restarted.restore();
+
+      expect(restored.errorOrNull, isA<UnknownException>());
+      expect(f.restartedSession.isAuthenticated, isTrue);
+      expect(f.restartedSession.currentUser, isNull);
       expect(f.storage.values[SecureStorageKeys.sessionToken], isNotNull);
       expect(f.storage.values[SecureStorageKeys.refreshToken], isNotNull);
     },

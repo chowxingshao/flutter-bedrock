@@ -219,6 +219,11 @@ void main() {
     const TimeoutException('slow'),
     const ServerException('boom'),
     const MaintenanceException('down'),
+    // The connection dropped after connecting: no response, so no answer.
+    UnknownException(
+      'connection reset',
+      cause: DioException(requestOptions: RequestOptions(path: '/refresh')),
+    ),
   ]) {
     test('a ${transient.runtimeType} refresh keeps the session', () async {
       final h = await _Harness.create();

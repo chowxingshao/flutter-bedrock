@@ -113,12 +113,12 @@ New keys in `app_en.arb`, `app_ms.arb`, `app_zh.arb`: the expired-session notice
 
 ### Refresh failure classification
 
-`refresh()` throws an `AppException` (its request passes through `ErrorInterceptor`).
+`refresh()` throws an `AppException` (its request passes through `ErrorInterceptor`). "Refused" means the server answered with a 4xx other than 408/429; `isTransientFailure` (`core/session/session_refresher.dart`) decides, and `restore()` uses the same function.
 
 | Refresh error | Outcome |
 | --- | --- |
-| `NetworkException`, `TimeoutException`, `CancelledException`, `ServerException`, `MaintenanceException` | Keep the session. Waiting requests fail with the refresh error. Epoch unchanged; the next 401 refreshes again. |
-| `UnauthorizedException`, `ForbiddenException`, `ValidationException`, `NotFoundException`, `ConflictException`, `UnknownException` (an unrecognised failure is treated as an answer, so a broken refresh endpoint cannot keep the app retrying) | `expireSession()`. Waiting requests fail with their original 401. |
+| `NetworkException`, `TimeoutException`, `CancelledException`, `ServerException`, `MaintenanceException`; an `UnknownException` caused by a `DioException` with no response (the connection dropped after connecting); any `AppException` caused by a `DioException` whose response is 408 or 429 | Keep the session. Waiting requests fail with the refresh error. Epoch unchanged; the next 401 refreshes again. |
+| `UnauthorizedException`, `ForbiddenException`, `ValidationException`, `NotFoundException`, `ConflictException`, any other `UnknownException` (another 4xx, or an unrecognised failure such as an unparseable body: treated as an answer, so a broken refresh endpoint cannot keep the app retrying) | `expireSession()`. Waiting requests fail with their original 401. |
 | Not an `AppException` (refresher bug) | `expireSession()`, logged at `error`. Waiting requests fail with their original 401. |
 
 The interceptor shows no UI.

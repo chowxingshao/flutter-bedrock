@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/error/error_mapper.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,5 +40,56 @@ void main() {
     expect(isTransientFailure(const ForbiddenException('x')), isFalse);
     expect(isTransientFailure(const NotFoundException('x')), isFalse);
     expect(isTransientFailure(const UnknownException('x')), isFalse);
+  });
+
+  group('isTransientFailure for answers without a status class', () {
+    final request = RequestOptions(path: '/auth/refresh');
+    AppException status(int code) => mapDioException(
+      DioException.badResponse(
+        statusCode: code,
+        requestOptions: request,
+        response: Response<dynamic>(requestOptions: request, statusCode: code),
+      ),
+    );
+
+    test('a connection dropped before any response is transient', () {
+      final dropped = mapDioException(
+        DioException(
+          requestOptions: request,
+          error: 'Connection closed before full header was received',
+        ),
+      );
+      expect(dropped, isA<UnknownException>());
+      expect(isTransientFailure(dropped), isTrue);
+    });
+
+    test('408 and 429 are transient', () {
+      expect(status(408), isA<UnknownException>());
+      expect(isTransientFailure(status(408)), isTrue);
+      expect(isTransientFailure(status(429)), isTrue);
+    });
+
+    test('any other 4xx is an answer', () {
+      expect(isTransientFailure(status(400)), isFalse);
+      expect(status(400), isA<ValidationException>());
+      expect(isTransientFailure(status(418)), isFalse);
+      final unknownWithResponse = UnknownException(
+        'x',
+        cause: DioException(
+          requestOptions: request,
+          response: Response<dynamic>(requestOptions: request, statusCode: 400),
+        ),
+      );
+      expect(isTransientFailure(unknownWithResponse), isFalse);
+    });
+
+    test('an UnknownException not caused by Dio is not transient', () {
+      expect(
+        isTransientFailure(
+          const UnknownException('x', cause: FormatException('bad body')),
+        ),
+        isFalse,
+      );
+    });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 
 /// Renews the session after a 401, or throws.
@@ -36,11 +37,24 @@ class SessionRefreshBridge {
 }
 
 /// Whether [error] says nothing about the session itself: no connection, a
-/// timeout, a cancellation or a server fault. A refresh that fails this way
-/// keeps the session; any other failure expires it.
-bool isTransientFailure(AppException error) =>
-    error is NetworkException ||
-    error is TimeoutException ||
-    error is CancelledException ||
-    error is ServerException ||
-    error is MaintenanceException;
+/// connection dropped before any response, a timeout, a cancellation, a
+/// server fault, or a 408/429 ("try again later"). A refresh that fails this
+/// way keeps the session; any other failure (the server answered with another
+/// 4xx, or something unrecognised) expires it.
+bool isTransientFailure(AppException error) {
+  if (error is NetworkException ||
+      error is TimeoutException ||
+      error is CancelledException ||
+      error is ServerException ||
+      error is MaintenanceException) {
+    return true;
+  }
+  final cause = error.cause;
+  if (cause is! DioException) return false;
+  final response = cause.response;
+  if (response == null) return error is UnknownException;
+  return _retryLaterStatuses.contains(response.statusCode);
+}
+
+/// Request Timeout and Too Many Requests: the server asks to try again.
+const _retryLaterStatuses = {408, 429};
