@@ -138,7 +138,13 @@ class SessionManager extends ChangeNotifier {
   /// background isolate rotated them). Doesn't change [status]. Keeps memory
   /// as it is when the session or its tokens changed while reading (a refresh
   /// landed meanwhile), so a rotation is never undone.
+  ///
+  /// Does nothing unless authenticated when it starts: while a sign-out is
+  /// running, storage still holds the old tokens (they are deleted after the
+  /// session-end hooks), and reading them back would let requests carry the
+  /// previous account's token while signed out.
   Future<void> reload() async {
+    if (!isAuthenticated) return;
     final generation = _generation;
     final sessionBefore = _sessionToken;
     final refreshBefore = _refreshToken;
@@ -168,11 +174,10 @@ class SessionManager extends ChangeNotifier {
   void acknowledgeSignOutReason() => _lastSignOutReason = null;
 
   /// Runs [hook] every time a session ends (sign-out or expiry), after memory
-  /// is cleared, before the stored tokens are deleted and before listeners (the
-  /// router) hear about it, so
-  /// work such as wiping cached user data finishes before the next screen or
-  /// sign-in. A hook that throws is ignored here: log inside the hook. Returns
-  /// a callback that unregisters it.
+  /// is cleared, before the stored tokens are deleted and before listeners
+  /// (the router) hear about it, so work such as wiping cached user data
+  /// finishes before the next screen or sign-in. A hook that throws is ignored
+  /// here: log inside the hook. Returns a callback that unregisters it.
   VoidCallback addSessionEndHook(Future<void> Function(SignOutReason) hook) {
     _endHooks.add(hook);
     return () => _endHooks.remove(hook);

@@ -197,6 +197,8 @@ Create, update and delete call the API as today. On success `CachedItemRepositor
 
 `SessionManager.addSessionEndHook(Future<void> Function(SignOutReason) hook)` returns an unregister callback. `_end(reason)` clears memory, then awaits each hook in registration order, then deletes the stored tokens, then notifies listeners in a `finally`. The hooks run before the token deletes because the wipe hook persists the `wipePending` flag: if the app were killed after the deletes but before the hook, the next launch would have no token, no flag and the previous account's rows, and nothing would wipe them. Killed during the hook, the token and the flag survive and the next launch wipes. A hook that throws is logged by the caller's wrapper (`composeDatabase` wraps its hook in `try/catch` and logs through `AppLogger`) and never prevents the sign-out or the notification.
 
+Because the stored tokens outlive memory while the hooks run, `SessionManager.reload()` (run when the app resumes) does nothing unless the session is authenticated when it starts; otherwise a resume during a sign-out would read the old token back into memory and requests would carry it while signed out.
+
 ### Wipe
 
 `composeDatabase` registers (only when the database and auth are both on):
@@ -230,7 +232,7 @@ On the next launch `composeDatabase` sees a leftover flag (the app was killed mi
 | `CachedItemRepository` | fresh / stale / expired; page-1 save; pages 2+ not saved; writes save or delete and clear list orders; 404 deletes the row; changed generation skips every write |
 | `PagedListController` | existing tests unchanged (default hook); cached page shown then replaced; background result dropped after `loadMore`; failure keeps rows and sets `revalidateError`; `refresh` bypasses the cache; reconnect refreshes after a failed background fetch |
 | `itemProvider` | cached row then fresh row; failure keeps the row and sets `revalidateError` on its `Cached<Item>`; expired row not emitted; 404 ends in not found; database off behaves as today |
-| Session and composition | hooks run before the token deletes and before listeners are notified; a throwing hook does not block sign-out; leftover `wipePending` wipes at compose; disabled database opens nothing |
+| Session and composition | hooks run before the token deletes and before listeners are notified; a resume during sign-out does not reload the old token; a throwing hook does not block sign-out; leftover `wipePending` wipes at compose; disabled database opens nothing |
 | Widgets | banner shown when stale and failed or offline, hidden when fresh; large-text layout |
 
 ### Integration (Android emulator)

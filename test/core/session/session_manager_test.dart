@@ -308,6 +308,7 @@ void main() {
   });
 
   test('reload() also re-reads the refresh token', () async {
+    await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
     when(
       () => storage.read(SecureStorageKeys.sessionToken),
     ).thenAnswer((_) async => 'a');
@@ -342,6 +343,43 @@ void main() {
     expect(session.sessionToken, 'a2');
     expect(session.refreshToken, 'r2');
   });
+
+  test('reload() while signed out leaves the tokens out of memory', () async {
+    await session.markAuthenticated(sessionToken: 'a');
+    await session.signOut();
+    // A delete that did not land leaves the old token in storage.
+    when(() => storage.read(any())).thenAnswer((_) async => 'a');
+
+    await session.reload();
+
+    expect(session.sessionToken, isNull);
+    expect(session.refreshToken, isNull);
+  });
+
+  test(
+    'a resume while sign-out is running does not reload the old token',
+    () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      // Storage still holds the old tokens until the hooks finish.
+      when(
+        () => storage.read(SecureStorageKeys.sessionToken),
+      ).thenAnswer((_) async => 'a');
+      when(
+        () => storage.read(SecureStorageKeys.refreshToken),
+      ).thenAnswer((_) async => 'r');
+      final hook = Completer<void>();
+      session.addSessionEndHook((_) => hook.future);
+
+      final signOut = session.signOut();
+      await session.reload();
+      hook.complete();
+      await signOut;
+
+      expect(session.status, AuthStatus.unauthenticated);
+      expect(session.sessionToken, isNull);
+      expect(session.refreshToken, isNull);
+    },
+  );
 
   test('authStatusProvider follows the session', () async {
     final container = ProviderContainer(
