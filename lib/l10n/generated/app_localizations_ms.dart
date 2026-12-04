@@ -378,4 +378,21 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get routeNotFoundAction => 'Ke laman utama';
+
+  @override
+  String get loginSessionExpired =>
+      'Sesi anda telah tamat. Log masuk semula untuk meneruskan.';
+
+  @override
+  String get commonDismiss => 'Tutup';
+
+  @override
+  String get settingsSignedInOffline =>
+      'Telah log masuk. Butiran akaun anda akan dimuatkan apabila anda kembali dalam talian.';
+
+  @override
+  String get settingsDevExpireAccess => 'Dev: tamatkan token akses';
+
+  @override
+  String get settingsDevExpireSession => 'Dev: tamatkan seluruh sesi';
 }

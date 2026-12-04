@@ -741,6 +741,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go home'**
   String get routeNotFoundAction;
+
+  /// No description provided for @loginSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign in again to continue.'**
+  String get loginSessionExpired;
+
+  /// No description provided for @commonDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get commonDismiss;
+
+  /// No description provided for @settingsSignedInOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Your account details will load when you\'re back online.'**
+  String get settingsSignedInOffline;
+
+  /// No description provided for @settingsDevExpireAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev: expire access token'**
+  String get settingsDevExpireAccess;
+
+  /// No description provided for @settingsDevExpireSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev: expire whole session'**
+  String get settingsDevExpireSession;
 }
 
 class _AppLocalizationsDelegate

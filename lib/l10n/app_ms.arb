@@ -155,5 +155,10 @@
   "unsavedChangesMessage": "Anda mempunyai perubahan yang belum disimpan. Jika anda keluar sekarang, perubahan itu akan hilang.",
   "unsavedChangesDiscard": "Buang",
   "routeNotFoundTitle": "Halaman tidak ditemui",
-  "routeNotFoundAction": "Ke laman utama"
+  "routeNotFoundAction": "Ke laman utama",
+  "loginSessionExpired": "Sesi anda telah tamat. Log masuk semula untuk meneruskan.",
+  "commonDismiss": "Tutup",
+  "settingsSignedInOffline": "Telah log masuk. Butiran akaun anda akan dimuatkan apabila anda kembali dalam talian.",
+  "settingsDevExpireAccess": "Dev: tamatkan token akses",
+  "settingsDevExpireSession": "Dev: tamatkan seluruh sesi"
 }

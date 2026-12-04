@@ -6,15 +6,29 @@ String? redirect(
   bool authEnabled = true,
   bool signedIn = false,
   Set<String> permissions = const {},
+  bool sessionExpired = false,
 }) => bedrockRedirect(
   location: Uri.parse(location),
   authEnabled: authEnabled,
   signedIn: signedIn,
   permissions: permissions,
+  sessionExpired: sessionExpired,
 );
 
 void main() {
   group('bedrockRedirect', () {
+    test('an expired session goes to login from any page, carrying it', () {
+      expect(
+        redirect('/home?q=lamp', sessionExpired: true),
+        '/login?from=${Uri.encodeComponent('/home?q=lamp')}',
+      );
+      expect(redirect('/login', sessionExpired: true), isNull);
+      expect(
+        redirect('/home', sessionExpired: true, authEnabled: false),
+        isNull,
+      );
+    });
+
     test('reads stay public', () {
       expect(redirect('/home'), isNull);
       expect(redirect('/home?q=lamp'), isNull);
