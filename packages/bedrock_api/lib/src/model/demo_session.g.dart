@@ -8,9 +8,10 @@ part of 'demo_session.dart';
 
 DemoSession _$DemoSessionFromJson(Map<String, dynamic> json) =>
     $checkedCreate('DemoSession', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['token', 'user']);
+      $checkKeys(json, requiredKeys: const ['token', 'refreshToken', 'user']);
       final val = DemoSession(
         token: $checkedConvert('token', (v) => v as String),
+        refreshToken: $checkedConvert('refreshToken', (v) => v as String),
         user: $checkedConvert(
           'user',
           (v) => DemoUser.fromJson(v as Map<String, dynamic>),
@@ -20,4 +21,8 @@ DemoSession _$DemoSessionFromJson(Map<String, dynamic> json) =>
     });
 
 Map<String, dynamic> _$DemoSessionToJson(DemoSession instance) =>
-    <String, dynamic>{'token': instance.token, 'user': instance.user.toJson()};
+    <String, dynamic>{
+      'token': instance.token,
+      'refreshToken': instance.refreshToken,
+      'user': instance.user.toJson(),
+    };
