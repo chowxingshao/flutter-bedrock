@@ -6,6 +6,7 @@ import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
+import 'package:flutter_bedrock/features/auth/data/auth_user_loader.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
@@ -49,6 +50,7 @@ class _AppState extends ConsumerState<App> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(authEnabledProvider)) ref.watch(authUserLoaderProvider);
     final router = ref.watch(goRouterProvider);
     final locale = ref.watch(localeControllerProvider);
     final mode = ref.watch(themeModeControllerProvider);
