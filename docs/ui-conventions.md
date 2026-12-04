@@ -14,31 +14,7 @@ Keep the existing semantic palette, typography and component themes. Shared inpu
 
 ## Design tokens (enforced)
 
-`dart run tool/check_design_tokens.dart` fails CI when code in `lib/` (outside `lib/shared/theme`, generated and l10n output) uses:
-
-- a numeric literal for spacing in `SizedBox(width/height/dimension/size)`, `SizedBox.square`, `SizedBox.fromSize`, `EdgeInsets.*` or `EdgeInsetsDirectional.*`: use `AppSpacing`;
-- a numeric literal in `BorderRadius.circular`, `BorderRadiusDirectional.circular`, `Radius.circular` or `Radius.elliptical`: use `AppRadius`;
-- `Color(...)`, `Color.fromARGB/fromRGBO` or any `Colors.*` except `Colors.transparent`: use `context.appColors`.
-
-`0` is allowed. Literals inside comments and strings are ignored.
-
-Incorrect:
-
-```dart
-const SizedBox(height: 16);
-padding: const EdgeInsets.symmetric(vertical: 8),
-color: Colors.grey,
-```
-
-Correct:
-
-```dart
-const SizedBox(height: AppSpacing.md);
-padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-color: context.appColors.textSecondary,
-```
-
-When a value is deliberately off the scale or theme-independent, put `// token-ok: <reason>` on the same line or the line directly above the value. A marker without a reason is itself a violation. Prefer adding a token when the value will be reused. The guard also counts fixed widget dimensions in `SizedBox(width/height)` as spacing, so deliberate dimensions need `token-ok` too.
+Spacing, radius, colours, font sizes, icon sizes and animation durations come from tokens; `dart run tool/check_design_tokens.dart` enforces it. The rules, examples and the `// token-ok: <reason>` escape hatch are in [styling rules](rules/styling.md).
 
 ## Add a control
 

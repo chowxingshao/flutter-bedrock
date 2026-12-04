@@ -1,0 +1,2 @@
+#!/bin/sh
+exec dart run tool/hooks.dart commit-msg "$@"

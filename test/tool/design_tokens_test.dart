@@ -21,11 +21,28 @@ void main() {
     32: 'xl',
     999: 'pill',
   };
+  final iconSizes = <double, String>{
+    14: 'xs',
+    18: 'sm',
+    24: 'md',
+    32: 'lg',
+    48: 'xl',
+    64: 'xxl',
+  };
+  final durations = <int, String>{
+    100: 'micro',
+    150: 'fast',
+    250: 'normal',
+    400: 'moderate',
+    600: 'slow',
+  };
   List<String> scan(String source) => tokenViolations(
     'lib/features/demo/demo.dart',
     source,
     spacing: spacing,
     radius: radius,
+    iconSizes: iconSizes,
+    durations: durations,
   );
 
   test('parses a token scale from source', () {
@@ -36,6 +53,16 @@ class AppSpacing {
 }
 ''';
     expect(parseTokenScale(source), {4.0: 'xs', 16.0: 'md'});
+  });
+
+  test('parses a duration scale from source', () {
+    const source = '''
+abstract final class AppDuration {
+  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration slow = Duration(milliseconds: 600);
+}
+''';
+    expect(parseDurationScale(source), {150: 'fast', 600: 'slow'});
   });
 
   group('flags', () {
@@ -114,13 +141,64 @@ class AppSpacing {
         contains(contains('token-ok needs a reason')),
       );
     });
+
+    test('a numeric fontSize', () {
+      expect(
+        scan('TextStyle(fontSize: 14)').single,
+        'lib/features/demo/demo.dart:1: fontSize uses 14; use an '
+        'AppTextStyles / Theme.of(context).textTheme style',
+      );
+    });
+
+    test('a numeric icon size and names the token', () {
+      expect(
+        scan('AppIcon(AppIcons.home, size: 24)').single,
+        'lib/features/demo/demo.dart:1: AppIcon size uses 24; '
+        'use AppIconSize.md',
+      );
+      expect(
+        scan('AppIcon(\n  AppIcons.home,\n  size: 20,\n)').single,
+        startsWith(
+          'lib/features/demo/demo.dart:3: AppIcon size uses 20, which is '
+          'not on the AppIconSize scale (xs 14, sm 18, md 24',
+        ),
+      );
+      expect(
+        scan('IconButton(iconSize: 20, onPressed: null, icon: x)').single,
+        contains('iconSize uses 20, which is not on the AppIconSize scale'),
+      );
+    });
+
+    test('an animation Duration literal', () {
+      expect(
+        scan(
+          'AnimatedOpacity(duration: const Duration(milliseconds: 250), '
+          'opacity: 1)',
+        ).single,
+        'lib/features/demo/demo.dart:1: duration uses a Duration literal; '
+        'use AppDuration.normal',
+      );
+      expect(
+        scan(
+          'AnimatedSwitcher(\n  reverseDuration: Duration(milliseconds: 90),\n)',
+        ).single,
+        startsWith(
+          'lib/features/demo/demo.dart:2: reverseDuration uses a Duration '
+          'literal that is not on the AppDuration scale (micro 100ms',
+        ),
+      );
+      expect(
+        scan('PageRouteBuilder(transitionDuration: Duration(seconds: 1))'),
+        hasLength(1),
+      );
+    });
   });
 
   group('allows', () {
     for (final source in [
       'const SizedBox(height: AppSpacing.md)',
       'SizedBox(width: double.infinity)',
-      'const SizedBox(child: Text("x", style: TextStyle(fontSize: 14)))',
+      'const SizedBox(child: Text("x", maxLines: 14))',
       'EdgeInsets.all(0)',
       'EdgeInsets.zero',
       'BorderRadius.circular(AppRadius.lg * t)',

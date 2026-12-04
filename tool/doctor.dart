@@ -12,6 +12,7 @@
 //   * `flutter pub get` has run (.dart_tool/package_config.json exists);
 //   * code generation has run (*.g.dart / *.freezed.dart present);
 //   * `flutter gen-l10n` has run (lib/l10n/generated/ populated);
+//   * git hooks are installed (core.hooksPath is .githooks);
 //   * on macOS only: Xcode.
 //
 // Platform-specific checks degrade gracefully rather than failing: on Windows
@@ -57,6 +58,7 @@ void main(List<String> args) {
     _checkPubGet(),
     _checkCodegen(),
     _checkL10n(),
+    _checkGitHooks(),
     ..._checkAppleToolchain(),
   ];
 
@@ -236,6 +238,36 @@ _Result _checkL10n() {
     );
   }
   return _Result(_Status.ok, 'gen-l10n output', '$count localization file(s)');
+}
+
+_Result _checkGitHooks() {
+  const label = 'Git hooks';
+  final ProcessResult inside;
+  try {
+    inside = Process.runSync('git', ['rev-parse', '--is-inside-work-tree']);
+  } on ProcessException {
+    return const _Result(_Status.skip, label, 'git not found on PATH');
+  }
+  if (inside.exitCode != 0) {
+    return const _Result(_Status.skip, label, 'not a git work tree');
+  }
+  final value =
+      (Process.runSync('git', [
+                'config',
+                '--get',
+                'core.hooksPath',
+              ]).stdout
+              as String)
+          .trim();
+  if (value == '.githooks') {
+    return const _Result(_Status.ok, label, 'installed (.githooks)');
+  }
+  return _Result(
+    _Status.warn,
+    label,
+    value.isEmpty ? 'not installed' : 'core.hooksPath is $value',
+    'dart run tool/install_hooks.dart',
+  );
 }
 
 /// Xcode only exists on macOS, so it is reported as skipped (not failed)

@@ -1,0 +1,209 @@
+import 'dart:io';
+
+// Git hook logic, called by the shims in .githooks/ (installed with
+// `dart run tool/install_hooks.dart`; see docs/contributing.md).
+//
+//   pre-commit: when code is staged, format-check the staged Dart files, then
+//               dart analyze, then the four guard scripts. Docs-only commits
+//               skip everything.
+//   commit-msg: the first line must be a Conventional Commit.
+//
+// Skip once with `git commit --no-verify`, or set BEDROCK_SKIP_HOOKS=1.
+// CI re-runs the pre-commit checks, so skipping them never lets a violation
+// merge. Commit messages are checked only here, by the hook.
+
+const conventionalTypes = [
+  'feat',
+  'fix',
+  'docs',
+  'style',
+  'refactor',
+  'perf',
+  'test',
+  'build',
+  'ci',
+  'chore',
+  'revert',
+];
+
+final _conventional = RegExp(
+  '^(${conventionalTypes.join('|')})'
+  r'(\([a-z0-9_./-]+\))?!?: \S.*$',
+);
+final _gitGenerated = RegExp('^(Merge |Revert "|fixup! |squash! |amend! )');
+
+/// Null when [message] is acceptable, otherwise the reason it is not.
+String? commitMessageProblem(String message) {
+  final header = message
+      .split('\n')
+      .map((line) => line.trimRight())
+      .firstWhere(
+        (line) => line.trim().isNotEmpty && !line.startsWith('#'),
+        orElse: () => '',
+      );
+  if (header.isEmpty) return 'The commit message is empty.';
+  if (_gitGenerated.hasMatch(header) || _conventional.hasMatch(header)) {
+    return null;
+  }
+  return 'The first line "$header" is not a Conventional Commit.\n'
+      'Expected: type(optional-scope)!: summary, where type is one of '
+      '${conventionalTypes.join(', ')} (lowercase).\n'
+      'Example: fix(items): keep the search query after a refresh';
+}
+
+const _codeRoots = [
+  'lib/',
+  'test/',
+  'tool/',
+  'packages/',
+  'android/',
+  'ios/',
+  'integration_test/',
+  'test_driver/',
+];
+const _codeFiles = {'pubspec.yaml', 'analysis_options.yaml', 'l10n.yaml'};
+
+/// Whether staging [path] should run the pre-commit checks.
+bool isCodePath(String path) =>
+    _codeRoots.any(path.startsWith) ||
+    _codeFiles.contains(path) ||
+    path.endsWith('.arb');
+
+/// Generated Dart that build_runner / gen-l10n own.
+bool isGeneratedDart(String path) =>
+    path.endsWith('.g.dart') ||
+    path.endsWith('.freezed.dart') ||
+    path.startsWith('lib/l10n/generated/');
+
+/// The same roots CI format-checks (`.github/workflows/ci.yml`).
+const _formatRoots = [
+  'lib/',
+  'test/',
+  'tool/',
+  'integration_test/',
+  'test_driver/',
+];
+
+/// Staged Dart files the format check covers.
+List<String> formatTargets(Iterable<String> staged) => [
+  for (final path in staged)
+    if (path.endsWith('.dart') &&
+        _formatRoots.any(path.startsWith) &&
+        !isGeneratedDart(path))
+      path,
+];
+
+typedef HookStep = ({
+  String label,
+  String executable,
+  List<String> arguments,
+  String fix,
+});
+
+const _guards = [
+  'check_architecture',
+  'check_native_config',
+  'check_design_tokens',
+  'check_material_icons',
+];
+
+/// The pre-commit checks, in order. Format runs only when [formatFiles] is
+/// non-empty.
+List<HookStep> preCommitSteps(List<String> formatFiles) => [
+  if (formatFiles.isNotEmpty)
+    (
+      label: 'format',
+      executable: 'dart',
+      arguments: [
+        'format',
+        '--output=none',
+        '--set-exit-if-changed',
+        ...formatFiles,
+      ],
+      fix: 'dart format ${formatFiles.join(' ')}',
+    ),
+  (
+    label: 'analyze',
+    executable: 'dart',
+    arguments: const ['analyze', '--fatal-infos', '--fatal-warnings'],
+    fix: 'dart analyze --fatal-infos --fatal-warnings',
+  ),
+  for (final guard in _guards)
+    (
+      label: guard,
+      executable: 'dart',
+      arguments: ['run', 'tool/$guard.dart'],
+      fix: 'dart run tool/$guard.dart',
+    ),
+];
+
+Future<int> _preCommit() async {
+  Future<List<String>?> stagedPaths(String filter) async {
+    final result = await Process.run('git', [
+      'diff',
+      '--cached',
+      '--name-only',
+      '--diff-filter=$filter',
+      '-z',
+    ]);
+    if (result.exitCode != 0) {
+      stderr.write(result.stderr);
+      return null;
+    }
+    return (result.stdout as String)
+        .split('\x00')
+        .where((path) => path.isNotEmpty)
+        .toList();
+  }
+
+  // Deletions count when deciding whether code changed (a removed file can
+  // leave dangling imports), but only files that still exist can be formatted.
+  final changed = await stagedPaths('ACMRD');
+  final present = await stagedPaths('ACMR');
+  if (changed == null || present == null) return 1;
+  if (!changed.any(isCodePath)) return 0;
+  for (final step in preCommitSteps(formatTargets(present))) {
+    stdout.writeln('pre-commit: ${step.label}');
+    final process = await Process.start(
+      step.executable,
+      step.arguments,
+      runInShell: Platform.isWindows,
+      mode: ProcessStartMode.inheritStdio,
+    );
+    if (await process.exitCode != 0) {
+      stderr.writeln(
+        '\npre-commit: ${step.label} failed. Fix it, or reproduce with:\n'
+        '  ${step.fix}\n'
+        'Skip once with git commit --no-verify (CI still runs every check).',
+      );
+      return 1;
+    }
+  }
+  return 0;
+}
+
+Future<void> main(List<String> args) async {
+  if (Platform.environment['BEDROCK_SKIP_HOOKS'] == '1') return;
+  switch (args.isEmpty ? null : args.first) {
+    case 'pre-commit':
+      exitCode = await _preCommit();
+    case 'commit-msg':
+      if (args.length < 2) {
+        stderr.writeln('commit-msg: missing the message file argument.');
+        exitCode = 2;
+        return;
+      }
+      final problem = commitMessageProblem(File(args[1]).readAsStringSync());
+      if (problem != null) {
+        stderr
+          ..writeln(problem)
+          ..writeln('Skip once with git commit --no-verify.');
+        exitCode = 1;
+      }
+    default:
+      stderr.writeln(
+        'Usage: dart run tool/hooks.dart <pre-commit|commit-msg> [args]',
+      );
+      exitCode = 2;
+  }
+}

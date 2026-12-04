@@ -21,9 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTheme => '主题';
 
   @override
-  String get settingsFont => '字体';
-
-  @override
   String get settingsLanguage => '语言';
 
   @override
@@ -31,9 +28,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get logout => '退出登录';
-
-  @override
-  String get fontSystemDefault => '系统默认';
 
   @override
   String get languageSystem => '跟随系统';
@@ -51,13 +45,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginWelcomeBack => '登录您的账户';
 
   @override
-  String get loginWelcomeSubtitle => '登录以继续。';
-
-  @override
   String get loginEmail => '电子邮箱';
-
-  @override
-  String get loginEmailHelper => '您注册的邮箱';
 
   @override
   String get loginEmailRequired => '请输入电子邮箱';
@@ -69,90 +57,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginPasswordRequired => '请输入密码';
 
   @override
-  String get loginForgotPassword => '忘记密码？';
-
-  @override
   String get loginSignIn => '登录';
-
-  @override
-  String get loginUseBiometric => '使用生物识别登录';
-
-  @override
-  String get loginBiometricNoCredentials => '请先使用密码登录一次以启用生物识别登录。';
-
-  @override
-  String get loginBiometricUnavailable => '此设备不支持生物识别登录。';
-
-  @override
-  String get biometricReason => '验证以登录';
-
-  @override
-  String get forgotTitle => '忘记密码';
-
-  @override
-  String get forgotSubtitle => '输入您的电子邮箱，我们将发送重置代码';
-
-  @override
-  String get forgotEmailHelper => '我们会将重置代码发送到这里';
-
-  @override
-  String get forgotSend => '发送重置代码';
-
-  @override
-  String get authBackToLogin => '返回登录';
-
-  @override
-  String get otpTitle => '验证您的电子邮箱';
-
-  @override
-  String get otpSubtitle => '输入发送到您电子邮箱的 6 位数代码';
-
-  @override
-  String get otpVerify => '验证';
-
-  @override
-  String get otpResendCode => '重新发送代码';
-
-  @override
-  String otpResendIn(String seconds) {
-    return '在 ${seconds}s 后重新发送代码';
-  }
-
-  @override
-  String get otpSent => '一次性密码已成功发送';
-
-  @override
-  String get resetTitle => '重置密码';
-
-  @override
-  String get resetSubtitle => '输入邮件中的代码和新密码';
-
-  @override
-  String get resetNewPassword => '新密码';
-
-  @override
-  String get resetNewPasswordHelper => '至少 8 个字符';
-
-  @override
-  String get resetConfirmPassword => '确认密码';
-
-  @override
-  String get resetConfirmHelper => '再次输入您的新密码';
-
-  @override
-  String get resetSubmit => '重置密码';
-
-  @override
-  String get resetSuccess => '密码已更新，请登录。';
-
-  @override
-  String get validatorRequired => '此字段为必填项';
-
-  @override
-  String get validatorPasswordTooShort => '密码至少需要 8 个字符';
-
-  @override
-  String get validatorPasswordsDoNotMatch => '两次输入的密码不一致';
 
   @override
   String get exitAppPrompt => '再次滑动以关闭应用';
@@ -182,9 +87,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get offlineBannerMessage => '您已离线，部分内容可能无法加载。';
 
   @override
-  String get leaveAttachmentsLabel => '附件（选填）';
-
-  @override
   String get leaveStartDate => '开始日期';
 
   @override
@@ -195,18 +97,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usersSearchHint => '按姓名或邮箱搜索';
-
-  @override
-  String get chatGifTooltip => 'GIF';
-
-  @override
-  String get chatEmojiEmpty => '未找到表情符号';
-
-  @override
-  String get chatEmojiSearchHint => '搜索表情符号';
-
-  @override
-  String get chatEmojiTooltip => '表情符号';
 
   @override
   String get profileChangePhoto => '更换照片';
@@ -293,14 +183,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaOpenFailed => '无法打开此附件。';
-
-  @override
-  String get mediaPickerEmpty => '尚未添加任何内容。';
-
-  @override
-  String mediaPickerRemove(String name) {
-    return '移除$name';
-  }
 
   @override
   String get itemsTitle => '物品';

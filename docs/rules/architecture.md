@@ -1,0 +1,101 @@
+# Architecture rules
+
+Each rule shows an Incorrect and a Correct form. Enforced rules name their check; the rest are conventions reviewers watch for. Background: [architecture](../architecture.md).
+
+## Core never imports examples
+
+`lib/core` must not import `features`, `demo` or `catalog`, so core stays reusable when the examples are deleted.
+
+Incorrect:
+
+```dart
+// lib/core/network/base_api.dart
+import 'package:flutter_bedrock/features/items/domain/item.dart';
+```
+
+Correct:
+
+```dart
+// lib/core/network/base_api.dart
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+```
+
+**Enforced by:** `tool/check_architecture.dart` (case `core must not depend on examples`)
+
+## Features do not reach into each other's data or domain
+
+A feature imports another feature's presentation entry points at most, never its `data/` or `domain/`.
+
+Incorrect:
+
+```dart
+// lib/features/orders/...
+import 'package:flutter_bedrock/features/items/data/item_repository_impl.dart';
+```
+
+Correct:
+
+```dart
+// Share the type through lib/core or lib/shared instead.
+import 'package:flutter_bedrock/core/state/paged_list.dart';
+```
+
+**Enforced by:** `tool/check_architecture.dart` (case `imports another feature layer`)
+
+## Repositories return Result
+
+Domain repositories return `Result<T>` (`Success`/`Failure`), so callers handle errors with a `switch` instead of try/catch.
+
+Incorrect:
+
+```dart
+Future<Item> create(ItemDraft draft);
+```
+
+Correct:
+
+```dart
+Future<Result<Item>> create(ItemDraft draft);
+```
+
+**Convention:** checked in review.
+
+## Network access through BaseApi
+
+HTTP goes through the configured Dio behind `BaseApi` or the generated client adapters, so interceptors (auth, retry, error mapping, redacted logging) always apply.
+
+Incorrect:
+
+```dart
+final response = await Dio().get<Map<String, dynamic>>('https://api.example.com/items');
+```
+
+Correct:
+
+```dart
+final result = await api.post<Session>(
+  ApiEndpoints.login,
+  data: credentials,
+  parser: Session.fromJson,
+);
+```
+
+**Convention:** checked in review.
+
+## Riverpod for state, GetIt at the edges
+
+Screens and controllers read services and state through Riverpod providers. GetIt stays at infrastructure and composition boundaries.
+
+Incorrect:
+
+```dart
+final repository = getIt<ItemsRepository>(); // inside a widget
+```
+
+Correct:
+
+```dart
+final repository = ref.read(itemsRepositoryProvider);
+```
+
+**Convention:** checked in review.
