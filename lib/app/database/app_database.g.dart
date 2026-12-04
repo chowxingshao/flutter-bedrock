@@ -107,13 +107,13 @@ class $CacheEntriesTable extends CacheEntries
 }
 
 class CacheEntry extends DataClass implements Insertable<CacheEntry> {
-  /// Logical cache key (e.g. `profile`, `items:page:1`).
+  /// Logical cache key (e.g. `profile`).
   final String key;
 
   /// Raw cached payload, typically JSON-encoded.
   final String value;
 
-  /// When this entry was last written — used for TTL/staleness checks.
+  /// When this entry was last written, for freshness checks.
   final DateTime updatedAt;
   const CacheEntry({
     required this.key,

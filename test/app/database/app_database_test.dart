@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:flutter_bedrock/core/storage/app_database.dart';
+import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -23,5 +23,14 @@ void main() {
     await database.clearCache();
     expect(await database.readCache('a'), isNull);
     expect(await database.readCache('b'), isNull);
+  });
+
+  test('wipeUserData empties every table', () async {
+    await database.putCache('a', '1');
+    await database.wipeUserData();
+    for (final table in database.allTables) {
+      final rows = await database.select(table).get();
+      expect(rows, isEmpty, reason: table.actualTableName);
+    }
   });
 }

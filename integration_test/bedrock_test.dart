@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
+import 'package:flutter_bedrock/app/composition/database_composition.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
@@ -26,6 +28,13 @@ void main() {
     await configureDependencies(env, adapter: MockDioAdapter(backend));
     getIt.registerSingleton(backend);
     final store = getIt<KeyValueStore>();
+    await composeDatabase(
+      enabled: env.capabilities.database,
+      authEnabled: auth,
+      session: getIt<SessionManager>(),
+      store: store,
+      logger: getIt<AppLogger>(),
+    );
     final oldLocale = store.getString(PrefKeys.localeCode);
     final oldTheme = store.getString(ThemeModeController.preferenceKey);
     await store.setString(PrefKeys.localeCode, 'en');

@@ -5,7 +5,6 @@ import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.d
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
-import 'package:flutter_bedrock/core/storage/app_database.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,10 +59,6 @@ final pushNotificationTapProvider = StreamProvider<PushTap>(
 /// clear an actionable notification's buttons across the loaded feed.
 final pushNotificationResolvedProvider = StreamProvider<PushResolved>(
   (ref) => ref.watch(pushNotificationServiceProvider).onNotificationResolved,
-);
-
-final appDatabaseProvider = Provider<AppDatabase>(
-  (ref) => getIt<AppDatabase>(),
 );
 
 final secureStorageProvider = Provider<SecureStorage>(

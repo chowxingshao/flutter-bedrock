@@ -9,13 +9,12 @@ import 'package:flutter_bedrock/core/notifications/push_notification_service.dar
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
-import 'package:flutter_bedrock/core/storage/app_database.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
 /// Global service locator. Holds long-lived infrastructure singletons (Dio,
-/// storage, database, session, repositories).
+/// storage, session, repositories). The database is registered by composeDatabase.
 ///
 /// DI boundary: GetIt owns *services*; Riverpod owns *state* and exposes these
 /// services to the widget tree via providers (see `core/di/providers.dart`).
@@ -35,9 +34,6 @@ Future<void> configureDependencies(
     ..registerSingleton<ConnectivityService>(
       connectivity ?? ConnectivityPlusService(Connectivity()),
     );
-  if (env.capabilities.database) {
-    getIt.registerSingleton<AppDatabase>(AppDatabase());
-  }
 
   // Async-initialised singletons.
   final keyValueStore = await KeyValueStore.create();
@@ -79,6 +75,5 @@ Future<void> configureDependencies(
 Future<void> disposeDependencies() async {
   if (getIt.isRegistered<Dio>()) getIt<Dio>().close(force: true);
   if (getIt.isRegistered<SessionManager>()) getIt<SessionManager>().dispose();
-  if (getIt.isRegistered<AppDatabase>()) await getIt<AppDatabase>().close();
   await getIt.reset();
 }
