@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-3 done; sub-project 4 done on branch `feat/contributor-workflow` (PR pending).**
+Created 2026-12-01. Status: **sub-projects 1-4 done and merged; sub-project 5 (token refresh, from "Optional / later") designed, awaiting plan.**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -112,7 +112,7 @@ Design detail lives in the [spec](specs/2026-12-01-trustworthy-foundations-desig
 
 ### Optional / later (mobile-only, not scoped)
 
-Built-in 401 token refresh (currently a documented extension point in `auth_interceptor.dart`), side-by-side dev/prod installs (flavors are Dart entrypoints only; `docs/deployment.md` calls this deliberate), force-update check, privacy screen on app switch, certificate pinning. Revisit after sub-project 4.
+Built-in 401 token refresh (now sub-project 5: [spec](specs/2026-12-04-token-refresh-design.md)), side-by-side dev/prod installs (flavors are Dart entrypoints only; `docs/deployment.md` calls this deliberate), force-update check, privacy screen on app switch, certificate pinning. Revisit after sub-project 4.
 
 ## Constraints every sub-project must respect
 
@@ -134,8 +134,9 @@ From `CLAUDE.md` (re-read it before starting):
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trustworthy foundations | Done | [spec](specs/2026-12-01-trustworthy-foundations-design.md) | [plan](plans/2026-12-01-trustworthy-foundations.md) | 2026-12-01 |
 | 2 | Resilience | Done | [spec](specs/2026-12-02-resilience-design.md) | [plan](plans/2026-12-02-resilience.md) | 2026-12-02 |
-| 3 | State and navigation patterns | Done (merged to `main` 2026-12-03; main CI green incl. generators; Build iOS not yet run) | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
-| 4 | Contributor workflow | Done on branch (PR pending) | [spec](specs/2026-12-03-contributor-workflow-design.md) | [plan](plans/2026-12-03-contributor-workflow.md) | 2026-12-03 |
+| 3 | State and navigation patterns | Done (merged to `main` 2026-12-03; Build iOS first passed on PR #4) | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
+| 4 | Contributor workflow | Done (PR #4 merged 2026-12-04; main CI green) | [spec](specs/2026-12-03-contributor-workflow-design.md) | [plan](plans/2026-12-03-contributor-workflow.md) | 2026-12-03 |
+| 5 | Token refresh | Designed; implementation waits on local Flutter 3.44.6 | [spec](specs/2026-12-04-token-refresh-design.md) | — | — |
 
 ### Carry-forward notes
 
