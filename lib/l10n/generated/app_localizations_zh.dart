@@ -373,4 +373,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeNotFoundAction => '返回首页';
+
+  @override
+  String get loginSessionExpired => '您的会话已过期。请重新登录以继续。';
+
+  @override
+  String get commonDismiss => '关闭';
+
+  @override
+  String get settingsSignedInOffline => '已登录。恢复联网后将加载您的账户详情。';
+
+  @override
+  String get settingsDevExpireAccess => '开发:使访问令牌过期';
+
+  @override
+  String get settingsDevExpireSession => '开发:使整个会话过期';
 }

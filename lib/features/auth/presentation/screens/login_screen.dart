@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/route_policy.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/widgets/app_banner/app_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +28,17 @@ class _LoginState extends ConsumerState<LoginScreen> {
   final _form = GlobalKey<FormState>();
   bool _loading = false;
   bool _error = false;
+  bool _expired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final session = ref.read(sessionManagerProvider);
+    _expired = session.lastSignOutReason == SignOutReason.expired;
+    // Shown once: clear it so Back does not redirect here again.
+    session.acknowledgeSignOutReason();
+  }
+
   @override
   void dispose() {
     _email.dispose();
@@ -70,6 +86,21 @@ class _LoginState extends ConsumerState<LoginScreen> {
         key: _form,
         child: ListView(
           children: [
+            if (_expired) ...[
+              AppBanner(
+                message: l.loginSessionExpired,
+                leading: const AppIcon(AppIcons.lock),
+                actions: [
+                  AppButton(
+                    label: l.commonDismiss,
+                    variant: AppButtonVariant.text,
+                    fullWidth: false,
+                    onPressed: () => setState(() => _expired = false),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
             Text(l.authDemoNotice),
             const SizedBox(height: AppSpacing.lg),
             AppTextField(

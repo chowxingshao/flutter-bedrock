@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/app/screens/settings_screen.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/session/current_user.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/demo/mock_backend.dart';
+import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/pump_app.dart';
+
+class _MemoryStorage extends SecureStorage {
+  final values = <String, String>{};
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+void main() {
+  const offline =
+      "Signed in. Your account details will load when you're back online.";
+
+  Future<SessionManager> pump(
+    WidgetTester tester, {
+    CurrentUser? user,
+    MockBackend? backend,
+    double textScale = 1,
+  }) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = await KeyValueStore.create();
+    final session = SessionManager(_MemoryStorage());
+    await session.markAuthenticated(sessionToken: 'a', user: user);
+    await pumpApp(
+      tester,
+      MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: const SettingsScreen(),
+      ),
+      surfaceSize: const Size(400, 1200),
+      overrides: [
+        keyValueStoreProvider.overrideWithValue(store),
+        sessionManagerProvider.overrideWithValue(session),
+        authEnabledProvider.overrideWithValue(true),
+        mockBackendProvider.overrideWithValue(backend),
+      ],
+    );
+    return session;
+  }
+
+  testWidgets('signed in with an unknown user: offline text and Sign out', (
+    tester,
+  ) async {
+    await pump(tester, textScale: 2);
+    expect(find.text(offline), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('signed in with a known user: no offline text', (tester) async {
+    await pump(
+      tester,
+      user: const CurrentUser(id: '1', displayName: 'Ana'),
+    );
+    expect(find.text(offline), findsNothing);
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  testWidgets('the dev action expires the backend access tokens', (
+    tester,
+  ) async {
+    final backend = MockBackend(requireAuth: true);
+    final login = await backend.handle(
+      method: 'POST',
+      path: '/auth/login',
+      body: {'email': 'admin@example.com', 'password': 'demo1234'},
+    );
+    final token = (login.body! as Map<String, dynamic>)['token'];
+    await pump(tester, backend: backend);
+
+    await tester.tap(find.text('Dev: expire access token'));
+    await tester.pump();
+
+    final me = await backend.handle(
+      method: 'GET',
+      path: '/auth/me',
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    expect(me.statusCode, 401);
+    expect(find.text('Dev: expire whole session'), findsOneWidget);
+  });
+
+  testWidgets('no dev actions without the mock backend', (tester) async {
+    await pump(tester);
+    expect(find.text('Dev: expire access token'), findsNothing);
+  });
+}

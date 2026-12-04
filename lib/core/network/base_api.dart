@@ -30,6 +30,11 @@ class BaseApi {
   /// Header value used to bypass the auth interceptor for public endpoints.
   static Map<String, dynamic> get skipAuth => {'x-skip-auth': 'true'};
 
+  /// Header marking a request that must not trigger a session refresh on 401
+  /// (sign-in, sign-out, and a `SessionRefresher`'s own calls). Combine with
+  /// [skipAuth] where both apply: `{...BaseApi.skipAuth, ...BaseApi.skipRefresh}`.
+  static Map<String, dynamic> get skipRefresh => {'x-skip-refresh': 'true'};
+
   /// [retry] overrides the retry policy for this call: `true` opts a
   /// non-GET request into retries (only for endpoints that are safe to
   /// repeat), `false` opts a GET out, `null` follows the policy.

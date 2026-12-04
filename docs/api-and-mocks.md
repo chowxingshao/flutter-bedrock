@@ -6,6 +6,6 @@ Items fields: string ID, name, description, active/archived status, UTC created/
 
 Mock behavior is a sample backend contract. Do not make pagination envelopes or role names universal core assumptions. Repository boundaries translate network failures into Result. Presentation translates known error codes to localized messages rather than showing raw backend diagnostics.
 
-Optional auth uses deterministic admin/viewer accounts; enabled auth allows public reads and enforces write permission. Production cannot use the mock transport. For latency/failure tests, inject a controlled transport/repository rather than special production query strings.
+Optional auth uses deterministic admin/viewer accounts; enabled auth allows public reads and enforces write permission. Anonymous reads stay public, but a GET carrying a dead (expired or revoked) bearer token gets 401 when auth is enabled, so the app refreshes the session. Production cannot use the mock transport. For latency/failure tests, inject a controlled transport/repository rather than special production query strings.
 
 The catalog API scenarios page owns an independent MockDioAdapter. Change its latency or normal/401/403/500 scenario, then retry. Cancellation is checked before delayed writes reach the backend; transport tests prove a canceled write leaves fixtures unchanged.

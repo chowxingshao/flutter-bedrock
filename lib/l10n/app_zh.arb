@@ -155,5 +155,10 @@
   "unsavedChangesMessage": "你有未保存的更改。现在离开，这些更改将会丢失。",
   "unsavedChangesDiscard": "放弃",
   "routeNotFoundTitle": "找不到页面",
-  "routeNotFoundAction": "返回首页"
+  "routeNotFoundAction": "返回首页",
+  "loginSessionExpired": "您的会话已过期。请重新登录以继续。",
+  "commonDismiss": "关闭",
+  "settingsSignedInOffline": "已登录。恢复联网后将加载您的账户详情。",
+  "settingsDevExpireAccess": "开发:使访问令牌过期",
+  "settingsDevExpireSession": "开发:使整个会话过期"
 }

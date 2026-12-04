@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
-import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
+import 'package:flutter_bedrock/core/session/auth_status_provider.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
@@ -20,6 +23,9 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final user = ref.watch(currentUserProvider);
+    final signedIn = ref.watch(authStatusProvider) == AuthStatus.authenticated;
+    final authEnabled = ref.watch(authEnabledProvider);
+    final backend = ref.watch(mockBackendProvider);
     final mode = ref.watch(themeModeControllerProvider);
     final locale = ref.watch(localeControllerProvider);
     return AppScaffold(
@@ -57,18 +63,36 @@ class SettingsScreen extends ConsumerWidget {
                 .read(localeControllerProvider.notifier)
                 .setLocale(value == 'system' ? null : Locale(value!)),
           ),
-          if (Env.maybeInstance?.capabilities.auth ?? false) ...[
+          if (authEnabled) ...[
             const SizedBox(height: AppSpacing.lg),
+            if (signedIn && user == null) ...[
+              Text(l.settingsSignedInOffline),
+              const SizedBox(height: AppSpacing.md),
+            ],
             AppButton(
-              label: user == null ? l.loginSignIn : l.logout,
+              label: signedIn ? l.logout : l.loginSignIn,
               onPressed: () async {
-                if (user == null) {
-                  await context.push<void>(Routes.login);
-                } else {
+                if (signedIn) {
                   await ref.read(authRepositoryProvider).signOut();
+                } else {
+                  await context.push<void>(Routes.login);
                 }
               },
             ),
+            if (backend != null && signedIn) ...[
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                label: l.settingsDevExpireAccess,
+                variant: AppButtonVariant.outlined,
+                onPressed: backend.expireAccessTokens,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: l.settingsDevExpireSession,
+                variant: AppButtonVariant.outlined,
+                onPressed: backend.expireAllSessions,
+              ),
+            ],
           ],
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:bedrock_api/src/model/demo_user.dart';
 import 'package:bedrock_api/src/model/item.dart';
 import 'package:bedrock_api/src/model/item_draft.dart';
 import 'package:bedrock_api/src/model/item_page.dart';
+import 'package:bedrock_api/src/model/refresh_request.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
@@ -42,6 +43,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return ItemDraft.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ItemPage':
       return ItemPage.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'RefreshRequest':
+      return RefreshRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     default:
       RegExpMatch? match;
 

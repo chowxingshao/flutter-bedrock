@@ -62,12 +62,20 @@ RoutePolicy? policyFor(String path) {
 }
 
 /// Where the router sends [location] instead, or `null` to let it through.
+///
+/// [sessionExpired] is true from the moment the backend refused to renew the
+/// session until the login screen has shown its notice: the user is sent to
+/// login from any page, so they learn why they were signed out.
 String? bedrockRedirect({
   required Uri location,
   required bool authEnabled,
   required bool signedIn,
   required Set<String> permissions,
+  bool sessionExpired = false,
 }) {
+  if (authEnabled && sessionExpired && location.path != Routes.login) {
+    return '${Routes.login}?from=${Uri.encodeComponent(location.toString())}';
+  }
   final policy = policyFor(location.path);
   if (!authEnabled || policy == null || !policy.requiresAuth) return null;
   if (!signedIn) {

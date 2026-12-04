@@ -9,10 +9,13 @@ FlutterSecureStorage buildSecureStorage() => const FlutterSecureStorage();
 
 /// Keys used in secure storage. Centralised to avoid typos and collisions.
 abstract final class SecureStorageKeys {
-  /// The opaque session token persisted by [SessionManager]. Swap this out —
-  /// or add more keys alongside it (refresh token, expiry, …) — once you know
-  /// your backend's token model.
+  /// The opaque session token persisted by [SessionManager]. The access token
+  /// sent as the bearer token.
   static const sessionToken = 'flutter_bedrock.session_token';
+
+  /// The refresh token persisted by [SessionManager], when the backend issues
+  /// one. Read only by the auth repository's `SessionRefresher`.
+  static const refreshToken = 'flutter_bedrock.refresh_token';
 
   /// Remembered sign-in email (saved after a successful login, for prefill).
   static const savedEmail = 'saved_email';

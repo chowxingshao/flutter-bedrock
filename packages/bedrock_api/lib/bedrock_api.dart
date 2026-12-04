@@ -18,3 +18,4 @@ export 'package:bedrock_api/src/model/demo_user.dart';
 export 'package:bedrock_api/src/model/item.dart';
 export 'package:bedrock_api/src/model/item_draft.dart';
 export 'package:bedrock_api/src/model/item_page.dart';
+export 'package:bedrock_api/src/model/refresh_request.dart';

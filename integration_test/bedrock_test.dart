@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
+import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
-import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
+import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,21 +22,21 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   Future<void> launch(WidgetTester tester, {bool auth = false}) async {
     final env = await Env.load(Flavor.dev, overrides: {'ENABLE_AUTH': '$auth'});
-    await configureDependencies(
-      env,
-      adapter: MockDioAdapter(MockBackend(requireAuth: auth)),
-    );
+    final backend = MockBackend(requireAuth: auth);
+    await configureDependencies(env, adapter: MockDioAdapter(backend));
+    getIt.registerSingleton(backend);
     final store = getIt<KeyValueStore>();
     final oldLocale = store.getString(PrefKeys.localeCode);
     final oldTheme = store.getString(ThemeModeController.preferenceKey);
     await store.setString(PrefKeys.localeCode, 'en');
     await store.setString(ThemeModeController.preferenceKey, 'system');
-    if (auth) {
-      await DemoAuthRepository(
-        getIt<BaseApi>(),
-        getIt<SessionManager>(),
-      ).restore();
-    }
+    final repository = await composeAuth(
+      authEnabled: auth,
+      restoreSession: auth,
+      api: getIt<BaseApi>(),
+      session: getIt<SessionManager>(),
+      bridge: getIt<SessionRefreshBridge>(),
+    );
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -51,7 +53,15 @@ void main() {
       if (auth) await getIt<SessionManager>().signOut();
       await disposeDependencies();
     });
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          if (repository != null)
+            authRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: const App(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -139,5 +149,52 @@ void main() {
     await tap(tester, find.text('Sign in'));
     await tap(tester, find.text('New item'));
     expect(find.text('Save'), findsOneWidget);
+  });
+  testWidgets('an expired access token is renewed without leaving the page', (
+    tester,
+  ) async {
+    await launch(tester, auth: true);
+    await tap(tester, find.text('New item'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'demo1234');
+    await tap(tester, find.text('Sign in'));
+    expect(find.text('Save'), findsOneWidget);
+
+    getIt<MockBackend>().expireAccessTokens();
+    await tester.enterText(find.byType(TextFormField).first, 'Renewed lamp');
+    await tap(tester, find.text('Save'));
+
+    expect(find.text('Sign in'), findsNothing);
+    expect(find.text('Save'), findsNothing);
+    expect(
+      find.text('Could not complete this request. Please try again.'),
+      findsNothing,
+    );
+    expect(find.text('Renewed lamp'), findsWidgets);
+  });
+
+  testWidgets('a refused renewal lands on login with the notice', (
+    tester,
+  ) async {
+    await launch(tester, auth: true);
+    await tap(tester, find.text('New item'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'demo1234');
+    await tap(tester, find.text('Sign in'));
+
+    getIt<MockBackend>().expireAllSessions();
+    await tester.enterText(find.byType(TextFormField).first, 'Never saved');
+    await tap(tester, find.text('Save'));
+
+    expect(
+      find.text('Your session expired. Sign in again to continue.'),
+      findsOneWidget,
+    );
   });
 }

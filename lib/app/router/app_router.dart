@@ -8,6 +8,7 @@ import 'package:flutter_bedrock/app/shell/shell_branch_container.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/navigation/push_back_controller.dart';
+import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/screens/item_detail_screen.dart';
@@ -47,6 +48,9 @@ final goRouterProvider = Provider<GoRouter>(
         authEnabled: ref.read(authEnabledProvider),
         signedIn: ref.read(sessionManagerProvider).isAuthenticated,
         permissions: ref.read(sessionManagerProvider).currentUser?.roles ?? {},
+        sessionExpired:
+            ref.read(sessionManagerProvider).lastSignOutReason ==
+            SignOutReason.expired,
       );
     },
     observers: [PushBackRouteObserver(ref.watch(pushBackControllerProvider))],

@@ -14,23 +14,27 @@ enum AuthStatus {
   unauthenticated,
 }
 
+/// Why the last session ended. Read once by the login screen.
+enum SignOutReason {
+  /// The user signed out.
+  user,
+
+  /// The backend refused to renew the session (see `SessionRefreshInterceptor`).
+  expired,
+}
+
 /// Single source of truth for the user's authentication state.
 ///
-/// - Persists an **opaque** [sessionToken] in [SecureStorage] and caches it in
-///   memory for fast, synchronous access by the auth interceptor. This
-///   template makes no assumption about your backend's token shape (a bearer
-///   JWT, an opaque session id, a cookie mirror, …) — store whatever string
-///   your backend gives you back on sign-in, and extend this class if you
-///   need a refresh token / expiry / rotation on top of it.
-/// - Also holds an optional in-app [CurrentUser] — this template has no
-///   backend "me" endpoint, so [currentUser] is only populated from what's
-///   passed to [markAuthenticated] and is **not** persisted across restarts;
-///   map your backend's user payload into a [CurrentUser] once you have one.
-/// - Extends [ChangeNotifier] so it can be used directly as GoRouter's
-///   `refreshListenable`, driving auth-based redirects.
+/// - Persists the **access token** ([sessionToken]) and, when the backend
+///   issues one, a **refresh token** in [SecureStorage], caching both in
+///   memory for synchronous reads by the interceptors.
+/// - Holds an optional in-app [CurrentUser], filled by the auth repository
+///   (sign-in, restore, or later via [setCurrentUser]). It may be `null` while
+///   [status] is authenticated, for example after an offline cold start.
+/// - Extends [ChangeNotifier] so it can be GoRouter's `refreshListenable`.
 ///
-/// AuthRepository owns backend-specific sign-in/restoration policy. SessionManager
-/// stores its resolved identity; no passwords are persisted.
+/// AuthRepository owns backend-specific sign-in, refresh and restoration
+/// policy; this class only stores the result. No passwords are persisted.
 class SessionManager extends ChangeNotifier {
   SessionManager(this._secureStorage);
 
@@ -38,27 +42,38 @@ class SessionManager extends ChangeNotifier {
 
   AuthStatus _status = AuthStatus.unknown;
   String? _sessionToken;
+  String? _refreshToken;
   CurrentUser? _currentUser;
+  SignOutReason? _lastSignOutReason;
+  int _generation = 0;
 
   AuthStatus get status => _status;
+
+  /// Identifies the current session: it changes on every sign-in and every
+  /// sign-out or expiry. Capture it before starting work for a session (a
+  /// refresh, a request) and compare it afterwards: a different value means
+  /// the work belongs to an earlier session and must not touch this one.
+  int get generation => _generation;
+
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
-  /// Cached, opaque session token for synchronous reads (e.g. the auth
-  /// interceptor). Shape is entirely up to your backend.
+  /// The access token, sent as `Authorization: Bearer <sessionToken>`.
   String? get sessionToken => _sessionToken;
 
-  /// The signed-in user, if any. Only ever set in-memory via
-  /// [markAuthenticated] — this template has no "me" endpoint to restore it
-  /// from on a cold start.
+  /// The refresh token, if the backend issued one.
+  String? get refreshToken => _refreshToken;
+
+  /// The signed-in user, if known.
   CurrentUser? get currentUser => _currentUser;
 
+  /// Why the last session ended, until [acknowledgeSignOutReason] or the next
+  /// sign-in. In memory only.
+  SignOutReason? get lastSignOutReason => _lastSignOutReason;
+
   /// Loads any persisted session into memory. Call once during bootstrap.
-  ///
-  /// When a token exists, the app auto-signs-in straight to [authenticated]
-  /// (and the router redirects home); otherwise it's [unauthenticated]. Note
-  /// [currentUser] stays `null` after a restore — see the class doc.
   Future<void> restore() async {
     _sessionToken = await _secureStorage.read(SecureStorageKeys.sessionToken);
+    _refreshToken = await _secureStorage.read(SecureStorageKeys.refreshToken);
     _status = _sessionToken == null
         ? AuthStatus.unauthenticated
         : AuthStatus.authenticated;
@@ -66,39 +81,128 @@ class SessionManager extends ChangeNotifier {
   }
 
   /// Persists a new session and flips status to authenticated.
-  ///
-  /// [sessionToken] is opaque to this class — pass whatever your backend
-  /// returns on successful sign-in (a bearer token, a session id, …).
-  /// [user] is optional in-app identity, kept in memory only.
   Future<void> markAuthenticated({
     required String sessionToken,
+    String? refreshToken,
     CurrentUser? user,
   }) async {
+    _generation++;
     _sessionToken = sessionToken;
+    _refreshToken = refreshToken;
     _currentUser = user;
+    _lastSignOutReason = null;
     await _secureStorage.write(SecureStorageKeys.sessionToken, sessionToken);
+    if (refreshToken == null) {
+      await _secureStorage.delete(SecureStorageKeys.refreshToken);
+    } else {
+      await _secureStorage.write(SecureStorageKeys.refreshToken, refreshToken);
+    }
     _status = AuthStatus.authenticated;
     notifyListeners();
   }
 
-  /// Re-reads the persisted token into memory. Useful after the app resumes,
-  /// in case something outside the widget tree (e.g. a background isolate)
-  /// changed it. Doesn't change [status].
-  Future<void> reload() async {
-    final token = await _secureStorage.read(SecureStorageKeys.sessionToken);
-    if (token != null) _sessionToken = token;
+  /// Replaces the tokens after a refresh. Does not change [status] or
+  /// [currentUser] and does not notify.
+  ///
+  /// [generation] is the [generation] captured before the refresh started.
+  /// Does nothing unless authenticated and still in that session, so a
+  /// sign-out (or a sign-out and a new sign-in) that lands during a refresh is
+  /// not undone and another account's tokens are never overwritten.
+  Future<void> updateTokens({
+    required int generation,
+    required String sessionToken,
+    String? refreshToken,
+  }) async {
+    if (!isAuthenticated || generation != _generation) return;
+    _sessionToken = sessionToken;
+    if (refreshToken != null) _refreshToken = refreshToken;
+    await _secureStorage.write(SecureStorageKeys.sessionToken, sessionToken);
+    if (refreshToken != null) {
+      await _secureStorage.write(SecureStorageKeys.refreshToken, refreshToken);
+    }
+    // The session may have ended (or another begun) while the writes were
+    // pending; make sure they did not overwrite what it stored.
+    if (generation != _generation) await _persistCurrentTokens();
   }
 
-  /// Clears the session (sign-out) and notifies listeners.
-  ///
-  /// Clears the session and any legacy remembered credentials.
-  Future<void> signOut() async {
-    _sessionToken = null;
-    _currentUser = null;
-    await _secureStorage.delete(SecureStorageKeys.sessionToken);
-    await _secureStorage.delete(SecureStorageKeys.savedPassword);
-    await _secureStorage.delete(SecureStorageKeys.savedEmail);
-    _status = AuthStatus.unauthenticated;
+  /// Fills in the user once it is known (for example after reconnecting).
+  /// Does nothing unless authenticated.
+  void setCurrentUser(CurrentUser user) {
+    if (!isAuthenticated) return;
+    _currentUser = user;
     notifyListeners();
+  }
+
+  /// Re-reads the persisted tokens into memory (after resume, in case a
+  /// background isolate rotated them). Doesn't change [status]. Keeps memory
+  /// as it is when the session or its tokens changed while reading (a refresh
+  /// landed meanwhile), so a rotation is never undone.
+  Future<void> reload() async {
+    final generation = _generation;
+    final sessionBefore = _sessionToken;
+    final refreshBefore = _refreshToken;
+    final token = await _secureStorage.read(SecureStorageKeys.sessionToken);
+    final refresh = await _secureStorage.read(SecureStorageKeys.refreshToken);
+    if (generation != _generation ||
+        sessionBefore != _sessionToken ||
+        refreshBefore != _refreshToken) {
+      return;
+    }
+    if (token != null) _sessionToken = token;
+    if (refresh != null) _refreshToken = refresh;
+  }
+
+  /// Ends a session the backend refused to renew. Does nothing unless
+  /// authenticated, so several failing requests expire it once.
+  Future<void> expireSession() async {
+    if (!isAuthenticated) return;
+    await _end(SignOutReason.expired);
+  }
+
+  /// Signs out and clears any legacy remembered credentials.
+  Future<void> signOut() => _end(SignOutReason.user);
+
+  /// Clears [lastSignOutReason] without notifying (the login screen calls
+  /// this after showing the expired notice once).
+  void acknowledgeSignOutReason() => _lastSignOutReason = null;
+
+  Future<void> _end(SignOutReason reason) async {
+    _generation++;
+    _sessionToken = null;
+    _refreshToken = null;
+    _currentUser = null;
+    _status = AuthStatus.unauthenticated;
+    _lastSignOutReason = reason;
+    try {
+      await _deleteTokens();
+      await _secureStorage.delete(SecureStorageKeys.savedPassword);
+      await _secureStorage.delete(SecureStorageKeys.savedEmail);
+    } finally {
+      // Memory already says signed out: listeners (the router) must hear it
+      // even when storage fails.
+      notifyListeners();
+    }
+  }
+
+  Future<void> _deleteTokens() async {
+    await _secureStorage.delete(SecureStorageKeys.sessionToken);
+    await _secureStorage.delete(SecureStorageKeys.refreshToken);
+  }
+
+  /// Writes the in-memory session back to storage (or clears it when signed
+  /// out), after a stale write may have overwritten it.
+  Future<void> _persistCurrentTokens() async {
+    final token = _sessionToken;
+    if (!isAuthenticated || token == null) {
+      await _deleteTokens();
+      return;
+    }
+    final refresh = _refreshToken;
+    await _secureStorage.write(SecureStorageKeys.sessionToken, token);
+    if (refresh == null) {
+      await _secureStorage.delete(SecureStorageKeys.refreshToken);
+    } else {
+      await _secureStorage.write(SecureStorageKeys.refreshToken, refresh);
+    }
   }
 }

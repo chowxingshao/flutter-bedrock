@@ -155,5 +155,10 @@
   "unsavedChangesMessage": "You have unsaved changes. If you leave now, they will be lost.",
   "unsavedChangesDiscard": "Discard",
   "routeNotFoundTitle": "Page not found",
-  "routeNotFoundAction": "Go home"
+  "routeNotFoundAction": "Go home",
+  "loginSessionExpired": "Your session expired. Sign in again to continue.",
+  "commonDismiss": "Dismiss",
+  "settingsSignedInOffline": "Signed in. Your account details will load when you're back online.",
+  "settingsDevExpireAccess": "Dev: expire access token",
+  "settingsDevExpireSession": "Dev: expire whole session"
 }

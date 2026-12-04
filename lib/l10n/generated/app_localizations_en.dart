@@ -382,4 +382,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeNotFoundAction => 'Go home';
+
+  @override
+  String get loginSessionExpired =>
+      'Your session expired. Sign in again to continue.';
+
+  @override
+  String get commonDismiss => 'Dismiss';
+
+  @override
+  String get settingsSignedInOffline =>
+      'Signed in. Your account details will load when you\'re back online.';
+
+  @override
+  String get settingsDevExpireAccess => 'Dev: expire access token';
+
+  @override
+  String get settingsDevExpireSession => 'Dev: expire whole session';
 }

@@ -9,6 +9,8 @@ import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
+import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
+import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
 import 'package:flutter_bedrock/features/items/data/item_repository_impl.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
@@ -22,23 +24,27 @@ class _MockSecureStorage extends Mock implements SecureStorage {}
 
 /// Pumps the real [App] and router, then goes to [location]. Items come from
 /// the in-memory mock backend (Desk lamp, Notebook, Travel mug) unless
-/// [items] is given. The session starts signed out.
+/// [items] is given. The session starts signed out unless [session] is given
+/// (for example one already authenticated).
 Future<GoRouter> pumpRouter(
   WidgetTester tester,
   String location, {
   ItemRepository? items,
   bool authEnabled = false,
+  SessionManager? session,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = await KeyValueStore.create();
   final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
     ..httpClientAdapter = MockDioAdapter(MockBackend());
+  final sessionManager = session ?? SessionManager(_MockSecureStorage());
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         keyValueStoreProvider.overrideWithValue(store),
-        sessionManagerProvider.overrideWithValue(
-          SessionManager(_MockSecureStorage()),
+        sessionManagerProvider.overrideWithValue(sessionManager),
+        authRepositoryProvider.overrideWithValue(
+          DemoAuthRepository(BaseApi(dio), sessionManager),
         ),
         authEnabledProvider.overrideWithValue(authEnabled),
         itemsRepositoryProvider.overrideWithValue(

@@ -99,3 +99,26 @@ final repository = ref.read(itemsRepositoryProvider);
 ```
 
 **Convention:** checked in review.
+
+## Auth calls skip the refresh flow
+
+Sign-in, sign-out and a `SessionRefresher`'s own requests pass `BaseApi.skipRefresh` (and `BaseApi.skipAuth` where no bearer token should be sent). Otherwise a 401 from the refresh call waits for itself, and a failed sign-out triggers a refresh. The same applies to any endpoint whose 401 is a business answer rather than an expired session, such as re-authentication or a password/PIN check: without `skipRefresh` a wrong password would refresh and replay, and the second 401 would sign the user out. Generated-client auth calls bypass `BaseApi`, so pass the same header maps through their `headers:` parameter (`headers: {...BaseApi.skipAuth, ...BaseApi.skipRefresh}`).
+
+Incorrect:
+
+```dart
+await api.post('/auth/refresh', data: {'refreshToken': token}, parser: parse);
+```
+
+Correct:
+
+```dart
+await api.post(
+  '/auth/refresh',
+  headers: {...BaseApi.skipAuth, ...BaseApi.skipRefresh},
+  data: {'refreshToken': token},
+  parser: parse,
+);
+```
+
+**Convention:** checked in review.

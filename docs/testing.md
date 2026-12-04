@@ -18,7 +18,7 @@ The native tests cover Items creation, invalid submission, editing and deletion;
 
 ## Goldens
 
-`test/goldens/` holds pixel goldens for a few shared widgets in light and dark. They use flutter_test's FlutterTest font, a fixed size and DPR 1, and `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ. CI (Linux, the Flutter version pinned in `ci.yml`) is the reference. Single-line widgets render the same on Windows with an older Flutter. Wrapped text does not: the `AppEmptyState` images, taken from CI, fail on Windows with Flutter 3.41.6 (0.96 %). macOS has not been checked. After an intended visual change, regenerate them with the CI Flutter version:
+`test/goldens/` holds pixel goldens for a few shared widgets in light and dark. They use flutter_test's FlutterTest font, a fixed size and DPR 1, and `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ. CI (Linux, the Flutter version pinned in `ci.yml`) is the reference. Single-line widgets render the same on Windows with an older Flutter. Wrapped text does not: the `AppEmptyState` images, taken from CI, fail on Windows (with both Flutter 3.41.6 and 3.44.6, 0.96 %), so the difference is the OS's text rendering. macOS has not been checked. After an intended visual change, regenerate them with the CI Flutter version:
 
     flutter test --no-pub --update-goldens test/goldens
 
