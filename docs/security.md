@@ -24,7 +24,7 @@ Configuration comes from `--dart-define` values read in `lib/core/config/env.dar
 
 ## Local database
 
-The Drift database is off unless `ENABLE_DATABASE` is set. Every table is wiped when the session ends (sign-out or expiry). No encryption at rest is built in; see [local persistence](local-persistence.md#database-drift) for how to add it. Never cache secrets (tokens, passwords, payment data) in tables.
+The Drift database is on in dev and staging and off in prod and the example env (`ENABLE_DATABASE`). Every table is wiped when the session ends (sign-out or expiry). No encryption at rest is built in; see [local persistence](local-persistence.md#database-drift) for how to add it. Never cache secrets (tokens, passwords, payment data) in tables. Device backups: Android Auto Backup and iOS backups include the database file, while Keystore/Keychain tokens are not restored, so a restored device can start signed out with old cached rows. The template does not exclude the database from backup; apps with sensitive cached data should exclude it (Android `dataExtractionRules`/`fullBackupContent`, iOS excluded-from-backup file attribute), see [local persistence](local-persistence.md#database-drift).
 
 ## Navigation input
 

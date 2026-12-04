@@ -168,7 +168,7 @@ Downgrades are not supported: Drift throws, and the guide says so. There is no d
   3. Otherwise (no page, expired, or the hook returns `null`) fetch page 1 as today.
 - **`CachedItemRepository.list`**: on a page-1 success, saves the page through the DAO (subject to §4's generation check). Pages 2+ are network only and never cached.
 - **`loadMore`**: always the network; offline it fails with the existing load-more error row.
-- **`refresh()`** (pull-to-refresh and retry): sets a one-shot `_forceNetwork` flag before `invalidateSelf`, so `build()` skips the cache; a failed refresh shows the error state as today, and the next rebuild may show the cache again.
+- **`refresh()`** (pull-to-refresh and retry): sets a one-shot `_forceNetwork` flag before `invalidateSelf`, so `build()` skips the cache; a failed refresh of a list that was not showing cached data shows the error state as today (the next rebuild may show the cache again), while a failed refresh of a list that was showing cached data keeps those rows, with `cachedAt` and `revalidateError` set, instead of an error view.
 - **Reconnect**: the existing listener refreshes when `state.hasError`, and now also when `state.value?.revalidateError != null`.
 
 ### Detail (the reactive example)
@@ -195,7 +195,7 @@ Create, update and delete call the API as today. On success `CachedItemRepositor
 
 ### Hook
 
-`SessionManager.addSessionEndHook(Future<void> Function(SignOutReason) hook)` returns an unregister callback. `_end(reason)` clears memory and tokens as today, then awaits each hook in registration order, then notifies listeners in its existing `finally`. A hook that throws is logged by the caller's wrapper (`composeDatabase` wraps its hook in `try/catch` and logs through `AppLogger`) and never prevents the sign-out or the notification.
+`SessionManager.addSessionEndHook(Future<void> Function(SignOutReason) hook)` returns an unregister callback. `_end(reason)` clears memory, then awaits each hook in registration order, then deletes the stored tokens, then notifies listeners in a `finally`. The hooks run before the token deletes because the wipe hook persists the `wipePending` flag: if the app were killed after the deletes but before the hook, the next launch would have no token, no flag and the previous account's rows, and nothing would wipe them. Killed during the hook, the token and the flag survive and the next launch wipes. A hook that throws is logged by the caller's wrapper (`composeDatabase` wraps its hook in `try/catch` and logs through `AppLogger`) and never prevents the sign-out or the notification.
 
 ### Wipe
 
@@ -229,8 +229,8 @@ On the next launch `composeDatabase` sees a leftover flag (the app was killed mi
 | Migrations | generated v1→v2 test; v1 data survives; snapshot version equals `schemaVersion` |
 | `CachedItemRepository` | fresh / stale / expired; page-1 save; pages 2+ not saved; writes save or delete and clear list orders; 404 deletes the row; changed generation skips every write |
 | `PagedListController` | existing tests unchanged (default hook); cached page shown then replaced; background result dropped after `loadMore`; failure keeps rows and sets `revalidateError`; `refresh` bypasses the cache; reconnect refreshes after a failed background fetch |
-| `itemProvider` | cached row then fresh row; failure keeps the row and sets `itemCacheStatusProvider`; expired row not emitted; 404 ends in not found; database off behaves as today |
-| Session and composition | hooks run before listeners are notified; a throwing hook does not block sign-out; leftover `wipePending` wipes at compose; disabled database opens nothing |
+| `itemProvider` | cached row then fresh row; failure keeps the row and sets `revalidateError` on its `Cached<Item>`; expired row not emitted; 404 ends in not found; database off behaves as today |
+| Session and composition | hooks run before the token deletes and before listeners are notified; a throwing hook does not block sign-out; leftover `wipePending` wipes at compose; disabled database opens nothing |
 | Widgets | banner shown when stale and failed or offline, hidden when fresh; large-text layout |
 
 ### Integration (Android emulator)

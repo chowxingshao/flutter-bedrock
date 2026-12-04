@@ -150,6 +150,9 @@ MigrationStrategy get migration => MigrationStrategy(
       await m.createTable(schema.orderRecords);
     },
   ),
+  beforeOpen: (details) async {
+    await customStatement('PRAGMA foreign_keys = ON'); // keeps cascades on
+  },
 );
 // then run: dart run drift_dev make-migrations
 ```
