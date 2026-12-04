@@ -18,11 +18,11 @@ The native tests cover Items creation, invalid submission, editing and deletion;
 
 ## Goldens
 
-`test/goldens/` holds pixel goldens for a few shared widgets in light and dark. They use flutter_test's FlutterTest font, a fixed size and DPR 1, and `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ, so the same images pass on Windows, macOS and Linux. After an intended visual change, regenerate them on any OS:
+`test/goldens/` holds pixel goldens for a few shared widgets in light and dark. They use flutter_test's FlutterTest font, a fixed size and DPR 1, and `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ. CI (Linux, the Flutter version pinned in `ci.yml`) is the reference. Single-line widgets render the same on Windows with an older Flutter. Wrapped text does not: the `AppEmptyState` images, taken from CI, fail on Windows with Flutter 3.41.6 (0.96 %). macOS has not been checked. After an intended visual change, regenerate them with the CI Flutter version:
 
     flutter test --no-pub --update-goldens test/goldens
 
-On a CI mismatch, the job uploads a `golden-failures` artifact with the diff images. Do not raise the tolerance to make a failure pass. Golden images alone do not prove accessibility.
+On a CI mismatch, the job uploads a `golden-failures` artifact with the diff images; for a platform-only difference, commit its `*_testImage.png` files as the new goldens. Do not raise the tolerance to make a failure pass. Golden images alone do not prove accessibility.
 
 ## Coverage
 

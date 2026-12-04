@@ -167,12 +167,12 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - `PagedListController`'s reconnect guard is `state.hasError && !state.isLoading`.
   - Deferred: guarding `go()` with `GoRoute.onExit`; a parent page beneath a deep-linked detail; verifying links on a real domain and device; push-notification tap routing.
   - Merged to `main` locally (fast-forward, no PR) and pushed 2026-12-03. Main CI run 47012029870 passed guards, Analyze & test, Build Android and "Generators produce clean code", so the changed templates are verified.
-  - **Still unverified: the iOS build.** `ci.yml` runs Build iOS only on `pull_request`, so the push to `main` skipped it. The new `Info.plist` deep-link keys, `connectivity_plus` 7.3.1 via Swift packages and the first `flutter build ios` pbxproj diff are first built by the next PR (sub-project 4's). If that job fails, suspect this work first.
+  - **iOS build verified on 2026-12-03.** `ci.yml` runs Build iOS only on `pull_request`, so the push to `main` skipped it. Sub-project 4's PR (#4, runs 47081721938 and 47083801369) built the new `Info.plist` deep-link keys, `connectivity_plus` 7.3.1 via Swift packages and the pbxproj without changes.
 - **Sub-project 4 (2026-12-03):**
   - **Hooks.** `.githooks/` shims → `tool/hooks.dart`; install with `dart run tool/install_hooks.dart` (`core.hooksPath`). Pre-commit: staged-file format, `dart analyze --fatal-infos --fatal-warnings`, four guards; skipped for docs-only commits; `BEDROCK_SKIP_HOOKS=1` or `--no-verify` bypass. On the local Flutter 3.41 the analyze step fails on the known `unnecessary_import` info, so hooks are only practical after upgrading to 3.44.6.
   - **Rulebook.** `docs/rules/*.md`; `tool/check_rulebook.dart` + `test/tool/docs_rulebook_test.dart`. Renaming a guard test case now requires updating the rule page that cites it.
   - **Coverage floor** 75 % of handwritten lines (`tool/check_coverage.dart`, `--min` in `ci.yml`); measured 78.0 % on 2026-12-03.
-  - **Goldens** in `test/goldens/` with a folder-scoped 0.5 % tolerant comparator; CI uploads `golden-failures` on mismatch. First CI run pending (PR not yet opened).
+  - **Goldens** in `test/goldens/` with a folder-scoped 0.5 % tolerant comparator; CI uploads `golden-failures` on mismatch. The first CI run (PR #4) passed 8 of 10 on Linux without regeneration. Both `AppEmptyState` images, the only golden with wrapped text, differed by 0.96 % (text about 1 px lower), so they were replaced with the CI render; the tolerance stays 0.5 %. These two now fail on the local Windows Flutter 3.41.6. Whether the cause is the OS or the Flutter version is unknown until local Flutter is upgraded to 3.44.6.
   - **Token guard** now also covers `fontSize`, icon `size`/`iconSize` and `duration`-family parameters.
   - **ARB.** Unused-key test added; 38 keys removed.
   - Deferred: commit-message linting on CI; goldens for whole screens; a pre-push test hook.
