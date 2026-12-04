@@ -45,27 +45,36 @@ Out of scope: proactive/expiry-based refresh, refresh-token reuse detection beyo
   - `sessionToken` keeps its name and remains the access token.
 - **`AuthInterceptor` (changed)** — logic unchanged; the extension-point doc comment is replaced by a pointer to `SessionRefreshInterceptor`.
 - **`buildDio` (changed)** — takes `SessionRefreshBridge`; chain `Auth → SessionRefresh → Retry → Error → Logging`; doc comment updated.
-- **`BaseApi` (changed)** — `static Map<String, dynamic> get skipRefresh` (extra flag `bedrock.skipRefresh`), usable with `skipAuth`.
+- **`BaseApi` (changed)** — `static Map<String, dynamic> get skipRefresh` → header `x-skip-refresh`, which the refresh interceptor consumes into the extra flag `bedrock.skipRefresh` (the same pattern as `skipAuth`), combinable as `{...BaseApi.skipAuth, ...BaseApi.skipRefresh}`.
+- **`ErrorInterceptor` (changed)** — keeps an `AppException` already attached to the `DioException` instead of re-mapping it, so a 401 whose refresh failed offline reaches the caller as `NetworkException`.
+- **`authStatusProvider` (new, `core/session/`)** — exposes `SessionManager.status` to widgets. "Signed in" is decided from it, never from `currentUser != null`.
 
 ### Auth feature (`lib/features/auth/`)
 
+- **`AuthRepository` (changed)** — gains `FutureResult<CurrentUser> loadCurrentUser()` (GET `/auth/me`, then `setCurrentUser`), used by `restore()` and the reconnect loader.
 - **`DemoAuthRepository` (changed)** — also `implements SessionRefresher`.
   - `signIn` stores `token` and `refreshToken` via `markAuthenticated`.
   - `refresh()` — POST `/auth/refresh` `{refreshToken}` with `skipAuth` + `skipRefresh`; success → `updateTokens`; failure → throws the `AppException`; no stored refresh token → throws `UnauthorizedException`.
   - `restore()` — section 3.
+  - `signIn()` — POST `/auth/login` with `skipAuth` + `skipRefresh`.
   - `signOut()` — POST `/auth/logout` with `skipRefresh`, then `session.signOut()` whatever the result.
-- **Reconnect user loader (new, `features/auth/data/`)** — a provider that, while auth is enabled, listens to `onlineStatusProvider` and the app lifecycle; on an offline→online transition or an `AppLifecycleState.resumed`, with `status == authenticated` and `currentUser == null` and no load already running, calls `/auth/me` once and `setCurrentUser` on success. (Resume covers a cold start that was online but got a 5xx, which never sees an offline→online transition.) Watched from the app shell so it lives for the app's lifetime only when auth is enabled.
-- **Login screen** — reads `lastSignOutReason`; on `expired` shows a localized notice using a shared widget from `lib/shared/widgets`.
+- **Reconnect user loader (new, `features/auth/data/`)** — a provider that, while auth is enabled, listens to `onlineStatusProvider` and the app lifecycle; on an offline→online transition or an `AppLifecycleState.resumed`, with `status == authenticated` and `currentUser == null` and no load already running, calls `/auth/me` once and `setCurrentUser` on success. (Resume covers a cold start that was online but got a 5xx, which never sees an offline→online transition.) Watched from the app root (`App.build`) only when auth is enabled.
+- **Login screen** — in `initState` reads `lastSignOutReason`; on `expired` shows a localized notice (`AppBanner` with a Dismiss action), then calls `acknowledgeSignOutReason()` so it shows once.
+- **Router** — `bedrockRedirect` gains `sessionExpired`: while `lastSignOutReason == expired`, any page except `/login` redirects to `/login?from=<page>`. Route policies alone would not do it, because most pages are public, so an expiry on Home would otherwise leave the user where they were with no explanation. A manual sign-out keeps today's behaviour (only protected pages redirect).
+- **Settings** — the sign-in/sign-out button follows `authStatusProvider`; while signed in with an unknown user it shows "Signed in. Your account details will load when you're back online."; it reads `authEnabledProvider` instead of `Env` directly.
 
 ### Composition
 
-- `lib/bootstrap.dart` (where `restore()` already runs when auth is enabled in mock mode): construct the repository once, register it in GetIt as `AuthRepository`, `register` it on the bridge, then `restore()`. With auth disabled nothing is constructed or registered, so a 401 passes through as today.
-- `authRepositoryProvider` returns that GetIt instance instead of constructing a second one.
+- New `lib/app/composition/auth_composition.dart`: `composeAuth({authEnabled, restoreSession, api, session, bridge})` constructs `DemoAuthRepository`, registers it on the bridge, then restores (when `restoreSession`). With auth disabled it returns `null` and nothing is constructed or registered, so a 401 passes through as today.
+- `lib/bootstrap.dart` calls it (restoring in mock mode, as today) and passes the instance to `ProviderScope(overrides: [authRepositoryProvider.overrideWithValue(...)])`, so the app and the bridge share one repository without GetIt reaching into the feature. The integration test's launch helper uses the same function.
+- In mock mode bootstrap registers the `MockBackend` instance in GetIt; `lib/demo/mock_backend_provider.dart` exposes it (or `null`) to the Settings dev actions.
 
 ### Demo backend (`lib/demo/mock_backend.dart`)
 
 - Login returns `{token, refreshToken, user}`.
+- Tokens are self-describing (`<account>.<a|r>.<issuedMillis>.<serial>`), so a session stored on the device survives an app restart although the backend lives in memory. Demo only.
 - Access tokens expire 2 minutes after issue, measured on an injectable clock (tests pass their own).
+- With `requireAuth`, a request presenting a dead access token gets 401 `SESSION_EXPIRED` on any route (a read with no token stays public); `/auth/logout` with a dead token gets 401.
 - `POST /auth/refresh` with a valid, unused refresh token returns a new pair and invalidates the old refresh token; otherwise 401 `REFRESH_INVALID`.
 - Refresh tokens expire after 7 days.
 - Expired access token on any protected route → 401 `SESSION_EXPIRED`.
@@ -96,7 +105,7 @@ New keys in `app_en.arb`, `app_ms.arb`, `app_zh.arb`: the expired-session notice
    - `data is Stream` → not replayable: pass the original 401 on (session kept; the caller may retry).
 5. Replay with `dio.fetch(options)` carrying `refreshRetried: true`. The replay re-enters the whole chain (new token attached, `Retry`/`Error`/logging apply once). Success → `handler.resolve`; `DioException` → `handler.reject(e)` without calling following interceptors, as `RetryInterceptor` does.
 
-**Expiry.** `expireSession()` notifies listeners; the router's existing `refreshListenable` redirect sends the user to `/login?from=<current>`; the login screen shows the notice; signing in returns to `from` through `safeReturnPath`.
+**Expiry.** `expireSession()` sets `lastSignOutReason = expired` and notifies listeners; the router's `refreshListenable` re-runs `bedrockRedirect`, whose `sessionExpired` rule sends the user to `/login?from=<current>` from any page; the login screen shows the notice and acknowledges it (so Back does not loop); signing in returns to `from` through `safeReturnPath`.
 
 **Cold start.** `restore()` loads both tokens; `/auth/me` runs through the same chain, so an access token that expired while the app was closed is refreshed and replayed.
 
@@ -127,7 +136,7 @@ Through `AppLogger` (which redacts): `debug` "retrying after refreshing the sess
 - refused (the interceptor already called `expireSession()`, or `/auth/me` returns a non-transient error) → ensure `expireSession()`, `Failure`;
 - transient (classification above) → keep tokens and `authenticated` status, `currentUser` stays `null`, `Failure(error)`.
 
-With `currentUser == null`, `RoleGate` shows nothing role-gated and route policy treats the user as having no permissions until the reconnect loader fills it in. Every reader of `currentUserProvider`/`currentUser` (`settings_screen.dart`, `role_gate.dart`, `app_router.dart`) is checked for a sensible null state; the Settings header shows a "details unavailable offline" state.
+With `currentUser == null`, `RoleGate` shows nothing role-gated and route policy treats the user as having no permissions until the reconnect loader fills it in. Every reader of `currentUserProvider`/`currentUser` (`settings_screen.dart`, `role_gate.dart`, `app_router.dart`) is checked for a sensible null state. `settings_screen.dart` used `user == null` to mean "signed out"; it switches to `authStatusProvider` and shows the offline text instead.
 
 ## 4. Testing
 
@@ -148,8 +157,9 @@ Unit tests drive the real `buildDio` chain over a fake `HttpClientAdapter`, as `
 - **`test/core/session/session_manager_test.dart`** — refresh token loaded/cleared; `updateTokens` and `setCurrentUser` are no-ops when not authenticated; `lastSignOutReason` is `expired` only after `expireSession()` and `user` after `signOut()`; `expireSession()` twice notifies once.
 - **`test/features/auth/auth_repository_test.dart`** (mock backend with an injected clock) — login stores both tokens; `refresh()` rotates and the old refresh token is refused; an expired access token at restore is refreshed transparently; a transient failure at restore keeps the session with `currentUser == null`; a refused refresh at restore expires; logout with an expired access token does not refresh.
 - **Reconnect loader test** — offline restore, then online → `/auth/me` once, user filled; a 5xx restore, then app resume → `/auth/me` once; a further reconnect or resume after success makes no call; overlapping triggers start one load; nothing runs with auth disabled.
-- **Widget tests** — login notice after expiry, none after manual sign-out; Settings header null-user state at text scale 2.
-- **Router test** — expiry redirects to `/login?from=<page>`; signing in returns there.
+- **Widget tests** — login notice after expiry (shown once, dismissible), none after manual sign-out; Settings signed-in-without-user state at text scale 2; dev actions only on mocks.
+- **Router tests** — `bedrockRedirect` with `sessionExpired`; an expiry on a public page (Home) lands on `/login?from=<page>` with the notice; a manual sign-out on a public page stays put.
+- **`ErrorInterceptor` test** — an attached `AppException` is kept.
 - **`test/core/network/generated_client_test.dart`** — a `BedrockApi` 401 is refreshed and replayed through the shared `Dio`.
 - **Integration (`integration_test/`)** — with the dev action: expire the access token, keep using the app without seeing login; expire both tokens, see login with the notice. Needs a device or emulator; report honestly if unavailable.
 
