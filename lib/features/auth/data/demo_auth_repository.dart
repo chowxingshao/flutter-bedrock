@@ -51,6 +51,9 @@ class DemoAuthRepository implements AuthRepository, SessionRefresher {
 
   @override
   Future<void> refresh() async {
+    // Captured first: tokens that arrive after a sign-out or another sign-in
+    // belong to the earlier session and are dropped by updateTokens.
+    final generation = session.generation;
     final refreshToken = session.refreshToken;
     if (refreshToken == null) {
       throw const UnauthorizedException('No refresh token is stored.');
@@ -64,6 +67,7 @@ class DemoAuthRepository implements AuthRepository, SessionRefresher {
     switch (result) {
       case Success(:final value):
         await session.updateTokens(
+          generation: generation,
           sessionToken: value['token']! as String,
           refreshToken: value['refreshToken'] as String?,
         );

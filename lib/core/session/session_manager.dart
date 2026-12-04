@@ -45,8 +45,16 @@ class SessionManager extends ChangeNotifier {
   String? _refreshToken;
   CurrentUser? _currentUser;
   SignOutReason? _lastSignOutReason;
+  int _generation = 0;
 
   AuthStatus get status => _status;
+
+  /// Identifies the current session: it changes on every sign-in and every
+  /// sign-out or expiry. Capture it before starting work for a session (a
+  /// refresh, a request) and compare it afterwards: a different value means
+  /// the work belongs to an earlier session and must not touch this one.
+  int get generation => _generation;
+
   bool get isAuthenticated => _status == AuthStatus.authenticated;
 
   /// The access token, sent as `Authorization: Bearer <sessionToken>`.
@@ -78,6 +86,7 @@ class SessionManager extends ChangeNotifier {
     String? refreshToken,
     CurrentUser? user,
   }) async {
+    _generation++;
     _sessionToken = sessionToken;
     _refreshToken = refreshToken;
     _currentUser = user;
@@ -93,22 +102,27 @@ class SessionManager extends ChangeNotifier {
   }
 
   /// Replaces the tokens after a refresh. Does not change [status] or
-  /// [currentUser] and does not notify. Does nothing unless authenticated, so
-  /// a sign-out that lands during a refresh is not undone.
+  /// [currentUser] and does not notify.
+  ///
+  /// [generation] is the [generation] captured before the refresh started.
+  /// Does nothing unless authenticated and still in that session, so a
+  /// sign-out (or a sign-out and a new sign-in) that lands during a refresh is
+  /// not undone and another account's tokens are never overwritten.
   Future<void> updateTokens({
+    required int generation,
     required String sessionToken,
     String? refreshToken,
   }) async {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || generation != _generation) return;
     _sessionToken = sessionToken;
     if (refreshToken != null) _refreshToken = refreshToken;
     await _secureStorage.write(SecureStorageKeys.sessionToken, sessionToken);
     if (refreshToken != null) {
       await _secureStorage.write(SecureStorageKeys.refreshToken, refreshToken);
     }
-    // A sign-out may have run while the writes were pending; make sure the
-    // writes did not put the tokens back.
-    if (!isAuthenticated) await _deleteTokens();
+    // The session may have ended (or another begun) while the writes were
+    // pending; make sure they did not overwrite what it stored.
+    if (generation != _generation) await _persistCurrentTokens();
   }
 
   /// Fills in the user once it is known (for example after reconnecting).
@@ -120,11 +134,21 @@ class SessionManager extends ChangeNotifier {
   }
 
   /// Re-reads the persisted tokens into memory (after resume, in case a
-  /// background isolate rotated them). Doesn't change [status].
+  /// background isolate rotated them). Doesn't change [status]. Keeps memory
+  /// as it is when the session or its tokens changed while reading (a refresh
+  /// landed meanwhile), so a rotation is never undone.
   Future<void> reload() async {
+    final generation = _generation;
+    final sessionBefore = _sessionToken;
+    final refreshBefore = _refreshToken;
     final token = await _secureStorage.read(SecureStorageKeys.sessionToken);
-    if (token != null) _sessionToken = token;
     final refresh = await _secureStorage.read(SecureStorageKeys.refreshToken);
+    if (generation != _generation ||
+        sessionBefore != _sessionToken ||
+        refreshBefore != _refreshToken) {
+      return;
+    }
+    if (token != null) _sessionToken = token;
     if (refresh != null) _refreshToken = refresh;
   }
 
@@ -143,19 +167,42 @@ class SessionManager extends ChangeNotifier {
   void acknowledgeSignOutReason() => _lastSignOutReason = null;
 
   Future<void> _end(SignOutReason reason) async {
+    _generation++;
     _sessionToken = null;
     _refreshToken = null;
     _currentUser = null;
     _status = AuthStatus.unauthenticated;
     _lastSignOutReason = reason;
-    await _deleteTokens();
-    await _secureStorage.delete(SecureStorageKeys.savedPassword);
-    await _secureStorage.delete(SecureStorageKeys.savedEmail);
-    notifyListeners();
+    try {
+      await _deleteTokens();
+      await _secureStorage.delete(SecureStorageKeys.savedPassword);
+      await _secureStorage.delete(SecureStorageKeys.savedEmail);
+    } finally {
+      // Memory already says signed out: listeners (the router) must hear it
+      // even when storage fails.
+      notifyListeners();
+    }
   }
 
   Future<void> _deleteTokens() async {
     await _secureStorage.delete(SecureStorageKeys.sessionToken);
     await _secureStorage.delete(SecureStorageKeys.refreshToken);
+  }
+
+  /// Writes the in-memory session back to storage (or clears it when signed
+  /// out), after a stale write may have overwritten it.
+  Future<void> _persistCurrentTokens() async {
+    final token = _sessionToken;
+    if (!isAuthenticated || token == null) {
+      await _deleteTokens();
+      return;
+    }
+    final refresh = _refreshToken;
+    await _secureStorage.write(SecureStorageKeys.sessionToken, token);
+    if (refresh == null) {
+      await _secureStorage.delete(SecureStorageKeys.refreshToken);
+    } else {
+      await _secureStorage.write(SecureStorageKeys.refreshToken, refresh);
+    }
   }
 }

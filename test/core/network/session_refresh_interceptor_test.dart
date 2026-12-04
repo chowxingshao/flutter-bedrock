@@ -74,11 +74,17 @@ class _Refresher implements SessionRefresher {
   @override
   Future<void> refresh() async {
     calls++;
+    final generation = session.generation;
+    final issued = token;
     if (gate != null) await gate!.future;
     // The test deliberately throws non-Exception objects too.
     // ignore: only_throw_errors
     if (error != null) throw error!;
-    await session.updateTokens(sessionToken: token, refreshToken: 'r-new');
+    await session.updateTokens(
+      generation: generation,
+      sessionToken: issued,
+      refreshToken: 'r-$issued',
+    );
   }
 }
 
@@ -277,6 +283,89 @@ void main() {
     expect(h.session.sessionToken, isNull);
     expect(h.adapter.authHeaders, hasLength(1));
   });
+
+  test(
+    'a refresh that resolves after another sign-in changes nothing',
+    () async {
+      final h = await _Harness.create();
+      h.refresher.gate = Completer<void>();
+      final pending = h.get('/a');
+      await pumpEventQueue();
+
+      await h.session.signOut();
+      await h.session.markAuthenticated(sessionToken: 'b', refreshToken: 'r-b');
+      h.refresher.gate!.complete();
+
+      expect((await pending).errorOrNull, isA<UnauthorizedException>());
+      expect(h.session.sessionToken, 'b');
+      expect(h.session.refreshToken, 'r-b');
+      expect(h.session.isAuthenticated, isTrue);
+      // /a was sent once with the old token and never replayed as 'b'.
+      expect(h.adapter.authHeaders, ['Bearer old']);
+    },
+  );
+
+  test(
+    'a 401 from an earlier session neither refreshes nor replays',
+    () async {
+      final h = await _Harness.create();
+      final late401 = Completer<void>();
+      h.adapter.holds['/a'] = late401;
+      final pending = h.get('/a');
+      await pumpEventQueue();
+
+      await h.session.signOut();
+      await h.session.markAuthenticated(sessionToken: 'b', refreshToken: 'r-b');
+      late401.complete();
+
+      expect((await pending).errorOrNull, isA<UnauthorizedException>());
+      expect(h.refresher.calls, 0);
+      expect(h.session.sessionToken, 'b');
+      expect(h.adapter.authHeaders, ['Bearer old']);
+    },
+  );
+
+  test(
+    'a refused refresh from an earlier session does not expire the new one',
+    () async {
+      final h = await _Harness.create();
+      h.refresher.gate = Completer<void>();
+      h.refresher.error = const UnauthorizedException('revoked at logout');
+      final pending = h.get('/a');
+      await pumpEventQueue();
+
+      await h.session.signOut();
+      await h.session.markAuthenticated(sessionToken: 'b', refreshToken: 'r-b');
+      h.refresher.gate!.complete();
+
+      expect((await pending).errorOrNull, isA<UnauthorizedException>());
+      expect(h.session.isAuthenticated, isTrue);
+      expect(h.session.sessionToken, 'b');
+    },
+  );
+
+  test(
+    "a new session's 401 does not wait for the previous session's refresh",
+    () async {
+      final h = await _Harness.create();
+      final oldGate = h.refresher.gate = Completer<void>();
+      final a = h.get('/a');
+      await pumpEventQueue();
+
+      await h.session.signOut();
+      await h.session.markAuthenticated(sessionToken: 'b', refreshToken: 'r-b');
+      h.refresher.gate = null;
+      // 'b' is refused, so /b needs its own refresh.
+      final b = await h.get('/b');
+      oldGate.complete();
+
+      expect(b.isSuccess, isTrue);
+      expect((await a).errorOrNull, isA<UnauthorizedException>());
+      expect(h.refresher.calls, 2);
+      expect(h.session.sessionToken, 'new');
+      expect(h.session.isAuthenticated, isTrue);
+    },
+  );
 
   test('a caller that cancels while waiting is not replayed', () async {
     final h = await _Harness.create();

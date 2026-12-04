@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show HttpException;
 import 'dart:typed_data';
 
@@ -55,13 +56,36 @@ class _DroppingAdapter implements HttpClientAdapter {
   void close({bool force = false}) => inner.close(force: force);
 }
 
+/// Delivers the reply for a path in [holds] only once its completer
+/// completes (the backend has already handled the request).
+class _HoldingAdapter implements HttpClientAdapter {
+  _HoldingAdapter(this.inner);
+  final HttpClientAdapter inner;
+  final holds = <String, Completer<void>>{};
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final reply = await inner.fetch(options, requestStream, cancelFuture);
+    await holds.remove(options.path)?.future;
+    return reply;
+  }
+
+  @override
+  void close({bool force = false}) => inner.close(force: force);
+}
+
 class _Fixture {
   _Fixture({DateTime? start}) : now = start ?? DateTime.utc(2026, 12, 4, 9) {
     backend = MockBackend(clock: () => now, requireAuth: true);
     adapter = MockDioAdapter(backend);
+    transport = _HoldingAdapter(adapter);
     session = SessionManager(storage);
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
-      ..httpClientAdapter = adapter;
+      ..httpClientAdapter = transport;
     dio.interceptors.addAll(
       buildInterceptors(
         dio: dio,
@@ -83,6 +107,7 @@ class _Fixture {
   final bridge = SessionRefreshBridge();
   late final MockBackend backend;
   late final MockDioAdapter adapter;
+  late final _HoldingAdapter transport;
   late final SessionManager session;
   late final BaseApi api;
   late final DemoAuthRepository repo;
@@ -215,6 +240,32 @@ void main() {
     expect(f.storage.values[SecureStorageKeys.sessionToken], isNull);
     expect(f.storage.values[SecureStorageKeys.refreshToken], isNull);
   });
+
+  test(
+    "an admin refresh resolving after the viewer signs in keeps the viewer's tokens",
+    () async {
+      final f = _Fixture();
+      await f.repo.signIn('admin@example.com', 'demo1234');
+      final hold = Completer<void>();
+      f.transport.holds['/auth/refresh'] = hold;
+      final adminRefresh = f.repo.refresh();
+      await pumpEventQueue();
+
+      await f.repo.signOut();
+      await f.repo.signIn('viewer@example.com', 'demo1234');
+      final viewerAccess = f.session.sessionToken;
+      final viewerRefresh = f.session.refreshToken;
+      hold.complete();
+      await adminRefresh;
+
+      expect(f.session.sessionToken, viewerAccess);
+      expect(f.session.refreshToken, viewerRefresh);
+      expect(f.storage.values[SecureStorageKeys.sessionToken], viewerAccess);
+      expect(f.storage.values[SecureStorageKeys.refreshToken], viewerRefresh);
+      final me = await f.repo.loadCurrentUser();
+      expect(me.valueOrNull!.email, 'viewer@example.com');
+    },
+  );
 
   test('logout with an expired access token does not refresh', () async {
     final f = _Fixture();

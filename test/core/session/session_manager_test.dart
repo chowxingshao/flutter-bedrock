@@ -112,7 +112,11 @@ void main() {
       var notified = 0;
       session.addListener(() => notified++);
 
-      await session.updateTokens(sessionToken: 'a2', refreshToken: 'r2');
+      await session.updateTokens(
+        generation: session.generation,
+        sessionToken: 'a2',
+        refreshToken: 'r2',
+      );
 
       expect(session.sessionToken, 'a2');
       expect(session.refreshToken, 'r2');
@@ -125,7 +129,11 @@ void main() {
       await session.signOut();
       clearInteractions(storage);
 
-      await session.updateTokens(sessionToken: 'a2', refreshToken: 'r2');
+      await session.updateTokens(
+        generation: session.generation,
+        sessionToken: 'a2',
+        refreshToken: 'r2',
+      );
 
       expect(session.sessionToken, isNull);
       verifyNever(() => storage.write(any(), any()));
@@ -139,6 +147,7 @@ void main() {
       ).thenAnswer((_) => gate.future);
 
       final update = session.updateTokens(
+        generation: session.generation,
         sessionToken: 'a2',
         refreshToken: 'r2',
       );
@@ -149,6 +158,78 @@ void main() {
       expect(session.sessionToken, isNull);
       verify(() => storage.delete(SecureStorageKeys.sessionToken)).called(2);
     });
+  });
+
+  group('generation', () {
+    test('changes on sign-in and when the session ends', () async {
+      final initial = session.generation;
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      final signedIn = session.generation;
+      expect(signedIn, isNot(initial));
+
+      await session.expireSession();
+      final expired = session.generation;
+      expect(expired, isNot(signedIn));
+
+      await session.markAuthenticated(sessionToken: 'b', refreshToken: 'rb');
+      final again = session.generation;
+      expect(again, isNot(expired));
+
+      await session.signOut();
+      expect(session.generation, isNot(again));
+    });
+
+    test('updateTokens from an earlier session is a no-op', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      final first = session.generation;
+      await session.signOut();
+      await session.markAuthenticated(sessionToken: 'b', refreshToken: 'rb');
+      clearInteractions(storage);
+
+      await session.updateTokens(
+        generation: first,
+        sessionToken: 'a2',
+        refreshToken: 'r2',
+      );
+
+      expect(session.sessionToken, 'b');
+      expect(session.refreshToken, 'rb');
+      verifyNever(() => storage.write(any(), any()));
+    });
+
+    test(
+      'a sign-in during updateTokens leaves the new tokens stored',
+      () async {
+        final stored = <String, String>{};
+        when(() => storage.write(any(), any())).thenAnswer((call) async {
+          stored[call.positionalArguments[0] as String] =
+              call.positionalArguments[1] as String;
+        });
+        await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+        final gate = Completer<void>();
+        when(
+          () => storage.write(SecureStorageKeys.sessionToken, 'a2'),
+        ).thenAnswer((_) async {
+          await gate.future;
+          stored[SecureStorageKeys.sessionToken] = 'a2';
+        });
+
+        final update = session.updateTokens(
+          generation: session.generation,
+          sessionToken: 'a2',
+          refreshToken: 'r2',
+        );
+        await session.signOut();
+        await session.markAuthenticated(sessionToken: 'b', refreshToken: 'rb');
+        gate.complete();
+        await update;
+
+        expect(session.sessionToken, 'b');
+        expect(session.refreshToken, 'rb');
+        expect(stored[SecureStorageKeys.sessionToken], 'b');
+        expect(stored[SecureStorageKeys.refreshToken], 'rb');
+      },
+    );
   });
 
   group('ending a session', () {
@@ -181,6 +262,18 @@ void main() {
 
       expect(session.lastSignOutReason, SignOutReason.user);
       expect(session.refreshToken, isNull);
+    });
+
+    test('a failing storage delete still notifies listeners', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      when(() => storage.delete(any())).thenThrow(StateError('disk full'));
+      var notified = 0;
+      session.addListener(() => notified++);
+
+      await expectLater(session.expireSession(), throwsStateError);
+
+      expect(session.isAuthenticated, isFalse);
+      expect(notified, 1);
     });
 
     test('acknowledgeSignOutReason clears the reason', () async {
@@ -225,6 +318,29 @@ void main() {
     await session.reload();
 
     expect(session.refreshToken, 'r-new');
+  });
+
+  test('a refresh landing during reload() is not undone', () async {
+    await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+    final read = Completer<String?>();
+    when(
+      () => storage.read(SecureStorageKeys.sessionToken),
+    ).thenAnswer((_) => read.future);
+    when(
+      () => storage.read(SecureStorageKeys.refreshToken),
+    ).thenAnswer((_) async => 'r');
+
+    final reload = session.reload();
+    await session.updateTokens(
+      generation: session.generation,
+      sessionToken: 'a2',
+      refreshToken: 'r2',
+    );
+    read.complete('a');
+    await reload;
+
+    expect(session.sessionToken, 'a2');
+    expect(session.refreshToken, 'r2');
   });
 
   test('authStatusProvider follows the session', () async {

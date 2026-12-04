@@ -37,9 +37,11 @@ Out of scope: proactive/expiry-based refresh, refresh-token reuse detection beyo
 - **`SessionManager` (changed)**
   - `String? refreshToken`, persisted under `SecureStorageKeys.refreshToken` (`flutter_bedrock.refresh_token`), loaded by `restore()`.
   - `markAuthenticated({required sessionToken, String? refreshToken, CurrentUser? user})`.
-  - `updateTokens({required String sessionToken, String? refreshToken})` — writes memory and secure storage; does not change `status` or `currentUser`; no-op unless `status == authenticated`.
+  - `int generation` — identifies the session; incremented by `markAuthenticated` and by every sign-out/expiry. Work for a session (a refresh, a request) captures it first and compares it afterwards.
+  - `updateTokens({required int generation, required String sessionToken, String? refreshToken})` — writes memory and secure storage; does not change `status` or `currentUser`; no-op unless `status == authenticated` and `generation` is still the current one (so a refresh that resolves after a sign-out, or after another account signs in, writes nothing). If the session changes while its writes are pending, the current session's tokens (or none) are written back.
+  - `reload()` — re-reads both tokens (after resume); captures `generation` and the in-memory tokens first and assigns only if all are unchanged when the reads return, so a rotation that landed meanwhile is never undone.
   - `setCurrentUser(CurrentUser user)` — no token or status change; no-op unless authenticated.
-  - `expireSession()` — clears like `signOut()` and sets `lastSignOutReason = SignOutReason.expired`; no-op unless authenticated (so concurrent failures expire once).
+  - `expireSession()` — clears like `signOut()` and sets `lastSignOutReason = SignOutReason.expired`; no-op unless authenticated (so concurrent failures expire once). Listeners are notified in a `finally`, so a failing storage delete still reaches the router.
   - `signOut()` clears both tokens and sets `lastSignOutReason = SignOutReason.user`.
   - `SignOutReason? lastSignOutReason`, cleared by `markAuthenticated`. Kept in memory only.
   - `sessionToken` keeps its name and remains the access token.
@@ -54,7 +56,7 @@ Out of scope: proactive/expiry-based refresh, refresh-token reuse detection beyo
 - **`AuthRepository` (changed)** — gains `FutureResult<CurrentUser> loadCurrentUser()` (GET `/auth/me`, then `setCurrentUser`), used by `restore()` and the reconnect loader.
 - **`DemoAuthRepository` (changed)** — also `implements SessionRefresher`.
   - `signIn` stores `token` and `refreshToken` via `markAuthenticated`.
-  - `refresh()` — POST `/auth/refresh` `{refreshToken}` with `skipAuth` + `skipRefresh`; success → `updateTokens`; failure → throws the `AppException`; no stored refresh token → throws `UnauthorizedException`.
+  - `refresh()` — captures `session.generation`, then POST `/auth/refresh` `{refreshToken}` with `skipAuth` + `skipRefresh`; success → `updateTokens(generation: <captured>, ...)`; failure → throws the `AppException`; no stored refresh token → throws `UnauthorizedException`.
   - `restore()` — section 3.
   - `signIn()` — POST `/auth/login` with `skipAuth` + `skipRefresh`.
   - `signOut()` — POST `/auth/logout` with `skipRefresh`, then `session.signOut()` whatever the result.
@@ -91,15 +93,16 @@ New keys in `app_en.arb`, `app_ms.arb`, `app_zh.arb`: the expired-session notice
 
 ## 2. Data flow
 
-**Request.** `Auth` attaches `Bearer <access>`. `SessionRefresh.onRequest` sets `extra['bedrock.refreshEpoch'] = epoch` on every pass (including retries), so the stamp matches the token actually sent.
+**Request.** `Auth` attaches `Bearer <access>`. `SessionRefresh.onRequest` sets `extra['bedrock.refreshEpoch'] = epoch` and `extra['bedrock.sessionGeneration'] = session.generation` on every pass (including retries), so the stamps match the token actually sent.
 
 **401 response.** `SessionRefresh.onError` passes the error on unchanged when the status is not 401, the request has `skipRefresh` or `skipAuth`, `bridge.current` is null, or the session is not authenticated. Otherwise:
 
+0. `extra['bedrock.sessionGeneration']` differs from `session.generation` → the request belongs to an earlier session (sign-out, or sign-out and another sign-in, since): pass the 401 on unchanged; no refresh, replay or expiry.
 1. `extra['bedrock.refreshRetried'] == true` → still unauthorised after refreshing: `expireSession()`, pass the 401 on.
 2. Request epoch < current epoch → a refresh finished after this request was sent: go to step 4.
-3. `_inFlight ??= refresher.refresh()` → on success `epoch += 1`; `_inFlight = null` when it settles. All 401s that arrive meanwhile await the same `Future`. The refresh is not tied to any request's `CancelToken`.
+3. Await the refresh in flight for this generation, or start one → on success `epoch += 1` (only if the generation is unchanged); `_inFlight = null` when it settles. All 401s of the same session that arrive meanwhile await the same `Future`; a refresh started for an earlier session is not awaited. A failed refresh whose session has since ended expires nothing. The refresh is not tied to any request's `CancelToken`.
 4. Before replaying:
-   - the session is no longer authenticated → pass the original 401 on;
+   - the session is no longer authenticated, or its generation changed → pass the original 401 on;
    - the caller's `CancelToken` is cancelled → reject with `DioException.requestCancelled`;
    - `data is FormData` → replay with `data.clone()`;
    - `data is Stream` → not replayable: pass the original 401 on (session kept; the caller may retry).
