@@ -150,4 +150,46 @@ void main() {
     await tap(tester, find.text('New item'));
     expect(find.text('Save'), findsOneWidget);
   });
+  testWidgets('an expired access token is renewed without leaving the page', (
+    tester,
+  ) async {
+    await launch(tester, auth: true);
+    await tap(tester, find.text('New item'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'demo1234');
+    await tap(tester, find.text('Sign in'));
+    expect(find.text('Save'), findsOneWidget);
+
+    getIt<MockBackend>().expireAccessTokens();
+    await tester.enterText(find.byType(TextFormField).first, 'Renewed lamp');
+    await tap(tester, find.text('Save'));
+
+    expect(find.text('Sign in'), findsNothing);
+    expect(find.text('Renewed lamp'), findsWidgets);
+  });
+
+  testWidgets('a refused renewal lands on login with the notice', (
+    tester,
+  ) async {
+    await launch(tester, auth: true);
+    await tap(tester, find.text('New item'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'demo1234');
+    await tap(tester, find.text('Sign in'));
+
+    getIt<MockBackend>().expireAllSessions();
+    await tester.enterText(find.byType(TextFormField).first, 'Never saved');
+    await tap(tester, find.text('Save'));
+
+    expect(
+      find.text('Your session expired. Sign in again to continue.'),
+      findsOneWidget,
+    );
+  });
 }
