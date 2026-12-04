@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/session/auth_status_provider.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -27,6 +32,9 @@ void main() {
     when(
       () => storage.read(SecureStorageKeys.sessionToken),
     ).thenAnswer((_) async => 'token');
+    when(
+      () => storage.read(SecureStorageKeys.refreshToken),
+    ).thenAnswer((_) async => null);
 
     await session.restore();
 
@@ -68,5 +76,166 @@ void main() {
     expect(session.sessionToken, isNull);
     expect(session.currentUser, isNull);
     verify(() => storage.delete(SecureStorageKeys.sessionToken)).called(1);
+  });
+
+  group('refresh token', () {
+    test('restore() loads the refresh token', () async {
+      when(
+        () => storage.read(SecureStorageKeys.sessionToken),
+      ).thenAnswer((_) async => 'access');
+      when(
+        () => storage.read(SecureStorageKeys.refreshToken),
+      ).thenAnswer((_) async => 'refresh');
+
+      await session.restore();
+
+      expect(session.refreshToken, 'refresh');
+    });
+
+    test(
+      'markAuthenticated stores both tokens and clears the reason',
+      () async {
+        await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+        await session.expireSession();
+        await session.markAuthenticated(sessionToken: 'a2', refreshToken: 'r2');
+
+        expect(session.refreshToken, 'r2');
+        expect(session.lastSignOutReason, isNull);
+        verify(
+          () => storage.write(SecureStorageKeys.refreshToken, 'r2'),
+        ).called(1);
+      },
+    );
+
+    test('updateTokens replaces tokens without notifying', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      var notified = 0;
+      session.addListener(() => notified++);
+
+      await session.updateTokens(sessionToken: 'a2', refreshToken: 'r2');
+
+      expect(session.sessionToken, 'a2');
+      expect(session.refreshToken, 'r2');
+      expect(session.status, AuthStatus.authenticated);
+      expect(notified, 0);
+    });
+
+    test('updateTokens does nothing once signed out', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      await session.signOut();
+      clearInteractions(storage);
+
+      await session.updateTokens(sessionToken: 'a2', refreshToken: 'r2');
+
+      expect(session.sessionToken, isNull);
+      verifyNever(() => storage.write(any(), any()));
+    });
+
+    test('a sign-out during updateTokens leaves no token in storage', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      final gate = Completer<void>();
+      when(
+        () => storage.write(SecureStorageKeys.sessionToken, 'a2'),
+      ).thenAnswer((_) => gate.future);
+
+      final update = session.updateTokens(
+        sessionToken: 'a2',
+        refreshToken: 'r2',
+      );
+      await session.signOut();
+      gate.complete();
+      await update;
+
+      expect(session.sessionToken, isNull);
+      verify(() => storage.delete(SecureStorageKeys.sessionToken)).called(2);
+    });
+  });
+
+  group('ending a session', () {
+    test('expireSession clears both tokens and records expired', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+
+      await session.expireSession();
+
+      expect(session.status, AuthStatus.unauthenticated);
+      expect(session.sessionToken, isNull);
+      expect(session.refreshToken, isNull);
+      expect(session.lastSignOutReason, SignOutReason.expired);
+      verify(() => storage.delete(SecureStorageKeys.refreshToken)).called(1);
+    });
+
+    test('expireSession twice notifies once', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      var notified = 0;
+      session.addListener(() => notified++);
+
+      await Future.wait([session.expireSession(), session.expireSession()]);
+
+      expect(notified, 1);
+    });
+
+    test('signOut records user, not expired', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+
+      await session.signOut();
+
+      expect(session.lastSignOutReason, SignOutReason.user);
+      expect(session.refreshToken, isNull);
+    });
+
+    test('acknowledgeSignOutReason clears the reason', () async {
+      await session.markAuthenticated(sessionToken: 'a');
+      await session.expireSession();
+
+      session.acknowledgeSignOutReason();
+
+      expect(session.lastSignOutReason, isNull);
+    });
+  });
+
+  group('setCurrentUser', () {
+    const user = CurrentUser(id: '1', displayName: 'Ana');
+
+    test('fills the user and notifies, tokens unchanged', () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      var notified = 0;
+      session.addListener(() => notified++);
+
+      session.setCurrentUser(user);
+
+      expect(session.currentUser, user);
+      expect(session.sessionToken, 'a');
+      expect(notified, 1);
+    });
+
+    test('does nothing when signed out', () {
+      session.setCurrentUser(user);
+      expect(session.currentUser, isNull);
+    });
+  });
+
+  test('reload() also re-reads the refresh token', () async {
+    when(
+      () => storage.read(SecureStorageKeys.sessionToken),
+    ).thenAnswer((_) async => 'a');
+    when(
+      () => storage.read(SecureStorageKeys.refreshToken),
+    ).thenAnswer((_) async => 'r-new');
+
+    await session.reload();
+
+    expect(session.refreshToken, 'r-new');
+  });
+
+  test('authStatusProvider follows the session', () async {
+    final container = ProviderContainer(
+      overrides: [sessionManagerProvider.overrideWithValue(session)],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(authStatusProvider), AuthStatus.unknown);
+
+    await session.markAuthenticated(sessionToken: 'a');
+
+    expect(container.read(authStatusProvider), AuthStatus.authenticated);
   });
 }
