@@ -3,6 +3,15 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-04 — Token refresh
+
+- A 401 renews the session once and replays the request (`SessionRefreshInterceptor`): concurrent 401s share one refresh, a request sent before the latest refresh is replayed without refreshing again, and a request still unauthorised after its replay expires the session. Uploads (`FormData`) are replayed with a clone; stream bodies are not replayed.
+- A refresh that fails offline, on a timeout or a 5xx keeps the session; a refused refresh signs out and the user lands on login, from any page, with a localized "session expired" notice and returns to the same page after signing in.
+- Opening the app offline keeps the session; the user is loaded when the connection returns or the app resumes. Settings shows a signed-in state without account details meanwhile.
+- `SessionManager` stores a refresh token (`SecureStorageKeys.refreshToken`) and gains `updateTokens`, `setCurrentUser`, `expireSession`, `lastSignOutReason`. `BaseApi.skipRefresh` marks requests that must not refresh. `ErrorInterceptor` keeps an `AppException` already on the error.
+- Demo: access tokens expire after 2 minutes, refresh tokens are single-use and last 7 days, `POST /auth/refresh` is in the OpenAPI contract and `bedrock_api` is regenerated. Settings has dev-only "expire access token" / "expire whole session" actions on mocks.
+- Breaking for custom code: `AuthRepository` gains `loadCurrentUser()`; `buildDio` requires `bridge:`; `bedrockRedirect` takes `sessionExpired:`; bootstrap builds the auth repository through `composeAuth` and overrides `authRepositoryProvider` with it.
+
 ## 2026-12-03 — Contributor workflow
 
 - Git hooks: `dart run tool/install_hooks.dart` points git at the committed `.githooks/`. `pre-commit` format-checks staged Dart files, runs `dart analyze` and the four guards (docs-only commits skip it; deleting code files counts as a code change); `commit-msg` requires Conventional Commits. `doctor` warns when the hooks are not installed. Guide: `docs/contributing.md`.
