@@ -77,6 +77,15 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-infos --fatal-warnings
 
+      # Database tests open an in-memory SQLite through package:sqlite3, which
+      # needs libsqlite3.so on the host. Install it only when the runner lacks it.
+      - name: Ensure host SQLite
+        run: |
+          if ! ldconfig -p | grep -q 'libsqlite3.so '; then
+            sudo apt-get update
+            sudo apt-get install -y libsqlite3-dev
+          fi
+
       - name: Test
         run: flutter test --coverage
 
