@@ -232,6 +232,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get actionRetry;
 
+  /// Shown above data read from the local database while it cannot be refreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved data from {time}'**
+  String cachedDataNotice(String time);
+
   /// No description provided for @errorBuildMessage.
   ///
   /// In en, this message translates to:

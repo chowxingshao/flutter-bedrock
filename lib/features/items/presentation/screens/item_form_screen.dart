@@ -3,6 +3,7 @@ import 'package:flutter_bedrock/app/router/navigation.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/storage/cached.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
@@ -200,12 +201,12 @@ class ItemEditRoute extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = itemProvider(id);
     final value = ref.watch(provider);
-    final item = value.value;
+    final item = value.value?.value;
     if (item != null) return ItemFormScreen(item: item);
     return AppScaffold(
       title: context.l10n.itemsEdit,
       onBack: () => context.go(Routes.home),
-      body: AppAsyncView<Item>(
+      body: AppAsyncView<Cached<Item>>(
         value: value,
         onRetry: () => ref.invalidate(provider),
         loadingBuilder: (_) => const AppLoadingIndicator(),
