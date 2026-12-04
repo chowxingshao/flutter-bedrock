@@ -168,6 +168,11 @@ void main() {
     await tap(tester, find.text('Save'));
 
     expect(find.text('Sign in'), findsNothing);
+    expect(find.text('Save'), findsNothing);
+    expect(
+      find.text('Could not complete this request. Please try again.'),
+      findsNothing,
+    );
     expect(find.text('Renewed lamp'), findsWidgets);
   });
 
