@@ -354,4 +354,46 @@ void main() {
 
     expect(container.read(authStatusProvider), AuthStatus.authenticated);
   });
+
+  group('session-end hooks', () {
+    test('run with the reason before listeners hear the sign-out', () async {
+      final events = <String>[];
+      await session.markAuthenticated(sessionToken: 'a');
+      session
+        ..addSessionEndHook((reason) async => events.add('hook:${reason.name}'))
+        ..addListener(() => events.add('notified'));
+
+      await session.signOut();
+      expect(events, ['hook:user', 'notified']);
+
+      events.clear();
+      await session.markAuthenticated(sessionToken: 'b');
+      events.clear();
+      await session.expireSession();
+      expect(events, ['hook:expired', 'notified']);
+    });
+
+    test('a throwing hook neither blocks sign-out nor later hooks', () async {
+      final ran = <int>[];
+      var notified = 0;
+      session
+        ..addSessionEndHook((_) async => throw StateError('boom'))
+        ..addSessionEndHook((_) async => ran.add(2))
+        ..addListener(() => notified++);
+
+      await session.signOut();
+
+      expect(ran, [2]);
+      expect(notified, 1);
+      expect(session.status, AuthStatus.unauthenticated);
+    });
+
+    test('an unregistered hook no longer runs', () async {
+      var calls = 0;
+      final unregister = session.addSessionEndHook((_) async => calls++);
+      unregister();
+      await session.signOut();
+      expect(calls, 0);
+    });
+  });
 }

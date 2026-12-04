@@ -46,6 +46,7 @@ class SessionManager extends ChangeNotifier {
   CurrentUser? _currentUser;
   SignOutReason? _lastSignOutReason;
   int _generation = 0;
+  final List<Future<void> Function(SignOutReason)> _endHooks = [];
 
   AuthStatus get status => _status;
 
@@ -166,6 +167,16 @@ class SessionManager extends ChangeNotifier {
   /// this after showing the expired notice once).
   void acknowledgeSignOutReason() => _lastSignOutReason = null;
 
+  /// Runs [hook] every time a session ends (sign-out or expiry), after the
+  /// tokens are cleared and before listeners (the router) hear about it, so
+  /// work such as wiping cached user data finishes before the next screen or
+  /// sign-in. A hook that throws is ignored here: log inside the hook. Returns
+  /// a callback that unregisters it.
+  VoidCallback addSessionEndHook(Future<void> Function(SignOutReason) hook) {
+    _endHooks.add(hook);
+    return () => _endHooks.remove(hook);
+  }
+
   Future<void> _end(SignOutReason reason) async {
     _generation++;
     _sessionToken = null;
@@ -178,6 +189,13 @@ class SessionManager extends ChangeNotifier {
       await _secureStorage.delete(SecureStorageKeys.savedPassword);
       await _secureStorage.delete(SecureStorageKeys.savedEmail);
     } finally {
+      for (final hook in List.of(_endHooks)) {
+        try {
+          await hook(reason);
+        } on Object {
+          // A hook logs its own failure; it must never block the sign-out.
+        }
+      }
       // Memory already says signed out: listeners (the router) must hear it
       // even when storage fails.
       notifyListeners();

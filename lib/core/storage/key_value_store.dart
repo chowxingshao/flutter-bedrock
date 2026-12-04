@@ -11,6 +11,10 @@ abstract final class PrefKeys {
   /// isolate — which has no loaded `Env` — can build requests when running a
   /// notification action from the tray. See `notification_action_executor.dart`.
   static const apiBaseUrl = 'flutter_bedrock.api_base_url';
+
+  /// Set while `composeDatabase` wipes user data; a leftover value means the
+  /// wipe did not finish, and the next launch wipes before reading.
+  static const databaseWipePending = 'flutter_bedrock.database_wipe_pending';
 }
 
 /// Lightweight wrapper over [SharedPreferences] for small, non-sensitive
