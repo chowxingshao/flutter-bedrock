@@ -14,6 +14,8 @@ Data flow: widget → Riverpod controller → domain repository → data adapter
 
 GetIt owns long-lived infrastructure. Riverpod exposes services/state and supports test overrides. Widgets use providers rather than GetIt. Optional services are registered explicitly based on validated configuration. A disabled service is not initialized; accessing its optional provider without enabling it is a composition error.
 
-Items demonstrates list/search/filter/page and CRUD. The initial route is public. Demo authentication can enforce writes at the mock backend; real backend authorization remains authoritative. The catalog has a separate entry point and no application service bootstrap.
+The optional Drift database is app-owned (`lib/app/database/`) and composed in bootstrap; each feature owns its tables and DAO under `data/local/`. Core holds only `FreshnessPolicy`, `Cached`/`CachedPage`, the list cache hook and session-end hooks ([local persistence](local-persistence.md#database-drift)).
+
+Items demonstrates list/search/filter/page and CRUD, with a local read cache when the database is enabled. The initial route is public. Demo authentication can enforce writes at the mock backend; real backend authorization remains authoritative. The catalog has a separate entry point and no application service bootstrap.
 
 Run `dart run tool/check_architecture.dart`. See [starting a project](starting-a-project.md), [optional capabilities](optional-capabilities.md), and [API/mocks](api-and-mocks.md).

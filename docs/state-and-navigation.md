@@ -45,6 +45,10 @@ The query type must implement `==` and `hashCode`. `fetchPage` returns a `PageSl
 
 The screen watches `itemsListProvider(query)` and renders it with `AppAsyncView`, a "Load more" footer, and `RefreshIndicator(onRefresh: controller.refresh)`.
 
+### Cached lists
+
+A list with a local cache overrides `readCachedFirstPage(query)` and `freshnessOf(page)`. A cached first page that is not expired is shown at once; unless it is fresh, the controller refreshes it in the background. `PagedList.cachedAt` says when the shown rows were saved (null for live data), and `PagedList.revalidateError` is set when that background refresh failed, so the screen can show the rows with a saved-data notice instead of an error. `refresh()` always goes to the network. See [local persistence](local-persistence.md#database-drift).
+
 ## Filters in the URL
 
 A filter lives in the route's query string, not in provider state. Back, a deep link and a restart then restore it. A `UrlQueryCodec<Q>` (`lib/core/navigation/url_query.dart`) converts between the query object and the parameters. `encode` leaves out defaults, and `decode` falls back to defaults for missing or invalid values, so a hand-edited link never breaks the screen:

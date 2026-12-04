@@ -7,7 +7,7 @@ Flags are parsed strictly in Env before bootstrap. Every optional capability def
 | Auth | Supply strategy/restoration; mock demo is explicit | Auth feature/provider, login route, settings action, bootstrap adapter and related tests |
 | Push | Firebase native files, permissions and your registration contract | Firebase/local-notification packages, core/notifications, bootstrap imports/registration, native receivers/services/permissions |
 | Biometrics | Credential design and platform permission descriptions | local_auth, BiometricService/provider, native setup |
-| Database | Define actual Drift tables/migrations | drift packages, AppDatabase/provider, registration and generated database files |
+| Database | Decide which features keep data offline; add tables, DAOs and migrations ([guide](local-persistence.md#database-drift)) | drift, drift_flutter and drift_dev; `lib/app/database/`, `lib/app/composition/database_composition.dart` and its bootstrap call; feature `data/local/` folders and their cached repositories; `build.yaml`, `drift_schemas/`, `test/drift/` |
 | Crash reporting | Pick an SDK, add it pinned, return its transport from buildCrashTransports ([guide](error-handling-and-logging.md#crash-reporting)) | The SDK package, its native setup and the transport |
 | Media | Product upload/storage contract and permission messages | picker/share/file packages and associated shared utilities/widgets/native permission declarations |
 

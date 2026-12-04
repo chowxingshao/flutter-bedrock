@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-5 done and merged (sub-project 5, token refresh, came from "Optional / later"; PR #5 merged 2026-12-04).**
+Created 2026-12-01. Status: **sub-projects 1-5 done and merged (sub-project 5, token refresh, came from "Optional / later"; PR #5 merged 2026-12-04); sub-project 6, local database, is done on branch `feat/local-database` (PR pending).**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -137,6 +137,8 @@ From `CLAUDE.md` (re-read it before starting):
 | 3 | State and navigation patterns | Done (merged to `main` 2026-12-03; Build iOS first passed on PR #4) | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
 | 4 | Contributor workflow | Done (PR #4 merged 2026-12-04; main CI green) | [spec](specs/2026-12-03-contributor-workflow-design.md) | [plan](plans/2026-12-03-contributor-workflow.md) | 2026-12-03 |
 | 5 | Token refresh | Done (PR #5 merged 2026-12-04; main CI green) | [spec](specs/2026-12-04-token-refresh-design.md) | [plan](plans/2026-12-04-token-refresh.md) | 2026-12-04 |
+| 6 | Local database | Done on branch (PR pending) | [spec](specs/2026-12-04-local-database-design.md) | [plan](plans/2026-12-04-local-database.md) | 2026-12-04 |
+| 7 | Generator database modes (--cached, --local) | Not started | | | |
 
 ### Carry-forward notes
 
@@ -184,3 +186,11 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - **Toolchain.** The owner's local Flutter moved from 3.41.6 to 3.44.6 on 2026-12-04 (matches CI); `flutter clean` was needed once after the switch (stale 3.41 shader in `build/unit_test_assets`). Git hooks can now be installed (`dart run tool/install_hooks.dart`); not installed yet.
   - **Integration tests.** The four flows, including the two refresh flows, passed on the Android emulator Pixel_9 (emulator-5554). iOS was not run (no macOS).
   - Deferred: proactive refresh before expiry, refresh-token reuse detection, cookie sessions, sharing tokens with a background isolate.
+- **Sub-project 6 (2026-12-04):**
+  - **Ownership.** The database is app-owned (`lib/app/database/`, composed by `composeDatabase`); features own their tables and DAOs in `data/local/`. Core holds only `FreshnessPolicy`, `Cached`/`CachedPage`, the list cache hook on `PagedListController` and session-end hooks. Guide: `docs/local-persistence.md`.
+  - **Migrations.** `dart run drift_dev make-migrations` writes the snapshot, the steps file and the tests; schema v2 adds the Items tables. Rule: schema changes ship a migration step and a snapshot (`docs/rules/architecture.md`).
+  - **Freshness.** `FreshnessPolicy` (fresh under 1 minute, stale up to 7 days, then expired) and `PagedListController.readCachedFirstPage`/`freshnessOf`. `CachedItemRepository` never fails a screen because of a cache read: errors are logged (fixed message, error type only, since SQLite errors carry cached content) and the network is used.
+  - **Session end.** Session-end hooks wipe every table; the `flutter_bedrock.database_wipe_pending` flag finishes an interrupted wipe at the next launch; a failing startup wipe runs that launch without the database and keeps the flag; responses from an earlier session are not written (session `generation`).
+  - **Banner.** `SavedDataBanner` lives in Items. Sub-project 7 decides whether to promote it to `lib/shared/widgets`.
+  - **Integration.** The offline flow ("cached Items open offline with the saved-data notice") passed on the Android emulator Pixel_9 (API 37), 5 of 5 flows, on 2026-12-04. iOS was not run (no macOS). The two `AppEmptyState` goldens still fail on Windows by design (`docs/testing.md`); CI on Linux is the reference.
+  - Deferred: offline writes and an outbox, SQLCipher code (documented only), per-user partitions, background sync, schema downgrades. Generator database modes (`--cached`, `--local`) are sub-project 7.

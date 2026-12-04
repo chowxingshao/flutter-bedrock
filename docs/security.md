@@ -22,6 +22,10 @@ Configuration comes from `--dart-define` values read in `lib/core/config/env.dar
 - The session token is stored with `flutter_secure_storage` (Keychain / Keystore) under `SecureStorageKeys.sessionToken` (key defined in `lib/core/storage/secure_storage.dart`, written by `lib/core/session/session_manager.dart`).
 - Account passwords are never persisted. `SecureStorageKeys.savedPassword` exists only so old installs can delete it.
 
+## Local database
+
+The Drift database is off unless `ENABLE_DATABASE` is set. Every table is wiped when the session ends (sign-out or expiry). No encryption at rest is built in; see [local persistence](local-persistence.md#database-drift) for how to add it. Never cache secrets (tokens, passwords, payment data) in tables.
+
 ## Navigation input
 
 Deep links and `?from=` return paths are untrusted. `safeReturnPath` accepts only returnable internal paths, and every deep link passes the same route policy (`lib/app/router/route_policy.dart`) as in-app navigation ([deep links](deep-links.md)).
