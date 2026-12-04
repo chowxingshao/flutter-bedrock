@@ -50,7 +50,7 @@ class CachedItemRepository implements ItemRepository {
     try {
       return await dao.readFirstPage(cacheKey(query));
     } on Object catch (error, stackTrace) {
-      logger?.handle(error, stackTrace, message: 'Items cache read failed');
+      _logFailure('Items cache read failed', error, stackTrace);
       return null;
     }
   }
@@ -126,21 +126,34 @@ class CachedItemRepository implements ItemRepository {
   ///
   /// A cached row that is not expired is emitted at once. A failed fetch is
   /// reported on the row ([Cached.revalidateError]) or, with no usable row,
-  /// as the stream's error. A 404 deletes the row.
+  /// as the stream's one error, after which the stream ends. A 404 deletes
+  /// the row.
   Stream<Cached<Item>> watch(String id) {
     final controller = StreamController<Cached<Item>>();
     StreamSubscription<CachedItem?>? rows;
     CachedItem? row;
     var fetched = false;
+    var done = false;
     AppException? failure;
 
+    void finish() {
+      if (done) return;
+      done = true;
+      unawaited(rows?.cancel());
+      unawaited(controller.close());
+    }
+
+    void add(Cached<Item> value) {
+      if (!done) controller.add(value);
+    }
+
     void emit() {
-      if (controller.isClosed) return;
+      if (done) return;
       final current = row;
       final error = failure;
       if (current != null &&
           freshness.of(current.cachedAt) != Freshness.expired) {
-        controller.add(
+        add(
           Cached(
             current.item,
             cachedAt: current.cachedAt,
@@ -149,13 +162,14 @@ class CachedItemRepository implements ItemRepository {
         );
       } else if (fetched && error != null) {
         controller.addError(error);
+        finish();
       }
     }
 
     Future<void> fetch() async {
       final started = generation();
       final result = await remote.get(id);
-      if (controller.isClosed) return;
+      if (done) return;
       fetched = true;
       switch (result) {
         case Success(:final value):
@@ -164,8 +178,8 @@ class CachedItemRepository implements ItemRepository {
           if (await _write(started, () => dao.saveItem(value, at))) {
             row = (item: value, cachedAt: at);
             emit();
-          } else if (!controller.isClosed) {
-            controller.add(Cached(value));
+          } else {
+            add(Cached(value));
           }
         case Failure(:final error):
           failure = error;
@@ -184,17 +198,33 @@ class CachedItemRepository implements ItemRepository {
           emit();
         }, onError: controller.addError);
         unawaited(() async {
-          final first = await dao.readItem(id);
-          if (first != null &&
-              freshness.of(first.cachedAt) == Freshness.fresh) {
-            return;
+          try {
+            final first = await dao.readItem(id);
+            if (first != null &&
+                freshness.of(first.cachedAt) == Freshness.fresh) {
+              return;
+            }
+          } on Object catch (error, stackTrace) {
+            _logFailure('Items cache read failed', error, stackTrace);
           }
           await fetch();
         }());
       }
-      ..onCancel = () => rows?.cancel();
+      ..onCancel = () {
+        done = true;
+        return rows?.cancel();
+      };
     return controller.stream;
   }
+
+  /// Logs a fixed message and the error's type only: a database error's text
+  /// can carry the SQL parameters, which are cached content.
+  void _logFailure(String message, Object error, StackTrace stackTrace) =>
+      logger?.error(
+        message,
+        stackTrace: stackTrace,
+        context: {'errorType': '${error.runtimeType}'},
+      );
 
   /// Runs [write] if the session is still the one that started the request.
   /// A failing write is logged and never fails the request.
@@ -204,7 +234,7 @@ class CachedItemRepository implements ItemRepository {
       await write();
       return true;
     } on Object catch (error, stackTrace) {
-      logger?.handle(error, stackTrace, message: 'Items cache write failed');
+      _logFailure('Items cache write failed', error, stackTrace);
       return false;
     }
   }

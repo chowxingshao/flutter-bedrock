@@ -4,14 +4,19 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/logging/log_entry.dart';
+import 'package:flutter_bedrock/core/logging/log_transport.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/storage/cached.dart';
 import 'package:flutter_bedrock/core/storage/freshness.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:flutter_bedrock/features/items/data/cached_item_repository.dart';
+import 'package:flutter_bedrock/features/items/data/local/items_dao.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:talker_flutter/talker_flutter.dart' show Talker;
 
 Item _item(String id, {String? name}) => Item(
   id: id,
@@ -58,6 +63,41 @@ class _Remote implements ItemRepository {
 
   @override
   FutureResult<void> delete(String id) async => const Success<void>(null);
+}
+
+class _Capture implements LogTransport {
+  final entries = <LogEntry>[];
+
+  @override
+  LogLevel get minLevel => LogLevel.debug;
+
+  @override
+  void log(LogEntry entry) => entries.add(entry);
+}
+
+/// Writes and reads fail with an error whose text holds [marker], like a
+/// SQLite exception that echoes its parameters. Watching works.
+class _ThrowingDao implements ItemsDao {
+  _ThrowingDao(this.real, this.marker);
+
+  final AppDatabase real;
+  final String marker;
+
+  Never _fail() => throw StateError(marker);
+
+  @override
+  Future<CachedPage<Item>?> readFirstPage(String queryKey) async => _fail();
+  @override
+  Future<CachedItem?> readItem(String id) async => _fail();
+  @override
+  Stream<CachedItem?> watchItem(String id) => real.itemsDao.watchItem(id);
+  @override
+  Future<void> saveItem(Item item, DateTime now) async => _fail();
+  @override
+  Future<void> deleteItem(String id) async => _fail();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => _fail();
 }
 
 void main() {
@@ -146,6 +186,61 @@ void main() {
       expect(await repository.readCachedFirstPage(const ItemQuery()), isNull);
     },
   );
+
+  group('cache failures', () {
+    const marker = 'SECRET-PAYLOAD-MARKER';
+    late _Capture capture;
+    late CachedItemRepository failing;
+
+    setUp(() {
+      capture = _Capture();
+      final logger = AppLogger(talker: Talker())..addTransport(capture);
+      failing = CachedItemRepository(
+        remote: remote,
+        dao: _ThrowingDao(database, marker),
+        freshness: FreshnessPolicy(
+          maxAge: const Duration(minutes: 1),
+          maxStale: const Duration(days: 7),
+          now: () => now,
+        ),
+        generation: () => generation,
+        logger: logger,
+        now: () => now,
+      );
+    });
+
+    void expectNoMarker() {
+      expect(capture.entries, isNotEmpty);
+      for (final entry in capture.entries) {
+        expect(
+          '${entry.message} ${entry.context} ${entry.errorMessage}',
+          isNot(contains(marker)),
+        );
+      }
+    }
+
+    test('a failed write logs no payload and the request succeeds', () async {
+      remote.getResults['1'] = Success(_item('1'));
+      expect((await failing.get('1')).isSuccess, isTrue);
+      expectNoMarker();
+    });
+
+    test('a failed read logs no payload and returns null', () async {
+      expect(await failing.readCachedFirstPage(const ItemQuery()), isNull);
+      expectNoMarker();
+    });
+
+    test('watch fetches when the row cannot be read', () async {
+      remote.getResults['1'] = Success(_item('1', name: 'Fetched'));
+      await expectLater(
+        failing.watch('1'),
+        emitsThrough(
+          isA<Cached<Item>>().having((c) => c.value.name, 'name', 'Fetched'),
+        ),
+      );
+      expectNoMarker();
+    });
+  });
 
   group('watch', () {
     test('a stale row shows, then the fetched row replaces it', () async {
