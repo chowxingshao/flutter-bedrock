@@ -79,13 +79,15 @@ class SessionRefreshInterceptor extends Interceptor {
         'HTTP request still unauthorised after refreshing the session',
         context: _context(options),
       );
-      await _session.expireSession();
+      await _expire();
       handler.next(err);
       return;
     }
 
     final sentAt = options.extra[epochExtra] as int? ?? _epoch;
-    if (sentAt >= _epoch) {
+    // Wait for a refresh already running (even for a stale request, whose
+    // replay would otherwise race it); start one only for a current request.
+    if (_inFlight != null || sentAt >= _epoch) {
       try {
         await (_inFlight ??= _startRefresh(refresher));
       } on AppException catch (refreshError) {
@@ -100,7 +102,7 @@ class SessionRefreshInterceptor extends Interceptor {
         if (isTransientFailure(refreshError)) {
           handler.next(err.copyWith(error: refreshError));
         } else {
-          await _session.expireSession();
+          await _expire();
           handler.next(err);
         }
         return;
@@ -110,11 +112,13 @@ class SessionRefreshInterceptor extends Interceptor {
       } catch (refreshError, stackTrace) {
         _logger?.error(
           'HTTP session refresher threw a non-AppException',
-          error: refreshError,
           stackTrace: stackTrace,
-          context: _context(options),
+          context: {
+            ..._context(options),
+            'refreshError': refreshError.runtimeType.toString(),
+          },
         );
-        await _session.expireSession();
+        await _expire();
         handler.next(err);
         return;
       }
@@ -153,6 +157,21 @@ class SessionRefreshInterceptor extends Interceptor {
     } on DioException catch (e) {
       // The nested chain already mapped and logged this failure.
       handler.reject(e);
+    }
+  }
+
+  /// Expires the session; a storage failure is logged (type only) and
+  /// swallowed so the request's handler is always completed.
+  Future<void> _expire() async {
+    try {
+      await _session.expireSession();
+      // A failing delete must not leave the handler uncompleted.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (e) {
+      _logger?.warning(
+        'HTTP session expiry failed',
+        context: {'error': e.runtimeType.toString()},
+      );
     }
   }
 

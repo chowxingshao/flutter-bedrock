@@ -16,6 +16,11 @@ import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:talker_flutter/talker_flutter.dart' hide LogLevel;
 
+class _ThrowingDeleteStorage extends _MemoryStorage {
+  @override
+  Future<void> delete(String key) async => throw StateError('disk full');
+}
+
 class _MemoryStorage extends SecureStorage {
   final values = <String, String>{};
   @override
@@ -64,6 +69,7 @@ class _Refresher implements SessionRefresher {
   int calls = 0;
   Completer<void>? gate;
   Object? error;
+  String token = 'new';
 
   @override
   Future<void> refresh() async {
@@ -72,7 +78,7 @@ class _Refresher implements SessionRefresher {
     // The test deliberately throws non-Exception objects too.
     // ignore: only_throw_errors
     if (error != null) throw error!;
-    await session.updateTokens(sessionToken: 'new', refreshToken: 'r-new');
+    await session.updateTokens(sessionToken: token, refreshToken: 'r-new');
   }
 }
 
@@ -109,8 +115,9 @@ class _Harness {
   static Future<_Harness> create({
     int Function(RequestOptions) respond = _newTokenOk,
     bool registerRefresher = true,
+    SecureStorage? storage,
   }) async {
-    final session = SessionManager(_MemoryStorage());
+    final session = SessionManager(storage ?? _MemoryStorage());
     await session.markAuthenticated(sessionToken: 'old', refreshToken: 'r-old');
     final bridge = SessionRefreshBridge();
     final refresher = _Refresher(session);
@@ -340,4 +347,62 @@ void main() {
       );
     },
   );
+
+  test(
+    'a stale request waits for a refresh in flight instead of replaying',
+    () async {
+      var accepted = 'Bearer new';
+      final h = await _Harness.create(
+        respond: (o) => o.headers['Authorization'] == accepted ? 200 : 401,
+      );
+      // X is sent at epoch 0 and its 401 is held back.
+      final xHold = Completer<void>();
+      h.adapter.holds['/x'] = xHold;
+      final x = h.get('/x');
+      await pumpEventQueue();
+      // Refresh 1 completes through /a.
+      expect((await h.get('/a')).isSuccess, isTrue);
+      // Tokens rotate: only 'newer' is accepted from now on.
+      accepted = 'Bearer newer';
+      h.refresher.token = 'newer';
+      // Y starts refresh 2 and holds it open.
+      h.refresher.gate = Completer<void>();
+      final y = h.get('/y');
+      await pumpEventQueue();
+      // X's stale 401 arrives while refresh 2 is running.
+      xHold.complete();
+      await pumpEventQueue();
+      h.refresher.gate!.complete();
+
+      expect((await y).isSuccess, isTrue);
+      expect((await x).isSuccess, isTrue);
+      expect(h.session.isAuthenticated, isTrue);
+      expect(h.refresher.calls, 2);
+    },
+  );
+
+  test(
+    'a storage failure while expiring still completes the request',
+    () async {
+      final h = await _Harness.create(storage: _ThrowingDeleteStorage());
+      h.refresher.error = const UnauthorizedException('revoked');
+
+      final result = await h.get('/a').timeout(const Duration(seconds: 5));
+
+      expect(result.errorOrNull, isA<UnauthorizedException>());
+    },
+  );
+
+  test('a non-AppException refresher error is never logged verbatim', () async {
+    final h = await _Harness.create();
+    h.refresher.error = const FormatException('unexpected body: secret-new');
+
+    await h.get('/a');
+
+    final text = h.logs.entries
+        .map((e) => '${e.message} ${e.context} ${e.errorMessage}')
+        .join(' | ');
+    expect(text, isNot(contains('secret-new')));
+    expect(h.session.lastSignOutReason, SignOutReason.expired);
+  });
 }
