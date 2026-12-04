@@ -44,7 +44,7 @@ Out of scope: offline writes or an outbox, the generator modes (sub-project 7), 
 ### App layer: `lib/app/database/`
 
 - **`app_database.dart`** (moved from `lib/core/storage/`)
-  - `@DriftDatabase(tables: [CacheEntries, ItemRecords, ItemListEntries], daos: [ItemsDao])`, `schemaVersion => 2`, `migration` per §2.
+  - `@DriftDatabase(tables: [CacheEntries, ItemRecords, ItemLists, ItemListEntries], daos: [ItemsDao])`, `schemaVersion => 2`, `migration` per §2.
   - Constructor keeps the optional `QueryExecutor` (tests pass `NativeDatabase.memory()`); the default opens `driftDatabase(name: 'app_cache')`, so existing installs keep their file.
   - `Future<void> wipeUserData()` deletes every row of every table in `allTables` inside one transaction. Every table is user data by default; a future table that must survive a sign-out opts out through an explicit exclusion set, empty today.
   - The class comment states the real lifecycle: opened by `composeDatabase` when `ENABLE_DATABASE` is on, wiped on session end (§4), closed by `disposeDependencies`.
@@ -57,17 +57,18 @@ Out of scope: offline writes or an outbox, the generator modes (sub-project 7), 
 `Future<AppDatabase?> composeDatabase({required bool enabled, required bool authEnabled, required SessionManager session, required KeyValueStore store, required AppLogger logger, QueryExecutor? executor})`, called in `bootstrap` before `composeAuth`:
 
 1. Returns `null` without opening anything when `enabled` is false.
-2. Opens the database and registers it in GetIt.
-3. Runs a pending wipe (§4) before returning, so nothing reads stale user data.
+2. Opens the database and runs a pending wipe (§4) before anything can read it. If that wipe throws, it logs, closes the database, keeps the flag and returns `null`: this launch runs without the database (Items falls back to the network) and the next launch tries again.
+3. Registers it in GetIt with `dispose: (db) => db.close()`, so `disposeDependencies`' `getIt.reset()` closes it.
 4. When `authEnabled`, registers the session-end wipe hook (§4).
 
-`configureDependencies` in `lib/core/di/injector.dart` stops importing and registering `AppDatabase`. `disposeDependencies` closes whatever is registered under the type through a `Future<void> Function()` closer that `composeDatabase` registers, so core never names the database type.
+`configureDependencies` and `disposeDependencies` in `lib/core/di/injector.dart` stop naming `AppDatabase`; the GetIt `dispose:` callback closes it.
 
 ### Items feature: `lib/features/items/data/local/`
 
 - **`item_tables.dart`**
   - `ItemRecords`: `id` (PK), `name`, `description`, `status`, `createdAt`, `updatedAt`, `cachedAt`.
-  - `ItemListEntries`: `queryKey`, `position`, `itemId` (references `ItemRecords.id`, `ON DELETE CASCADE`), `total`, `cachedAt`; primary key `(queryKey, position)`.
+  - `ItemLists`: `queryKey` (PK), `total`, `cachedAt`. One row per cached query, so an empty result is cached too.
+  - `ItemListEntries`: `queryKey` (references `ItemLists.queryKey`, `ON DELETE CASCADE`), `position`, `itemId` (references `ItemRecords.id`, `ON DELETE CASCADE`); primary key `(queryKey, position)`.
 - **`items_dao.dart`**: `@DriftAccessor(tables: [ItemRecords, ItemListEntries]) class ItemsDao extends DatabaseAccessor<AppDatabase>`.
   - `Future<void> saveFirstPage(String queryKey, PageSlice<Item> slice, DateTime now)`: replaces the key's entries and upserts the rows in one transaction; then keeps at most 20 query keys (oldest `cachedAt` dropped) and prunes `ItemRecords` rows older than 7 days that no list entry references.
   - `Future<CachedPage<Item>?> readFirstPage(String queryKey)`.
@@ -78,7 +79,7 @@ Out of scope: offline writes or an outbox, the generator modes (sub-project 7), 
 ### Core (`lib/core/`, no table knowledge)
 
 - **`core/storage/freshness.dart`** (new): `enum Freshness { fresh, stale, expired }`; `FreshnessPolicy({required Duration maxAge, required Duration maxStale, DateTime Function()? now})` with `Freshness of(DateTime cachedAt)`. Boundaries: age `< maxAge` fresh, `< maxStale` stale, otherwise expired; a `cachedAt` in the future counts as fresh.
-- **`core/storage/cached_page.dart`** (new): `CachedPage<T>({items, total, cachedAt})`.
+- **`core/storage/cached.dart`** (new): `CachedPage<T>({items, total, cachedAt})` and `Cached<T>(value, {cachedAt, revalidateError})` (a single value that may come from the cache; `cachedAt == null` means it came from the network).
 - **`PagedListController`** (changed, §3): optional `Future<CachedPage<T>?> readCachedFirstPage(Q query)` returning `null` by default, plus `Freshness freshnessOf(CachedPage<T> page)` defaulting to `stale`.
 - **`PagedList`** (changed): `DateTime? cachedAt` (rows came from the cache) and `AppException? revalidateError` (the background fetch failed).
 - **`SessionManager`** (changed, §4): `VoidCallback addSessionEndHook(Future<void> Function(SignOutReason) hook)`.
@@ -122,6 +123,7 @@ MigrationStrategy get migration => MigrationStrategy(
   onUpgrade: stepByStep(
     from1To2: (m, schema) async {
       await m.createTable(schema.itemRecords);
+      await m.createTable(schema.itemLists);
       await m.createTable(schema.itemListEntries);
     },
   ),
@@ -137,12 +139,12 @@ Downgrades are not supported: Drift throws, and the guide says so. There is no d
 
 - The generated migration test migrates every earlier snapshot to the current version and validates the schema, so a table changed without a new snapshot and step fails.
 - `test/drift/schema_version_test.dart`: the highest `drift_schema_v<N>.json` equals `AppDatabase.schemaVersion`.
-- `test/drift/migration_data_test.dart`: a `cache_entries` row written at v1 is still readable after upgrading to v2.
+- The generated migration test's data-integrity case is filled in: a `cache_entries` row written at v1 is still readable after upgrading to v2.
 - Rule in `docs/rules/architecture.md`, "Schema changes ship a migration step and a snapshot", with Incorrect/Correct code, citing those tests (`check_rulebook` passes).
 
 ### Host SQLite
 
-`NativeDatabase.memory()` needs a host SQLite. sqlite3 2.9.4 falls back to the built-in `winsqlite3.dll` on Windows (present here). Linux CI needs `libsqlite3.so`; the plan's first task proves it on CI and adds `sudo apt-get install -y libsqlite3-dev` to the test job in `ci.yml` only if it is missing.
+`NativeDatabase.memory()` needs a host SQLite. sqlite3 2.9.4 falls back to the built-in `winsqlite3.dll` on Windows (present here). Linux CI needs `libsqlite3.so`; the test job gains a step that installs `libsqlite3-dev` only when `ldconfig -p` does not list `libsqlite3.so`, so it costs nothing where the runner already has it.
 
 ## 3. Data flow
 
@@ -171,12 +173,12 @@ Downgrades are not supported: Drift throws, and the guide says so. There is no d
 
 ### Detail (the reactive example)
 
-- `itemProvider` becomes `StreamProvider.autoDispose.family<Item, String>`; `item_detail_screen.dart` and `item_form_screen.dart` already consume an `AsyncValue<Item>` and do not change.
+- `itemProvider` becomes `StreamProvider.autoDispose.family<Cached<Item>, String>`. `item_detail_screen.dart` reads `entry.value` and shows the banner from `entry.cachedAt` / `entry.revalidateError`; `ItemEditRoute` reads `value.value?.value`.
 - With the database:
   1. Subscribe to `ItemsDao.watchItem(id)`.
   2. Start `repository.get(id)`, which saves the row on success; the stream emits it.
   3. No row yet: stay loading until the fetch ends; a failed fetch emits its error.
-  4. A row exists and the fetch fails: keep emitting the row. The banner reads `itemCacheStatusProvider(id)`, an auto-dispose `Notifier<ItemCacheStatus?>` family (`cachedAt`, `revalidateError`) that `itemProvider` updates; `null` means the item came from the network.
+  4. A row exists and the fetch fails: emit the row again with `revalidateError` set.
   5. A 404 (`NotFoundException`): delete the row; the stream ends in the not-found error the screen already handles.
   6. An expired row (over 7 days) is not emitted; the provider waits for the fetch as in step 3.
 - Without the database: a single network fetch, exactly as today.
@@ -187,7 +189,7 @@ Create, update and delete call the API as today. On success `CachedItemRepositor
 
 ### Saved-data banner
 
-`ItemsScreen` and `ItemDetailScreen` show an `AppBanner` (`cachedDataNotice` with the cached time, leading `AppIcons.history`, one `actionRetry` action that calls `refresh` / invalidates the item) when the rows came from the cache **and** either the data is stale and the background fetch has failed, or the device is offline (`OnlineStatusScope`). Fresh cached data and a successful background fetch show nothing. The banner scrolls with the content and is checked with large text.
+`ItemsScreen` and `ItemDetailScreen` show an `AppBanner` (`cachedDataNotice` with the cached time, leading `AppIcons.history`, one `actionRetry` action that calls `refresh` / invalidates the item) when the data carries a `cachedAt` **and** either its background fetch failed (`revalidateError != null`) or the device is offline (`OnlineStatusScope.isOnlineOf`). Otherwise nothing shows. The banner widget lives in `features/items/presentation/widgets/saved_data_banner.dart` (product composition; sub-project 7 decides whether to promote it to shared). The banner scrolls with the content and is checked with large text.
 
 ## 4. Session end
 
@@ -222,6 +224,7 @@ On the next launch `composeDatabase` sees a leftover flag (the app was killed mi
 | --- | --- |
 | `FreshnessPolicy` | each boundary, future `cachedAt` |
 | `AppDatabase` | cache put/read/delete; `wipeUserData` empties every table |
+| Composition | disabled opens nothing; a failing startup wipe returns `null` and keeps the flag; `disposeDependencies` closes the database |
 | `ItemsDao` | first page round-trips in order; 20-key cap drops the oldest; pruning of unreferenced old rows; `watchItem` emits on save and delete; cascade from rows to list entries |
 | Migrations | generated v1→v2 test; v1 data survives; snapshot version equals `schemaVersion` |
 | `CachedItemRepository` | fresh / stale / expired; page-1 save; pages 2+ not saved; writes save or delete and clear list orders; 404 deletes the row; changed generation skips every write |
