@@ -8,6 +8,7 @@ import 'package:flutter_bedrock/core/network/dio_client.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/core/storage/app_database.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
@@ -44,6 +45,8 @@ Future<void> configureDependencies(
 
   final sessionManager = SessionManager(getIt<SecureStorage>());
   getIt.registerSingleton<SessionManager>(sessionManager);
+  final refreshBridge = SessionRefreshBridge();
+  getIt.registerSingleton<SessionRefreshBridge>(refreshBridge);
   if (env.capabilities.biometrics) {
     getIt.registerSingleton<BiometricService>(BiometricService());
   }
@@ -54,6 +57,7 @@ Future<void> configureDependencies(
         env: env,
         adapter: adapter,
         sessionManager: sessionManager,
+        bridge: refreshBridge,
         logger: getIt<AppLogger>(),
         isOnline: getIt<ConnectivityService>().isOnline,
       ),

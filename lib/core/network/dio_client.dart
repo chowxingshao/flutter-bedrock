@@ -5,19 +5,43 @@ import 'package:flutter_bedrock/core/network/interceptors/auth_interceptor.dart'
 import 'package:flutter_bedrock/core/network/interceptors/error_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/logging_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/retry_interceptor.dart';
+import 'package:flutter_bedrock/core/network/interceptors/session_refresh_interceptor.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/session/session_refresher.dart';
 
-/// Builds the app's configured [Dio] instance.
-///
-/// Interceptor order matters:
+/// The app's interceptors, in order:
 /// 1. [AuthInterceptor] - injects the bearer token.
-/// 2. [RetryInterceptor] - retries transient failures of safe requests; a
+/// 2. [SessionRefreshInterceptor] - on a 401, renews the session once and
+///    replays the request (needs the raw 401, so before error mapping).
+/// 3. [RetryInterceptor] - retries transient failures of safe requests; a
 ///    retry re-enters the chain, so the current token is attached again.
-/// 3. [ErrorInterceptor] - normalises [DioException] into typed AppExceptions.
-/// 4. logging - records the (possibly normalised) outcome last.
+/// 4. [ErrorInterceptor] - normalises [DioException] into typed AppExceptions.
+/// 5. logging - records the (possibly normalised) outcome last.
+List<Interceptor> buildInterceptors({
+  required Dio dio,
+  required SessionManager sessionManager,
+  required SessionRefreshBridge bridge,
+  required AppLogger logger,
+  required bool enableLogging,
+  Future<bool> Function()? isOnline,
+}) => [
+  AuthInterceptor(sessionManager: sessionManager),
+  SessionRefreshInterceptor(
+    dio: dio,
+    sessionManager: sessionManager,
+    bridge: bridge,
+    logger: logger,
+  ),
+  RetryInterceptor(dio: dio, isOnline: isOnline),
+  ErrorInterceptor(),
+  buildLoggingInterceptor(talker: logger.talker, enabled: enableLogging),
+];
+
+/// Builds the app's configured [Dio] instance (see [buildInterceptors]).
 Dio buildDio({
   required Env env,
   required SessionManager sessionManager,
+  required SessionRefreshBridge bridge,
   required AppLogger logger,
   HttpClientAdapter? adapter,
   Future<bool> Function()? isOnline,
@@ -31,12 +55,15 @@ Dio buildDio({
 
   final dio = Dio(baseOptions);
   if (adapter != null) dio.httpClientAdapter = adapter;
-  dio.interceptors.addAll([
-    AuthInterceptor(sessionManager: sessionManager),
-    RetryInterceptor(dio: dio, isOnline: isOnline),
-    ErrorInterceptor(),
-    buildLoggingInterceptor(talker: logger.talker, enabled: env.enableLogging),
-  ]);
-
+  dio.interceptors.addAll(
+    buildInterceptors(
+      dio: dio,
+      sessionManager: sessionManager,
+      bridge: bridge,
+      logger: logger,
+      enableLogging: env.enableLogging,
+      isOnline: isOnline,
+    ),
+  );
   return dio;
 }
