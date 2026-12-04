@@ -6,14 +6,95 @@ class MockResponse {
 }
 
 class MockBackend {
-  MockBackend({DateTime Function()? clock, this.requireAuth = false})
-    : _clock = clock ?? DateTime.now {
+  MockBackend({
+    DateTime Function()? clock,
+    this.requireAuth = false,
+    this.accessTokenLifetime = const Duration(minutes: 2),
+    this.refreshTokenLifetime = const Duration(days: 7),
+  }) : _clock = clock ?? DateTime.now {
     reset();
   }
   final DateTime Function() _clock;
   final bool requireAuth;
+  final Duration accessTokenLifetime;
+  final Duration refreshTokenLifetime;
   final Map<String, Map<String, dynamic>> _items = {};
   int _nextId = 4;
+
+  // Demo tokens are self-describing (`<account>.<a|r>.<issuedMillis>.<serial>`)
+  // so a session stored on the device survives an app restart even though
+  // this backend lives in memory. Never copy this into a real backend.
+  int _serial = 0;
+  int? _accessRevokedThrough;
+  int? _refreshRevokedThrough;
+  final Set<String> _usedRefreshTokens = {};
+
+  /// Dev action: every access token issued so far stops working; refresh
+  /// tokens still renew the session.
+  void expireAccessTokens() => _accessRevokedThrough = _serial;
+
+  /// Dev action: every token issued so far stops working.
+  void expireAllSessions() {
+    _accessRevokedThrough = _serial;
+    _refreshRevokedThrough = _serial;
+  }
+
+  Map<String, dynamic> _issue(String account) {
+    final issued = _clock().millisecondsSinceEpoch;
+    _serial++;
+    return {
+      'token': '$account.a.$issued.$_serial',
+      'refreshToken': '$account.r.$issued.$_serial',
+      'user': _user(account),
+    };
+  }
+
+  ({String account, DateTime issued, int serial})? _parse(
+    String? token,
+    String kind,
+  ) {
+    final parts = token?.split('.');
+    if (parts == null || parts.length != 4 || parts[1] != kind) return null;
+    final millis = int.tryParse(parts[2]);
+    final serial = int.tryParse(parts[3]);
+    if (millis == null || serial == null || _user(parts[0]) == null) {
+      return null;
+    }
+    return (
+      account: parts[0],
+      issued: DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true),
+      serial: serial,
+    );
+  }
+
+  bool _revoked(int serial, int? through) =>
+      through != null && serial <= through;
+
+  /// The account behind a live access token, or null.
+  String? _accountFor(String? accessToken) {
+    final parsed = _parse(accessToken, 'a');
+    if (parsed == null) return null;
+    if (_clock().difference(parsed.issued) >= accessTokenLifetime) return null;
+    if (_revoked(parsed.serial, _accessRevokedThrough)) return null;
+    return parsed.account;
+  }
+
+  Map<String, dynamic>? _user(String? account) => switch (account) {
+    'demo-admin' => {
+      'id': 'admin',
+      'displayName': 'Demo Admin',
+      'email': 'admin@example.com',
+      'roles': ['items.read', 'items.write'],
+    },
+    'demo-viewer' => {
+      'id': 'viewer',
+      'displayName': 'Demo Viewer',
+      'email': 'viewer@example.com',
+      'roles': ['items.read'],
+    },
+    _ => null,
+  };
+
   void reset() {
     _nextId = 4;
     _items.clear();
@@ -48,21 +129,6 @@ class MockBackend {
       'Bearer ',
       '',
     );
-    Map<String, dynamic>? user(String? token) => switch (token) {
-      'demo-admin' => {
-        'id': 'admin',
-        'displayName': 'Demo Admin',
-        'email': 'admin@example.com',
-        'roles': ['items.read', 'items.write'],
-      },
-      'demo-viewer' => {
-        'id': 'viewer',
-        'displayName': 'Demo Viewer',
-        'email': 'viewer@example.com',
-        'roles': ['items.read'],
-      },
-      _ => null,
-    };
     if (path == '/auth/login' && method == 'POST') {
       if (body is! Map<String, dynamic> || body['password'] != 'demo1234') {
         return _error(401, 'INVALID_CREDENTIALS');
@@ -73,22 +139,43 @@ class MockBackend {
         _ => null,
       };
       if (selected == null) return _error(401, 'INVALID_CREDENTIALS');
-      return MockResponse(200, {'token': selected, 'user': user(selected)});
+      return MockResponse(200, _issue(selected));
     }
+    if (path == '/auth/refresh' && method == 'POST') {
+      final presented = body is Map<String, dynamic>
+          ? body['refreshToken'] as String?
+          : null;
+      final parsed = _parse(presented, 'r');
+      if (parsed == null ||
+          _usedRefreshTokens.contains(presented) ||
+          _clock().difference(parsed.issued) >= refreshTokenLifetime ||
+          _revoked(parsed.serial, _refreshRevokedThrough)) {
+        return _error(401, 'REFRESH_INVALID');
+      }
+      _usedRefreshTokens.add(presented!);
+      return MockResponse(200, _issue(parsed.account));
+    }
+    final account = _accountFor(token);
     if (path == '/auth/me' && method == 'GET') {
-      final identity = user(token);
-      return identity == null
+      return account == null
           ? _error(401, 'SESSION_EXPIRED')
-          : MockResponse(200, identity);
+          : MockResponse(200, _user(account));
     }
     if (path == '/auth/logout' && method == 'POST') {
-      return const MockResponse(204);
+      return account == null
+          ? _error(401, 'SESSION_EXPIRED')
+          : const MockResponse(204);
     }
-    if (requireAuth && method != 'GET') {
-      final identity = user(token);
-      if (identity == null) return _error(401, 'UNAUTHORIZED');
-      if (!(identity['roles']! as List<String>).contains('items.write')) {
-        return _error(403, 'FORBIDDEN');
+    if (requireAuth) {
+      // A request that presents a dead token is refused even on a public
+      // read, as real APIs do; one with no token stays public.
+      if (token != null && token.isNotEmpty && account == null) {
+        return _error(401, 'SESSION_EXPIRED');
+      }
+      if (method != 'GET') {
+        if (account == null) return _error(401, 'UNAUTHORIZED');
+        final roles = _user(account)!['roles']! as List<String>;
+        if (!roles.contains('items.write')) return _error(403, 'FORBIDDEN');
       }
     }
     final parts = Uri.parse(
