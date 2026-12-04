@@ -1,0 +1,215 @@
+// test/features/items/cached_item_repository_test.dart
+import 'dart:async';
+
+import 'package:drift/native.dart';
+import 'package:flutter_bedrock/app/database/app_database.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/state/paged_list.dart';
+import 'package:flutter_bedrock/core/storage/cached.dart';
+import 'package:flutter_bedrock/core/storage/freshness.dart';
+import 'package:flutter_bedrock/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/features/items/data/cached_item_repository.dart';
+import 'package:flutter_bedrock/features/items/domain/item.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Item _item(String id, {String? name}) => Item(
+  id: id,
+  name: name ?? 'Item $id',
+  description: '',
+  status: 'active',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+/// A remote whose answers the test sets; [gate] holds every call until completed.
+class _Remote implements ItemRepository {
+  Result<PageSlice<Item>> listResult = Success(
+    PageSlice(items: [_item('1')], total: 1),
+  );
+  final getResults = <String, Result<Item>>{};
+  Completer<void>? gate;
+  int getCalls = 0;
+
+  @override
+  FutureResult<PageSlice<Item>> list(
+    ItemQuery query, {
+    required int page,
+    required int pageSize,
+  }) async {
+    await gate?.future;
+    return listResult;
+  }
+
+  @override
+  FutureResult<Item> get(String id) async {
+    getCalls++;
+    await gate?.future;
+    return getResults[id] ?? const Failure(NotFoundException('missing'));
+  }
+
+  @override
+  FutureResult<Item> create(ItemDraft draft) async =>
+      Success(_item('9', name: draft.name));
+
+  @override
+  FutureResult<Item> update(String id, ItemDraft draft) async =>
+      Success(_item(id, name: draft.name));
+
+  @override
+  FutureResult<void> delete(String id) async => const Success<void>(null);
+}
+
+void main() {
+  var now = DateTime(2026, 12, 4, 12);
+  late AppDatabase database;
+  late _Remote remote;
+  late int generation;
+  late CachedItemRepository repository;
+
+  setUp(() {
+    now = DateTime(2026, 12, 4, 12);
+    database = AppDatabase(NativeDatabase.memory());
+    remote = _Remote();
+    generation = 0;
+    repository = CachedItemRepository(
+      remote: remote,
+      dao: database.itemsDao,
+      freshness: FreshnessPolicy(
+        maxAge: const Duration(minutes: 1),
+        maxStale: const Duration(days: 7),
+        now: () => now,
+      ),
+      generation: () => generation,
+      now: () => now,
+    );
+  });
+  tearDown(() => database.close());
+
+  test('cacheKey is the URL query sorted by key', () {
+    expect(CachedItemRepository.cacheKey(const ItemQuery()), '');
+    expect(
+      CachedItemRepository.cacheKey(
+        const ItemQuery(search: 'a b', status: 'active'),
+      ),
+      'q=a+b&status=active',
+    );
+  });
+
+  test('page 1 is saved; later pages are not', () async {
+    const query = ItemQuery(status: 'active');
+    await repository.list(query, page: 1, pageSize: 20);
+    remote.listResult = Success(PageSlice(items: [_item('2')], total: 2));
+    await repository.list(query, page: 2, pageSize: 20);
+
+    final page = (await repository.readCachedFirstPage(query))!;
+    expect(page.items.map((i) => i.id), ['1']);
+    expect(page.cachedAt, now);
+  });
+
+  test('a response from an earlier session writes nothing', () async {
+    remote.gate = Completer<void>();
+    final pending = repository.list(const ItemQuery(), page: 1, pageSize: 20);
+    generation++; // signed out (or someone else signed in) meanwhile
+    remote.gate!.complete();
+    expect((await pending).isSuccess, isTrue);
+    expect(await repository.readCachedFirstPage(const ItemQuery()), isNull);
+  });
+
+  test('get saves the item; a 404 deletes it', () async {
+    remote.getResults['1'] = Success(_item('1'));
+    await repository.get('1');
+    expect(await database.itemsDao.readItem('1'), isNotNull);
+
+    remote.getResults.remove('1');
+    await repository.get('1');
+    expect(await database.itemsDao.readItem('1'), isNull);
+  });
+
+  test('writes update the rows and forget cached pages', () async {
+    await repository.list(const ItemQuery(), page: 1, pageSize: 20);
+    await repository.update('1', const ItemDraft(name: 'Renamed'));
+    expect((await database.itemsDao.readItem('1'))!.item.name, 'Renamed');
+    expect(await repository.readCachedFirstPage(const ItemQuery()), isNull);
+
+    await repository.create(const ItemDraft(name: 'New'));
+    expect(await database.itemsDao.readItem('9'), isNotNull);
+
+    await repository.delete('9');
+    expect(await database.itemsDao.readItem('9'), isNull);
+  });
+
+  test(
+    'a failing cache read yields null instead of failing the list',
+    () async {
+      await database.close();
+      expect(await repository.readCachedFirstPage(const ItemQuery()), isNull);
+    },
+  );
+
+  group('watch', () {
+    test('a stale row shows, then the fetched row replaces it', () async {
+      await database.itemsDao.saveItem(
+        _item('1', name: 'Old'),
+        now.subtract(const Duration(minutes: 5)),
+      );
+      remote.getResults['1'] = Success(_item('1', name: 'New'));
+
+      await expectLater(
+        repository.watch('1'),
+        emitsThrough(
+          isA<Cached<Item>>().having((c) => c.value.name, 'name', 'New'),
+        ),
+      );
+    });
+
+    test('a fresh row makes no request', () async {
+      await database.itemsDao.saveItem(_item('1'), now);
+      final first = await repository.watch('1').first;
+      expect(first.value.id, '1');
+      await pumpEventQueue();
+      expect(remote.getCalls, 0);
+    });
+
+    test('a failed fetch keeps the row and records why', () async {
+      await database.itemsDao.saveItem(
+        _item('1'),
+        now.subtract(const Duration(minutes: 5)),
+      );
+      remote.getResults['1'] = const Failure(NetworkException('offline'));
+
+      await expectLater(
+        repository.watch('1'),
+        emitsThrough(
+          isA<Cached<Item>>()
+              .having(
+                (c) => c.revalidateError,
+                'revalidateError',
+                isA<NetworkException>(),
+              )
+              .having((c) => c.cachedAt, 'cachedAt', isNotNull),
+        ),
+      );
+    });
+
+    test('no row and a failed fetch is an error', () async {
+      remote.getResults['1'] = const Failure(NetworkException('offline'));
+      await expectLater(
+        repository.watch('1'),
+        emitsError(isA<NetworkException>()),
+      );
+    });
+
+    test('an expired row is not shown; a 404 deletes it and errors', () async {
+      await database.itemsDao.saveItem(
+        _item('1'),
+        now.subtract(const Duration(days: 8)),
+      );
+      await expectLater(
+        repository.watch('1'),
+        emitsError(isA<NotFoundException>()),
+      );
+      expect(await database.itemsDao.readItem('1'), isNull);
+    });
+  });
+}
