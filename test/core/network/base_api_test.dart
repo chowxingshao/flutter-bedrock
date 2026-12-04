@@ -89,4 +89,8 @@ void main() {
       },
     );
   });
+
+  test('skipRefresh is a header the refresh interceptor consumes', () {
+    expect(BaseApi.skipRefresh, {'x-skip-refresh': 'true'});
+  });
 }
