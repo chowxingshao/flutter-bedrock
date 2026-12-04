@@ -291,7 +291,7 @@ void main() {
       remote.getResults['1'] = const Failure(NetworkException('offline'));
       await expectLater(
         repository.watch('1'),
-        emitsError(isA<NetworkException>()),
+        emitsInOrder([emitsError(isA<NetworkException>()), emitsDone]),
       );
     });
 
@@ -302,7 +302,7 @@ void main() {
       );
       await expectLater(
         repository.watch('1'),
-        emitsError(isA<NotFoundException>()),
+        emitsInOrder([emitsError(isA<NotFoundException>()), emitsDone]),
       );
       expect(await database.itemsDao.readItem('1'), isNull);
     });
