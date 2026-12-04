@@ -76,11 +76,11 @@ Future<bool> runNotificationAction(NotificationResponse response) async {
 
 /// Calls the endpoint with the stored session token. Never throws.
 ///
-/// **Extension point:** this template's session model has no refresh token
-/// (see `SessionManager`), so a 401 here simply fails — it can't recover the
-/// way a foreground request might. If you add token refresh, mirror
-/// `AuthInterceptor`'s flow here too and persist the new token so the app
-/// picks it up on next resume/start.
+/// Token refresh is `SessionRefreshInterceptor`'s job in the app isolate; this
+/// background isolate does not refresh (out of scope), so with short-lived
+/// access tokens a background action may get a 401 and simply fail. Any
+/// tokens a background isolate persists are picked up by
+/// `SessionManager.reload()` when the app resumes.
 Future<bool> _run({
   required String method,
   required String path,

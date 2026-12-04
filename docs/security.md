@@ -32,7 +32,7 @@ Versions in `pubspec.yaml` and `tool/native_contract.json` are deliberate. Depen
 
 ## Not included
 
-There is no certificate pinning. Token refresh on 401 is built in (`SessionRefreshInterceptor`, see [authentication](authentication.md)); refresh tokens are stored in secure storage and never logged. Add certificate pinning if your threat model needs it.
+There is no certificate pinning. Token refresh on 401 is built in (`SessionRefreshInterceptor`, see [authentication](authentication.md)); refresh tokens are stored in secure storage and never logged. Logout clears both tokens on the device; a real backend should also revoke the refresh token on logout (the demo backend does not). Add certificate pinning if your threat model needs it.
 
 ## Reporting a vulnerability
 

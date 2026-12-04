@@ -6,11 +6,17 @@ All notable changes to this template are documented here. Dates are in
 ## 2026-12-04 — Token refresh
 
 - A 401 renews the session once and replays the request (`SessionRefreshInterceptor`): concurrent 401s share one refresh, a request sent before the latest refresh is replayed without refreshing again, and a request still unauthorised after its replay expires the session. Uploads (`FormData`) are replayed with a clone; stream bodies are not replayed.
-- A refresh that fails offline, on a timeout or a 5xx keeps the session; a refused refresh signs out and the user lands on login, from any page, with a localized "session expired" notice and returns to the same page after signing in.
-- Opening the app offline keeps the session; the user is loaded when the connection returns or the app resumes. Settings shows a signed-in state without account details meanwhile.
-- `SessionManager` stores a refresh token (`SecureStorageKeys.refreshToken`) and gains `updateTokens`, `setCurrentUser`, `expireSession`, `lastSignOutReason`. `BaseApi.skipRefresh` marks requests that must not refresh. `ErrorInterceptor` keeps an `AppException` already on the error.
-- Demo: access tokens expire after 2 minutes, refresh tokens are single-use and last 7 days, `POST /auth/refresh` is in the OpenAPI contract and `bedrock_api` is regenerated. Settings has dev-only "expire access token" / "expire whole session" actions on mocks.
-- Breaking for custom code: `AuthRepository` gains `loadCurrentUser()`; `buildDio` requires `bridge:`; `bedrockRedirect` takes `sessionExpired:`; bootstrap builds the auth repository through `composeAuth` and overrides `authRepositoryProvider` with it.
+- A refresh (or restore) that fails offline, when the connection drops before a response, on a timeout, a 5xx, a 408 or a 429 keeps the session; a refusal (any other 4xx) signs out. A refused restore or refresh lands on `/login`, from any page, with a localized "session expired" notice, and the user returns to the same page after signing in.
+- Opening the app offline keeps the session; the user is loaded when the connection returns or the app resumes. Settings shows a signed-in state without account details meanwhile. `restore()` no longer signs out on a transient failure.
+- `SessionManager` stores a refresh token (`SecureStorageKeys.refreshToken`) and gains `generation`, `updateTokens`, `setCurrentUser`, `expireSession`, `lastSignOutReason`. A refresh that resolves after a sign-out or another sign-in writes nothing, and a 401 from an earlier session is neither refreshed nor replayed. `reload()` keeps a rotation that lands while it reads; ending a session notifies listeners even when a storage delete fails. `BaseApi.skipRefresh` marks requests that must not refresh. `ErrorInterceptor` keeps an `AppException` already on the error.
+- Demo: access tokens expire after 2 minutes, refresh tokens are single-use and last 7 days, `POST /auth/refresh` is in the OpenAPI contract and `bedrock_api` is regenerated. Settings has dev-only "expire access token" / "expire whole session" actions on mocks. `bedrockRedirect` gains an optional `sessionExpired:`.
+- Breaking for custom code:
+  - `currentUser` can be `null` while `status == authenticated` (offline cold start): decide "signed in" from `authStatusProvider`, not `currentUser != null`.
+  - `AuthRepository` gains `loadCurrentUser()`; `buildDio` requires `bridge:`.
+  - `SessionManager.updateTokens` requires `generation:` (capture `session.generation` before the refresh request).
+  - Bootstrap builds the auth repository through `composeAuth`, which constructs `DemoAuthRepository`, and overrides `authRepositoryProvider` with it: adopters replace the repository in `composeAuth`.
+  - `MockBackend` no longer accepts the raw `demo-admin`/`demo-viewer` bearer tokens; with auth enabled, a dead bearer token on a public GET and `/auth/logout` with a dead token now return 401.
+  - The generated `DemoSession` requires `refreshToken`.
 
 ## 2026-12-03 — Contributor workflow
 

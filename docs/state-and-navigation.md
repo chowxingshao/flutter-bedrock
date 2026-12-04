@@ -102,6 +102,8 @@ const routePolicies = <RoutePolicy>[
 
 Nothing is checked when auth is off (`authEnabledProvider`) or when no entry matches the path. Signed-out users are sent to `/login?from=<location>`.
 
+When the session expired (a refused refresh or restore: `SessionManager.lastSignOutReason == SignOutReason.expired`), every page except `/login`, public pages included, redirects to `/login?from=<location>` until the login screen acknowledges the notice (`bedrockRedirect(sessionExpired: true)`). A manual sign-out redirects only from protected pages.
+
 `safeReturnPath` decides where sign-in returns. It accepts only an internal path (no scheme, no host, no `//`) whose entry is `returnable`, and it keeps the query. Anything else goes Home.
 
 The feature generator inserts its entry above the `bedrock:anchor route-policies` line. Keep that line ([Generators](generators.md)).

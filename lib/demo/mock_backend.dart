@@ -24,6 +24,8 @@ class MockBackend {
   // Demo tokens are self-describing (`<account>.<a|r>.<issuedMillis>.<serial>`)
   // so a session stored on the device survives an app restart even though
   // this backend lives in memory. Never copy this into a real backend.
+  // Used-refresh tracking and serial-based revocation below are per process:
+  // they reset when the app restarts (demo only).
   int _serial = 0;
   int? _accessRevokedThrough;
   int? _refreshRevokedThrough;
