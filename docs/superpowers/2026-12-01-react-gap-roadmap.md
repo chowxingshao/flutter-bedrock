@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-4 done and merged; sub-project 5 (token refresh, from "Optional / later") done on branch `feat/token-refresh` (PR pending).**
+Created 2026-12-01. Status: **sub-projects 1-5 done and merged (sub-project 5, token refresh, came from "Optional / later"; PR #5 merged 2026-12-04).**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -136,7 +136,7 @@ From `CLAUDE.md` (re-read it before starting):
 | 2 | Resilience | Done | [spec](specs/2026-12-02-resilience-design.md) | [plan](plans/2026-12-02-resilience.md) | 2026-12-02 |
 | 3 | State and navigation patterns | Done (merged to `main` 2026-12-03; Build iOS first passed on PR #4) | [spec](specs/2026-12-02-state-and-navigation-design.md) | [plan](plans/2026-12-02-state-and-navigation.md) | 2026-12-02 |
 | 4 | Contributor workflow | Done (PR #4 merged 2026-12-04; main CI green) | [spec](specs/2026-12-03-contributor-workflow-design.md) | [plan](plans/2026-12-03-contributor-workflow.md) | 2026-12-03 |
-| 5 | Token refresh | Done on branch (PR pending) | [spec](specs/2026-12-04-token-refresh-design.md) | [plan](plans/2026-12-04-token-refresh.md) | 2026-12-04 |
+| 5 | Token refresh | Done (PR #5 merged 2026-12-04; main CI green) | [spec](specs/2026-12-04-token-refresh-design.md) | [plan](plans/2026-12-04-token-refresh.md) | 2026-12-04 |
 
 ### Carry-forward notes
 
