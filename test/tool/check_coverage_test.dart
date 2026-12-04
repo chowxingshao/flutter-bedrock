@@ -27,6 +27,10 @@ void main() {
     expect(isGeneratedSource('lib/core/storage/app_database.g.dart'), isTrue);
     expect(isGeneratedSource('lib/x.freezed.dart'), isTrue);
     expect(
+      isGeneratedSource('lib/app/database/app_database.steps.dart'),
+      isTrue,
+    );
+    expect(
       isGeneratedSource(r'C:\repo\lib\l10n\generated\app_localizations.dart'),
       isTrue,
     );

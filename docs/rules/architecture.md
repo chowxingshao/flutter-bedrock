@@ -122,3 +122,36 @@ await api.post(
 ```
 
 **Convention:** checked in review.
+
+## Schema changes ship a migration step and a snapshot
+
+Raising `AppDatabase.schemaVersion` needs a `stepByStep` migration step for the new version and a new snapshot from `dart run drift_dev make-migrations` (it writes `drift_schemas/app_database/drift_schema_v<N>.json`, the steps file and the migration tests). Without them, installed apps keep the old tables and fail on the first query that uses the new ones. Downgrades are not supported.
+
+Incorrect:
+
+```dart
+// lib/app/database/app_database.dart: a table added, version raised, no step
+@override
+int get schemaVersion => 3;
+```
+
+Correct:
+
+```dart
+@override
+int get schemaVersion => 3;
+
+@override
+MigrationStrategy get migration => MigrationStrategy(
+  onCreate: (m) => m.createAll(),
+  onUpgrade: stepByStep(
+    from1To2: (m, schema) async { /* ... */ },
+    from2To3: (m, schema) async {
+      await m.createTable(schema.orderRecords);
+    },
+  ),
+);
+// then run: dart run drift_dev make-migrations
+```
+
+**Enforced by:** `test/drift/app_database/migration_test.dart`, `test/drift/schema_version_test.dart`

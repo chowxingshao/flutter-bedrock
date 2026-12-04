@@ -1,6 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter_bedrock/app/database/app_database.steps.dart';
 import 'package:flutter_bedrock/app/database/cache_entries.dart';
+import 'package:flutter_bedrock/features/items/data/local/item_tables.dart';
+import 'package:flutter_bedrock/features/items/data/local/items_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -10,12 +13,30 @@ part 'app_database.g.dart';
 /// Lifecycle: `composeDatabase` opens it only when ENABLE_DATABASE is on,
 /// wipes it when a session ends (sign-out or expiry), and GetIt closes it in
 /// `disposeDependencies`. See docs/local-persistence.md.
-@DriftDatabase(tables: [CacheEntries])
+@DriftDatabase(
+  tables: [CacheEntries, ItemRecords, ItemLists, ItemListEntries],
+  daos: [ItemsDao],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.itemRecords);
+        await m.createTable(schema.itemLists);
+        await m.createTable(schema.itemListEntries);
+      },
+    ),
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 
   /// Tables [wipeUserData] keeps. Empty: every table holds user data.
   static const Set<String> keptOnWipe = {};

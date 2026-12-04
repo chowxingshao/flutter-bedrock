@@ -26,6 +26,7 @@ bool isGeneratedSource(String path) {
   final normalized = '/${path.replaceAll(r'\', '/')}';
   return normalized.endsWith('.g.dart') ||
       normalized.endsWith('.freezed.dart') ||
+      normalized.endsWith('.steps.dart') ||
       normalized.contains('/lib/l10n/generated/');
 }
 
