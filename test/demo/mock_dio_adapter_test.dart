@@ -49,4 +49,22 @@ void main() {
       );
     },
   );
+
+  test('the offline scenario fails like a dropped connection', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
+      ..httpClientAdapter = MockDioAdapter(
+        MockBackend(),
+        scenario: MockScenario.offline,
+      );
+    await expectLater(
+      dio.get<Object?>('/items'),
+      throwsA(
+        isA<DioException>().having(
+          (e) => e.type,
+          'type',
+          DioExceptionType.connectionError,
+        ),
+      ),
+    );
+  });
 }

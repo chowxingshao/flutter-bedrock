@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 
-enum MockScenario { normal, unauthorized, forbidden, serverError }
+enum MockScenario { normal, unauthorized, forbidden, serverError, offline }
 
 /// In-process transport; no socket, emulator host mapping, or mock server.
 class MockDioAdapter implements HttpClientAdapter {
@@ -42,11 +42,18 @@ class MockDioAdapter implements HttpClientAdapter {
           );
     }
     if (_closed) throw StateError('Mock adapter is closed');
+    if (scenario == MockScenario.offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'Mock backend is offline',
+      );
+    }
     final failure = switch (scenario) {
       MockScenario.normal => null,
       MockScenario.unauthorized => 401,
       MockScenario.forbidden => 403,
       MockScenario.serverError => 500,
+      MockScenario.offline => null,
     };
     if (failure != null) {
       return ResponseBody.fromString(
