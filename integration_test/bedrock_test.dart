@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
+import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
-import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
+import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,21 +22,21 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   Future<void> launch(WidgetTester tester, {bool auth = false}) async {
     final env = await Env.load(Flavor.dev, overrides: {'ENABLE_AUTH': '$auth'});
-    await configureDependencies(
-      env,
-      adapter: MockDioAdapter(MockBackend(requireAuth: auth)),
-    );
+    final backend = MockBackend(requireAuth: auth);
+    await configureDependencies(env, adapter: MockDioAdapter(backend));
+    getIt.registerSingleton(backend);
     final store = getIt<KeyValueStore>();
     final oldLocale = store.getString(PrefKeys.localeCode);
     final oldTheme = store.getString(ThemeModeController.preferenceKey);
     await store.setString(PrefKeys.localeCode, 'en');
     await store.setString(ThemeModeController.preferenceKey, 'system');
-    if (auth) {
-      await DemoAuthRepository(
-        getIt<BaseApi>(),
-        getIt<SessionManager>(),
-      ).restore();
-    }
+    final repository = await composeAuth(
+      authEnabled: auth,
+      restoreSession: auth,
+      api: getIt<BaseApi>(),
+      session: getIt<SessionManager>(),
+      bridge: getIt<SessionRefreshBridge>(),
+    );
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -51,7 +53,15 @@ void main() {
       if (auth) await getIt<SessionManager>().signOut();
       await disposeDependencies();
     });
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          if (repository != null)
+            authRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: const App(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

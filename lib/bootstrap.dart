@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bedrock/app/app.dart';
+import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/crash_reporting.dart';
 import 'package:flutter_bedrock/app/observers/app_provider_observer.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
@@ -16,9 +17,10 @@ import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
-import 'package:flutter_bedrock/features/auth/data/demo_auth_repository.dart';
+import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_curve.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_build_error_view.dart';
@@ -35,7 +37,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///    error still goes through the redacting logger.
 /// 4. Install global Flutter/platform error handlers (no raw red screens),
 ///    then `installErrorWidgetBuilder` for a calm build-error view.
-/// 5. Restore any persisted session before the first frame.
+/// 5. Compose auth (register the session refresher) and restore any persisted
+///    session before the first frame.
 /// 6. Run the app with the Riverpod observers attached.
 Future<void> bootstrap(Flavor flavor) async {
   await runZonedGuarded(
@@ -59,12 +62,14 @@ Future<void> bootstrap(Flavor flavor) async {
           firebaseMessagingBackgroundHandler,
         );
       }
+      final mockBackend = env.apiMode == ApiMode.mock
+          ? MockBackend(requireAuth: env.capabilities.auth)
+          : null;
       await configureDependencies(
         env,
-        adapter: env.apiMode == ApiMode.mock
-            ? MockDioAdapter(MockBackend(requireAuth: env.capabilities.auth))
-            : null,
+        adapter: mockBackend == null ? null : MockDioAdapter(mockBackend),
       );
+      if (mockBackend != null) getIt.registerSingleton(mockBackend);
 
       final logger = getIt<AppLogger>();
       // Crash-reporting transports. The factory runs only when
@@ -89,15 +94,19 @@ Future<void> bootstrap(Flavor flavor) async {
       // Debug keeps Flutter's detailed red screen.
       installErrorWidgetBuilder(verbose: kDebugMode);
 
-      if (env.capabilities.auth && env.apiMode == ApiMode.mock) {
-        await DemoAuthRepository(
-          getIt<BaseApi>(),
-          getIt<SessionManager>(),
-        ).restore();
-      }
+      final auth = await composeAuth(
+        authEnabled: env.capabilities.auth,
+        restoreSession: env.apiMode == ApiMode.mock,
+        api: getIt<BaseApi>(),
+        session: getIt<SessionManager>(),
+        bridge: getIt<SessionRefreshBridge>(),
+      );
 
       runApp(
         ProviderScope(
+          overrides: [
+            if (auth != null) authRepositoryProvider.overrideWithValue(auth),
+          ],
           observers: [
             buildProviderObserver(logger),
             AppProviderFailureObserver(logger),
