@@ -1,6 +1,6 @@
 # Flutter Bedrock: React Bedrock gap roadmap
 
-Created 2026-12-01. Status: **sub-projects 1-6 done and merged (sub-project 5, token refresh, came from "Optional / later"; PR #6, local database, merged 2026-12-05); sub-project 7, generator database modes, is next.**
+Created 2026-12-01. Status: **sub-projects 1-6 done and merged (sub-project 5, token refresh, came from "Optional / later"; PR #6, local database, merged 2026-12-05); sub-project 7, generator database modes, is done on branch `feat/generator-database-modes` (PR pending).**
 
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
@@ -138,7 +138,7 @@ From `CLAUDE.md` (re-read it before starting):
 | 4 | Contributor workflow | Done (PR #4 merged 2026-12-04; main CI green) | [spec](specs/2026-12-03-contributor-workflow-design.md) | [plan](plans/2026-12-03-contributor-workflow.md) | 2026-12-03 |
 | 5 | Token refresh | Done (PR #5 merged 2026-12-04; main CI green) | [spec](specs/2026-12-04-token-refresh-design.md) | [plan](plans/2026-12-04-token-refresh.md) | 2026-12-04 |
 | 6 | Local database | Done (PR #6 merged 2026-12-05) | [spec](specs/2026-12-04-local-database-design.md) | [plan](plans/2026-12-04-local-database.md) | 2026-12-04 |
-| 7 | Generator database modes (--cached, --local) | Not started | | | |
+| 7 | Generator database modes (--cached, --local) | Done on branch (PR pending) | [spec](specs/2026-12-05-generator-database-modes-design.md) | [plan](plans/2026-12-05-generator-database-modes.md) | 2026-12-05 |
 
 ### Carry-forward notes
 
@@ -194,3 +194,13 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - **Banner.** `SavedDataBanner` lives in Items. Sub-project 7 decides whether to promote it to `lib/shared/widgets`.
   - **Integration.** The offline flow ("cached Items open offline with the saved-data notice") passed on the Android emulator Pixel_9 (API 37), 5 of 5 flows, on 2026-12-04. iOS was not run (no macOS). The two `AppEmptyState` goldens still fail on Windows by design (`docs/testing.md`); CI on Linux is the reference.
   - Deferred: offline writes and an outbox, SQLCipher code (documented only), per-user partitions, background sync, schema downgrades. Generator database modes (`--cached`, `--local`) are sub-project 7.
+- **Sub-project 7 (2026-12-05):**
+  - **`ReadCache`.** The stale-while-revalidate logic lives in core (`lib/core/storage/read_cache.dart`, with `ReadCacheStore` and `StoredRow`); Items runs on it with unchanged behavior. `ItemsDao.readRow/watchRow/saveRow/deleteRow` replace the `...Item` names and `CachedItem` is `StoredRow<Item>`. `AppSavedDataBanner` is a shared widget (`lib/shared/widgets/feedback/`, catalog: Feedback).
+  - **Overlays.** `tool/templates/feature_cached/` and `feature_local/` mirror output paths over the base `feature/` templates; an overlay replaces a base file, and a mode can drop base outputs by a list in code. New placeholders `{{singularCamel}}`, `{{singularKebab}}`, `{{pluralSentence}}`. Template imports must stay on one line each, because `sortImportBlock` stops at the first multi-line import.
+  - **Database anchors.** `database-tables`, `database-daos` and `migration-steps` in `lib/app/database/app_database.dart`; `anchors` in `tool/generator/wiring.dart` maps a file to a list of markers. `databaseCommands` runs build_runner, `make-migrations`, build_runner, format and gen-l10n after the write; on a failure or a missing tool it prints the remaining commands and the files to revert with git.
+  - **Task 1 rulings.** PRIMARY: the migration step is written before the commands run (build_runner accepts a `fromNToN+1` argument before the steps file is regenerated). TEST_KEPT: `make-migrations` leaves `test/drift/app_database/migration_test.dart` alone; it adds only `drift_schemas/app_database/drift_schema_vN.json` and `test/drift/app_database/generated/schema_vN.dart` and regenerates `schema.dart`, `app_database.g.dart` and `app_database.steps.dart`.
+  - **`--local` behavior.** With the database off the list, form and edit screens all show `<plural>Unavailable` and the repository returns `UnknownException(code: 'DATABASE_DISABLED')`; storage errors return `UnknownException(code: 'LOCAL_STORAGE')`. Rows are wiped at session end like every table. The generator refuses an existing table, data class or DAO name.
+  - **Verification.** `verify_generators` now generates a plain, a cached and a local feature and takes about 6-8 minutes. Full suite: all pass except the two `AppEmptyState` goldens on Windows (by design).
+  - **Integration.** The five flows passed on the Android emulator Pixel_9 (emulator-5554), 5 of 5, including "cached Items open offline with the saved-data notice", on 2026-12-05. Two cautions for the next run: a leftover database from a newer generated app on the emulator (schema v3) fails the offline flow with a drift downgrade error until `adb shell pm clear com.example.flutterbedrock`; and the emulator display going to sleep stalls the run silently, so set `screen_off_timeout` high first. iOS was not run (no macOS).
+  - **Open checks.** The generated `--local` list, form and keyboard were inspected on the Pixel_9 emulator; large text was checked only through a 2x widget test, and reduced motion was not checked on a device. iOS was not run (no macOS).
+  - Deferred: offline writes and an outbox for `--local`/`--cached` features, a detail screen, per-user partitions, retrofitting a mode onto an existing feature.
