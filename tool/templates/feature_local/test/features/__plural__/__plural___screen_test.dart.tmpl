@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:{{package}}/app/router/routes.dart';
+import 'package:{{package}}/core/di/providers.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_controller.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_screen.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{singular}}_form_screen.dart';
+import 'package:{{package}}/l10n/generated/app_localizations.dart';
+import 'package:{{package}}/shared/theme/app_theme.dart';
+import 'package:{{package}}/shared/widgets/app_floating_action_button/app_floating_action_button.dart';
+
+import 'fake_{{plural}}_repository.dart';
+
+Future<void> pump(
+  WidgetTester tester,
+  Fake{{Plural}}Repository repository, {
+  bool available = true,
+  String location = Routes.{{pluralCamel}},
+}) async {
+  final router = GoRouter(
+    initialLocation: location,
+    routes: [
+      GoRoute(path: Routes.home, builder: (_, _) => const SizedBox.shrink()),
+      GoRoute(
+        path: Routes.{{pluralCamel}},
+        builder: (_, state) => {{Plural}}Screen(
+          query: {{Plural}}Query.codec.decode(state.uri.queryParameters),
+        ),
+      ),
+      GoRoute(
+        path: Routes.{{singularCamel}}New,
+        name: Routes.{{singularCamel}}NewName,
+        builder: (_, _) => const {{Singular}}FormScreen(),
+      ),
+      GoRoute(
+        path: Routes.{{singularCamel}}Edit,
+        name: Routes.{{singularCamel}}EditName,
+        builder: (_, state) =>
+            {{Singular}}EditRoute(id: state.pathParameters['id']!),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        {{pluralCamel}}RepositoryProvider.overrideWithValue(repository),
+        {{pluralCamel}}DatabaseAvailableProvider.overrideWithValue(available),
+        onlineStatusProvider.overrideWith((ref) => const Stream<bool>.empty()),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.of(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  testWidgets('shows each {{singularWords}}', (tester) async {
+    await pump(
+      tester,
+      Fake{{Plural}}Repository([
+        fake{{Singular}}('2', 'Beta'),
+        fake{{Singular}}('1', 'Alpha'),
+      ]),
+    );
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  testWidgets('shows the empty state', (tester) async {
+    await pump(tester, Fake{{Plural}}Repository());
+    expect(find.text(l10n.{{pluralCamel}}Empty), findsOneWidget);
+  });
+
+  testWidgets('with the database off shows only the unavailable state', (
+    tester,
+  ) async {
+    await pump(tester, Fake{{Plural}}Repository(), available: false);
+    expect(find.text(l10n.{{pluralCamel}}Unavailable), findsOneWidget);
+    expect(find.byType(AppFloatingActionButton), findsNothing);
+  });
+
+  testWidgets('the add button opens the form', (tester) async {
+    await pump(tester, Fake{{Plural}}Repository());
+    await tester.tap(find.byTooltip(l10n.{{pluralCamel}}Add));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.{{pluralCamel}}New), findsOneWidget);
+  });
+}

@@ -1,0 +1,80 @@
+import 'package:drift/drift.dart';
+import 'package:{{package}}/app/database/app_database.dart';
+import 'package:{{package}}/features/{{plural}}/data/local/{{plural}}_table.dart';
+
+part '{{plural}}_dao.g.dart';
+
+/// Storage for {{pluralWords}} (docs/local-persistence.md).
+@DriftAccessor(tables: [{{Singular}}Records])
+class {{Plural}}Dao extends DatabaseAccessor<AppDatabase>
+    with _${{Plural}}DaoMixin {
+  {{Plural}}Dao(super.attachedDatabase);
+
+  /// Newest first. [search] matches anywhere in the name; `%` and `_` match
+  /// literally.
+  Future<List<{{Singular}}Record>> page(
+    String search, {
+    required int limit,
+    required int offset,
+  }) {
+    final query = select({{singularCamel}}Records)
+      ..orderBy([
+        (r) => OrderingTerm.desc(r.updatedAt),
+        (r) => OrderingTerm.desc(r.id),
+      ])
+      ..limit(limit, offset: offset);
+    if (search.isNotEmpty) query.where((r) => _matches(r.name, search));
+    return query.get();
+  }
+
+  Future<int> count(String search) async {
+    final amount = {{singularCamel}}Records.id.count();
+    final query = selectOnly({{singularCamel}}Records)..addColumns([amount]);
+    if (search.isNotEmpty) {
+      query.where(_matches({{singularCamel}}Records.name, search));
+    }
+    return await query.map((row) => row.read(amount)).getSingle() ?? 0;
+  }
+
+  Future<{{Singular}}Record?> byId(int id) => (select(
+    {{singularCamel}}Records,
+  )..where((r) => r.id.equals(id))).getSingleOrNull();
+
+  Future<{{Singular}}Record> add(String name, DateTime now) async {
+    final id = await into({{singularCamel}}Records).insert(
+      {{Singular}}RecordsCompanion.insert(
+        name: name,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    return (await byId(id))!;
+  }
+
+  /// The renamed row, or null when [id] does not exist.
+  Future<{{Singular}}Record?> rename(int id, String name, DateTime now) async {
+    final changed =
+        await (update({{singularCamel}}Records)..where((r) => r.id.equals(id)))
+            .write(
+              {{Singular}}RecordsCompanion(
+                name: Value(name),
+                updatedAt: Value(now),
+              ),
+            );
+    return changed == 0 ? null : byId(id);
+  }
+
+  /// Whether a row was deleted.
+  Future<bool> remove(int id) async =>
+      await (delete({{singularCamel}}Records)..where((r) => r.id.equals(id)))
+          .go() >
+      0;
+
+  static Expression<bool> _matches(Expression<String> name, String search) {
+    final escaped = search
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
+    return name.like('%$escaped%', escapeChar: r'\');
+  }
+}

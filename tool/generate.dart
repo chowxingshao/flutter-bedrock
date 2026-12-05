@@ -154,29 +154,69 @@ GenerationPlan generateFeature(
   final routes = _read(root, routesFile);
   final router = _read(root, routerFile);
   final policies = _read(root, routePolicyFile);
+  final singularCamel = values['singularCamel']!;
+  final singularKebab = values['singularKebab']!;
+  final singularWords = values['singularWords']!;
+  final isLocal = mode == FeatureMode.local;
   if (RegExp('static const ${RegExp.escape(camel)}\\b').hasMatch(routes) ||
       routes.contains("'/$kebab'") ||
-      router.contains("'/$kebab'")) {
+      router.contains("'/$kebab'") ||
+      (isLocal &&
+          RegExp(
+            'static const ${RegExp.escape(singularCamel)}(New|Edit)\\b',
+          ).hasMatch(routes))) {
     throw GeneratorException(
       'A $camel route or the /$kebab path already exists.',
     );
   }
+  // Snippets that follow the list route's, newline-separated; empty unless
+  // the mode adds routes.
+  final localRouteConstants = isLocal
+      ? "static const ${singularCamel}New = '/$kebab/new';\n"
+            "static const ${singularCamel}NewName = '$singularKebab-new';\n"
+            "static const ${singularCamel}Edit = '/$kebab/:id/edit';\n"
+            "static const ${singularCamel}EditName = '$singularKebab-edit';\n"
+            'static String ${singularCamel}EditPath(String id) =>\n'
+            "    '/$kebab/\${Uri.encodeComponent(id)}/edit';"
+      : '';
+  final localGoRoutes = isLocal
+      ? 'GoRoute(\n'
+            '  path: Routes.${singularCamel}New,\n'
+            '  name: Routes.${singularCamel}NewName,\n'
+            '  builder: (_, _) => const ${singularPascal}FormScreen(),\n'
+            '),\n'
+            'GoRoute(\n'
+            '  path: Routes.${singularCamel}Edit,\n'
+            '  name: Routes.${singularCamel}EditName,\n'
+            '  builder: (_, state) =>\n'
+            "      ${singularPascal}EditRoute(id: state.pathParameters['id']!),\n"
+            '),'
+      : '';
+  final localPolicies = isLocal
+      ? 'RoutePolicy(Routes.${singularCamel}New),\n'
+            'RoutePolicy(Routes.${singularCamel}Edit),'
+      : '';
+  String withLocal(String snippet, String extra) =>
+      extra.isEmpty ? snippet : '$snippet\n$extra';
   final modified = <String, String>{
     routesFile: insertAtAnchor(
       routes,
       anchor: routeConstantsAnchor,
       file: routesFile,
-      snippet:
-          "static const $camel = '/$kebab';\n"
-          "static const ${camel}Name = '$kebab';",
+      snippet: withLocal(
+        "static const $camel = '/$kebab';\n"
+        "static const ${camel}Name = '$kebab';",
+        localRouteConstants,
+      ),
     ),
     routerFile: addImport(
       addImport(
-        insertAtAnchor(
-          router,
-          anchor: routesAnchor,
-          file: routerFile,
-          snippet:
+        addImport(
+          insertAtAnchor(
+            router,
+            anchor: routesAnchor,
+            file: routerFile,
+            snippet: withLocal(
               'GoRoute(\n'
               '  path: Routes.$camel,\n'
               '  name: Routes.${camel}Name,\n'
@@ -186,16 +226,22 @@ GenerationPlan generateFeature(
               '    ),\n'
               '  ),\n'
               '),',
+              localGoRoutes,
+            ),
+          ),
+          "import 'package:${values['package']}/features/$plural/presentation/${plural}_screen.dart';",
         ),
-        "import 'package:${values['package']}/features/$plural/presentation/${plural}_screen.dart';",
+        "import 'package:${values['package']}/features/$plural/domain/${plural}_query.dart';",
       ),
-      "import 'package:${values['package']}/features/$plural/domain/${plural}_query.dart';",
+      isLocal
+          ? "import 'package:${values['package']}/features/$plural/presentation/${singular}_form_screen.dart';"
+          : "import 'package:${values['package']}/features/$plural/presentation/${plural}_screen.dart';",
     ),
     routePolicyFile: insertAtAnchor(
       policies,
       anchor: routePoliciesAnchor,
       file: routePolicyFile,
-      snippet: 'RoutePolicy(Routes.$camel),',
+      snippet: withLocal('RoutePolicy(Routes.$camel),', localPolicies),
     ),
   };
 
@@ -221,6 +267,20 @@ GenerationPlan generateFeature(
     '${camel}Empty': 'No $pluralWords yet',
     '${camel}Search': 'Search $pluralWords',
     '${camel}More': 'Load more',
+    if (isLocal) ...{
+      '${camel}New': 'New $singularWords',
+      '${camel}Edit': 'Edit $singularWords',
+      '${camel}Name': 'Name',
+      '${camel}NameInvalid': 'Enter a name of 1 to 120 characters',
+      '${camel}Save': 'Save',
+      '${camel}Delete': 'Delete $singularWords',
+      '${camel}DeleteConfirm':
+          'Delete this $singularWords? It is stored only on this device and '
+          'cannot be recovered.',
+      '${camel}Add': 'Add $singularWords',
+      '${camel}Unavailable':
+          '${sentenceCase(pluralWords)} are not available in this build',
+    },
   };
   final arbs = arbFiles(root);
   for (final arb in arbs) {
@@ -232,15 +292,31 @@ GenerationPlan generateFeature(
       'in $routerFile and add AppBottomNavItem(icon: AppIcons.<icon>, '
       'label: l10n.${camel}Title) to lib/app/shell/main_shell.dart '
       '(docs/generators.md).';
-  final apiTip = mode == FeatureMode.cached
-      ? 'Replace Sample${pascal}Repository (the remote in '
-            '${camel}RepositoryProvider) with a BaseApi-backed repository; '
-            'the cache keeps working (docs/local-persistence.md).'
-      : 'Replace Sample${pascal}Repository with a BaseApi-backed repository '
-            '(see lib/features/items/data/item_repository_impl.dart).';
-  final authTip =
-      'With auth enabled, /$kebab is public like the Items list; to protect it, give its entry in '
-      'lib/app/router/route_policy.dart a permission or signedIn: true.';
+  final cacheTip =
+      'Replace Sample${pascal}Repository (the remote in '
+      '${camel}RepositoryProvider) with a BaseApi-backed repository; '
+      'the cache keeps working (docs/local-persistence.md).';
+  final databaseTip =
+      'Set ENABLE_DATABASE=true in every .env that ships $pluralWords (it is '
+      'off in .env.prod and .env.example); with it off the screen shows '
+      '${camel}Unavailable.';
+  const wipeTip =
+      'Rows live only on this device and are wiped when a session ends '
+      '(sign-out or expiry); see docs/local-persistence.md.';
+  final sampleTip =
+      'Replace Sample${pascal}Repository with a BaseApi-backed repository '
+      '(see lib/features/items/data/item_repository_impl.dart).';
+  final apiTips = switch (mode) {
+    FeatureMode.cached => [cacheTip],
+    FeatureMode.local => [databaseTip, wipeTip],
+    FeatureMode.plain => [sampleTip],
+  };
+  final authTip = isLocal
+      ? 'With auth enabled, /$kebab, /$kebab/new and /$kebab/:id/edit are '
+            'public; to protect them, give their entries in '
+            'lib/app/router/route_policy.dart a permission or signedIn: true.'
+      : 'With auth enabled, /$kebab is public like the Items list; to protect it, give its entry in '
+            'lib/app/router/route_policy.dart a permission or signedIn: true.';
   final untranslated = arbs.where((arb) => !arb.endsWith('_en.arb')).join(', ');
   return GenerationPlan(
     created: created,
@@ -250,7 +326,7 @@ GenerationPlan generateFeature(
         'Translate ${entries.keys.join(', ')} in $untranslated (they contain English).',
       'Link to the screen: context.pushNamed(Routes.${camel}Name)',
       navTip,
-      apiTip,
+      ...apiTips,
       authTip,
     ],
     commands: mode == FeatureMode.plain ? const [] : databaseCommands,

@@ -475,6 +475,80 @@ void main() {
     );
   });
 
+  test('--local adds CRUD routes, 13 keys and drops the sample repository', () {
+    final root = fakeProject();
+    final plan = generateFeature(
+      root,
+      'bedrock_probe_notes',
+      'bedrock_probe_note',
+      templates: templates,
+      mode: FeatureMode.local,
+    );
+    const lib = 'lib/features/bedrock_probe_notes';
+    expect(
+      plan.created.keys,
+      isNot(contains('$lib/data/sample_bedrock_probe_notes_repository.dart')),
+    );
+    expect(
+      plan.created.keys,
+      containsAll([
+        '$lib/data/local/bedrock_probe_notes_table.dart',
+        '$lib/data/local/bedrock_probe_notes_dao.dart',
+        '$lib/data/local_bedrock_probe_notes_repository.dart',
+        '$lib/data/unavailable_bedrock_probe_notes_repository.dart',
+        '$lib/presentation/bedrock_probe_note_form_screen.dart',
+        'test/features/bedrock_probe_notes/fake_bedrock_probe_notes_repository.dart',
+        'test/features/bedrock_probe_notes/bedrock_probe_note_form_screen_test.dart',
+      ]),
+    );
+    expect(plan.created.values.join('\n'), isNot(contains('{{')));
+
+    final routes = plan.modified[routesFile]!;
+    expect(
+      routes,
+      contains(
+        "static const bedrockProbeNoteNew = '/bedrock-probe-notes/new';",
+      ),
+    );
+    expect(
+      routes,
+      contains(
+        "static const bedrockProbeNoteEdit = '/bedrock-probe-notes/:id/edit';",
+      ),
+    );
+    expect(
+      routes,
+      contains('static String bedrockProbeNoteEditPath(String id)'),
+    );
+    final router = plan.modified[routerFile]!;
+    expect(
+      router.indexOf('path: Routes.bedrockProbeNoteNew,'),
+      lessThan(router.indexOf('path: Routes.bedrockProbeNoteEdit,')),
+    );
+    final policies = plan.modified[routePolicyFile]!;
+    expect(policies, contains('RoutePolicy(Routes.bedrockProbeNoteNew),'));
+    expect(policies, contains('RoutePolicy(Routes.bedrockProbeNoteEdit),'));
+
+    final en =
+        jsonDecode(
+              plan.modified[arbs.firstWhere((a) => a.endsWith('_en.arb'))]!,
+            )
+            as Map<String, dynamic>;
+    final keys = en.keys.where((k) => k.startsWith('bedrockProbeNotes'));
+    expect(keys, hasLength(13));
+    expect(
+      en['bedrockProbeNotesDeleteConfirm'],
+      'Delete this bedrock probe note? It is stored only on this device and '
+      'cannot be recovered.',
+    );
+    expect(
+      plan.modified[appDatabaseFile],
+      contains('BedrockProbeNoteRecords,'),
+    );
+    expect(plan.commands, databaseCommands);
+    expect(plan.nextSteps, contains(contains('ENABLE_DATABASE=true')));
+  });
+
   test('isCommandNotFound recognises POSIX and cmd.exe misses only', () {
     const cmdMessage =
         "'flutter' is not recognized as an internal or external command,\n"

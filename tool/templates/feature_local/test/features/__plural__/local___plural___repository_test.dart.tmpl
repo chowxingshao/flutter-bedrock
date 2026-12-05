@@ -1,0 +1,169 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/app/database/app_database.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/logging/app_logger.dart';
+import 'package:{{package}}/core/logging/log_entry.dart';
+import 'package:{{package}}/core/logging/log_transport.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/features/{{plural}}/data/local/{{plural}}_dao.dart';
+import 'package:{{package}}/features/{{plural}}/data/local_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/data/unavailable_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+import 'package:talker_flutter/talker_flutter.dart' show Talker;
+
+class _Capture implements LogTransport {
+  final entries = <LogEntry>[];
+
+  @override
+  LogLevel get minLevel => LogLevel.debug;
+
+  @override
+  void log(LogEntry entry) => entries.add(entry);
+}
+
+/// A DAO whose reads fail with an error that carries a secret in its text.
+class _ThrowingDao extends {{Plural}}Dao {
+  _ThrowingDao(super.attachedDatabase);
+
+  @override
+  Future<List<{{Singular}}Record>> page(
+    String search, {
+    required int limit,
+    required int offset,
+  }) => throw StateError('secret-row-contents');
+}
+
+void main() {
+  var clock = DateTime(2026, 12, 5, 12);
+  late AppDatabase database;
+  late _Capture capture;
+  late Local{{Plural}}Repository repository;
+
+  setUp(() {
+    clock = DateTime(2026, 12, 5, 12);
+    database = AppDatabase(NativeDatabase.memory());
+    capture = _Capture();
+    repository = Local{{Plural}}Repository(
+      database.{{pluralCamel}}Dao,
+      logger: AppLogger(talker: Talker())..addTransport(capture),
+      now: () => clock,
+    );
+  });
+  tearDown(() => database.close());
+
+  const draft = {{Singular}}Draft(name: '  Alpha  ');
+
+  test('create trims the name, then list and getById find it', () async {
+    final created = (await repository.create(draft)).valueOrNull!;
+    expect(created.name, 'Alpha');
+    final page = (await repository.list(
+      const {{Plural}}Query(),
+      page: 1,
+      pageSize: 20,
+    )).valueOrNull!;
+    expect(page.items.single.id, created.id);
+    expect(page.total, 1);
+    expect((await repository.getById(created.id)).valueOrNull?.name, 'Alpha');
+  });
+
+  test('list searches and pages', () async {
+    for (final name in ['Alpha', 'Beta', 'Alphabet']) {
+      clock = clock.add(const Duration(minutes: 1));
+      await repository.create({{Singular}}Draft(name: name));
+    }
+    final found = (await repository.list(
+      const {{Plural}}Query(search: 'alp'),
+      page: 1,
+      pageSize: 1,
+    )).valueOrNull!;
+    expect(found.total, 2);
+    expect(found.items.single.name, 'Alphabet');
+    final second = (await repository.list(
+      const {{Plural}}Query(search: 'alp'),
+      page: 2,
+      pageSize: 1,
+    )).valueOrNull!;
+    expect(second.items.single.name, 'Alpha');
+  });
+
+  test('a blank or overlong name is a ValidationException', () async {
+    for (final name in ['   ', 'x' * ({{singularCamel}}NameMaxLength + 1)]) {
+      final error = (await repository.create(
+        {{Singular}}Draft(name: name),
+      )).errorOrNull;
+      expect(error, isA<ValidationException>());
+      expect((error! as ValidationException).errors, contains('name'));
+    }
+  });
+
+  test('unknown and non-numeric ids are NotFoundException', () async {
+    for (final id in ['999', 'abc']) {
+      expect(
+        (await repository.getById(id)).errorOrNull,
+        isA<NotFoundException>(),
+      );
+      expect(
+        (await repository.update(id, draft)).errorOrNull,
+        isA<NotFoundException>(),
+      );
+      expect(
+        (await repository.delete(id)).errorOrNull,
+        isA<NotFoundException>(),
+      );
+    }
+  });
+
+  test('update renames and moves it first; delete removes it', () async {
+    final first = (await repository.create(draft)).valueOrNull!;
+    clock = clock.add(const Duration(minutes: 1));
+    await repository.create(const {{Singular}}Draft(name: 'Beta'));
+    clock = clock.add(const Duration(minutes: 1));
+    await repository.update(first.id, const {{Singular}}Draft(name: 'Gamma'));
+    final names = (await repository.list(
+      const {{Plural}}Query(),
+      page: 1,
+      pageSize: 20,
+    )).valueOrNull!.items.map((row) => row.name);
+    expect(names, ['Gamma', 'Beta']);
+    expect((await repository.delete(first.id)).isSuccess, isTrue);
+    expect(
+      (await repository.getById(first.id)).errorOrNull,
+      isA<NotFoundException>(),
+    );
+  });
+
+  test('a storage error is logged by type and returns LOCAL_STORAGE', () async {
+    final failing = Local{{Plural}}Repository(
+      _ThrowingDao(database),
+      logger: AppLogger(talker: Talker())..addTransport(capture),
+    );
+    final error = (await failing.list(
+      const {{Plural}}Query(),
+      page: 1,
+      pageSize: 20,
+    )).errorOrNull;
+    expect(error, isA<UnknownException>());
+    expect(error!.code, 'LOCAL_STORAGE');
+    expect(error.cause, isNull);
+    final entry = capture.entries.single;
+    expect(entry.message, '{{pluralSentence}} storage failed');
+    expect(entry.context, {'errorType': 'StateError'});
+    expect('$entry ${entry.context} ${entry.errorMessage}', isNot(contains('secret')));
+  });
+
+  test('the unavailable repository fails every call', () async {
+    final unavailable = Unavailable{{Plural}}Repository();
+    final results = [
+      await unavailable.list(const {{Plural}}Query(), page: 1, pageSize: 20),
+      await unavailable.getById('1'),
+      await unavailable.create(draft),
+      await unavailable.update('1', draft),
+      await unavailable.delete('1'),
+    ];
+    for (final result in results) {
+      expect(result.errorOrNull?.code, 'DATABASE_DISABLED');
+    }
+  });
+}

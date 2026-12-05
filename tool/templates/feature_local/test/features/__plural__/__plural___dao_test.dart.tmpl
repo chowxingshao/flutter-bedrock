@@ -1,0 +1,52 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/app/database/app_database.dart';
+import 'package:{{package}}/features/{{plural}}/data/local/{{plural}}_dao.dart';
+
+void main() {
+  final now = DateTime(2026, 12, 5, 12);
+  late AppDatabase database;
+  late {{Plural}}Dao dao;
+
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+    dao = database.{{pluralCamel}}Dao;
+  });
+  tearDown(() => database.close());
+
+  test('add then read back', () async {
+    final row = await dao.add('Alpha', now);
+    expect((await dao.byId(row.id))!.name, 'Alpha');
+    expect(row.createdAt, now);
+  });
+
+  test('page is newest first and pages with limit and offset', () async {
+    await dao.add('Old', now);
+    await dao.add('New', now.add(const Duration(minutes: 1)));
+    expect((await dao.page('', limit: 10, offset: 0)).map((r) => r.name), [
+      'New',
+      'Old',
+    ]);
+    expect((await dao.page('', limit: 1, offset: 1)).single.name, 'Old');
+    expect(await dao.count(''), 2);
+  });
+
+  test('search matches anywhere, with % and _ taken literally', () async {
+    await dao.add('50% off', now);
+    await dao.add('500 off', now);
+    await dao.add('a_b', now);
+    await dao.add('axb', now);
+    expect((await dao.page('0%', limit: 10, offset: 0)).single.name, '50% off');
+    expect((await dao.page('a_', limit: 10, offset: 0)).single.name, 'a_b');
+    expect(await dao.count('off'), 2);
+  });
+
+  test('rename and remove report a missing row', () async {
+    final row = await dao.add('Alpha', now);
+    final later = now.add(const Duration(minutes: 1));
+    expect((await dao.rename(row.id, 'Beta', later))!.updatedAt, later);
+    expect(await dao.rename(999, 'X', later), isNull);
+    expect(await dao.remove(row.id), isTrue);
+    expect(await dao.remove(row.id), isFalse);
+  });
+}

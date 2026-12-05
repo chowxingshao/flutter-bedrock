@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:{{package}}/app/router/navigation.dart';
+import 'package:{{package}}/app/router/routes.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+import 'package:{{package}}/features/{{plural}}/presentation/{{plural}}_controller.dart';
+import 'package:{{package}}/shared/extensions/context_x.dart';
+import 'package:{{package}}/shared/theme/enums/app_tone.dart';
+import 'package:{{package}}/shared/theme/resources/app_spacing.dart';
+import 'package:{{package}}/shared/widgets/app_button/app_button.dart';
+import 'package:{{package}}/shared/widgets/feedback/app_loading_indicator.dart';
+import 'package:{{package}}/shared/widgets/forms/app_text_field.dart';
+import 'package:{{package}}/shared/widgets/forms/app_unsaved_changes_guard.dart';
+import 'package:{{package}}/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:{{package}}/shared/widgets/lists/app_async_view.dart';
+import 'package:{{package}}/shared/widgets/overlays/app_confirm_dialog.dart';
+import 'package:{{package}}/shared/widgets/states/app_error_view.dart';
+
+/// Creates a {{singularWords}}, or edits and deletes [{{singularCamel}}].
+class {{Singular}}FormScreen extends ConsumerStatefulWidget {
+  const {{Singular}}FormScreen({this.{{singularCamel}}, super.key});
+
+  final {{Singular}}? {{singularCamel}};
+
+  @override
+  ConsumerState<{{Singular}}FormScreen> createState() => _{{Singular}}FormState();
+}
+
+class _{{Singular}}FormState extends ConsumerState<{{Singular}}FormScreen> {
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _name = TextEditingController(
+    text: widget.{{singularCamel}}?.name,
+  );
+  late final String _initialName;
+  bool _busy = false;
+  bool _nameRejected = false;
+  AppException? _error;
+
+  bool get _isDirty => _name.text.trim() != _initialName;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialName = _name.text.trim();
+    _name.addListener(_onEdit);
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _onEdit() => setState(() => _nameRejected = false);
+
+  Future<void> _save() async {
+    if (_busy) return;
+    setState(() => _error = null);
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final repository = ref.read({{pluralCamel}}RepositoryProvider);
+    final draft = {{Singular}}Draft(name: _name.text.trim());
+    final existing = widget.{{singularCamel}};
+    final result = existing == null
+        ? await repository.create(draft)
+        : await repository.update(existing.id, draft);
+    if (!mounted) return;
+    switch (result) {
+      case Success():
+        ref.invalidate({{pluralCamel}}ListProvider);
+        if (existing != null) ref.invalidate({{singularCamel}}Provider(existing.id));
+        context.popOrGoHome(true);
+      case Failure(:final error):
+        setState(() {
+          _busy = false;
+          _nameRejected =
+              error is ValidationException && error.errors.containsKey('name');
+          _error = _nameRejected ? null : error;
+        });
+    }
+  }
+
+  Future<void> _delete(String id) async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.{{pluralCamel}}Delete,
+      message: l10n.{{pluralCamel}}DeleteConfirm,
+      confirmLabel: l10n.{{pluralCamel}}Delete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final result = await ref.read({{pluralCamel}}RepositoryProvider).delete(id);
+    if (!mounted) return;
+    switch (result) {
+      case Success():
+        // {{singularCamel}}Provider(id) auto-disposes with this screen;
+        // invalidating it would refetch a deleted row and flash an error.
+        ref.invalidate({{pluralCamel}}ListProvider);
+        context.popOrGoHome(true);
+      case Failure(:final error):
+        setState(() {
+          _busy = false;
+          _error = error;
+        });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final existing = widget.{{singularCamel}};
+    return AppUnsavedChangesGuard(
+      dirty: _isDirty,
+      busy: _busy,
+      onDiscard: () => context.popOrGoHome(),
+      child: AppScaffold(
+        title: existing == null ? l10n.{{pluralCamel}}New : l10n.{{pluralCamel}}Edit,
+        onBack: () => context.go(Routes.home),
+        body: Form(
+          key: _form,
+          child: ListView(
+            children: [
+              AppTextField(
+                controller: _name,
+                label: l10n.{{pluralCamel}}Name,
+                isRequired: true,
+                enabled: !_busy,
+                maxLength: {{singularCamel}}NameMaxLength,
+                errorText: _nameRejected ? l10n.{{pluralCamel}}NameInvalid : null,
+                validator: (value) {
+                  final name = value?.trim() ?? '';
+                  return name.isEmpty || name.length > {{singularCamel}}NameMaxLength
+                      ? l10n.{{pluralCamel}}NameInvalid
+                      : null;
+                },
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                AppErrorView(exception: _error),
+              ],
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                label: l10n.{{pluralCamel}}Save,
+                isLoading: _busy,
+                onPressed: _save,
+              ),
+              if (existing != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: l10n.{{pluralCamel}}Delete,
+                  variant: AppButtonVariant.outlined,
+                  tone: AppTone.error,
+                  onPressed: _busy ? null : () => _delete(existing.id),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Loads the {{singularWords}}, then shows the form.
+class {{Singular}}EditRoute extends ConsumerWidget {
+  const {{Singular}}EditRoute({required this.id, super.key});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = {{singularCamel}}Provider(id);
+    final value = ref.watch(provider);
+    final loaded = value.value;
+    if (loaded != null) return {{Singular}}FormScreen({{singularCamel}}: loaded);
+    return AppScaffold(
+      title: context.l10n.{{pluralCamel}}Edit,
+      onBack: () => context.go(Routes.home),
+      body: AppAsyncView<{{Singular}}>(
+        value: value,
+        onRetry: () => ref.invalidate(provider),
+        loadingBuilder: (_) => const AppLoadingIndicator(),
+        data: (_) => const SizedBox.shrink(),
+      ),
+    );
+  }
+}
