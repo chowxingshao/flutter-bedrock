@@ -74,7 +74,7 @@ void main() {
   });
 
   test('old rows that no list uses are pruned when a page is saved', () async {
-    await dao.saveItem(_item('old'), now.subtract(const Duration(days: 8)));
+    await dao.saveRow(_item('old'), now.subtract(const Duration(days: 8)));
     await dao.saveFirstPage(
       'a',
       PageSlice(items: [_item('kept')], total: 1),
@@ -86,20 +86,20 @@ void main() {
       now,
     );
 
-    expect(await dao.readItem('old'), isNull);
-    expect(await dao.readItem('kept'), isNotNull);
+    expect(await dao.readRow('old'), isNull);
+    expect(await dao.readRow('kept'), isNotNull);
   });
 
   test('watchItem follows saves and deletes', () async {
     final events = <String?>[];
-    final sub = dao.watchItem('1').listen((row) => events.add(row?.item.name));
+    final sub = dao.watchRow('1').listen((row) => events.add(row?.value.name));
     addTearDown(sub.cancel);
     await pumpEventQueue();
-    await dao.saveItem(_item('1', name: 'A'), now);
+    await dao.saveRow(_item('1', name: 'A'), now);
     await pumpEventQueue();
-    await dao.saveItem(_item('1', name: 'B'), now);
+    await dao.saveRow(_item('1', name: 'B'), now);
     await pumpEventQueue();
-    await dao.deleteItem('1');
+    await dao.deleteRow('1');
     await pumpEventQueue();
 
     expect(events, [null, 'A', 'B', null]);
@@ -111,7 +111,7 @@ void main() {
       PageSlice(items: [_item('1'), _item('2')], total: 2),
       now,
     );
-    await dao.deleteItem('1');
+    await dao.deleteRow('1');
     expect((await dao.readFirstPage(''))!.items.map((i) => i.id), ['2']);
   });
 
@@ -119,13 +119,13 @@ void main() {
     await dao.saveFirstPage('', PageSlice(items: [_item('1')], total: 1), now);
     await dao.clearListOrders();
     expect(await dao.readFirstPage(''), isNull);
-    expect(await dao.readItem('1'), isNotNull);
+    expect(await dao.readRow('1'), isNotNull);
   });
 
   test('wipeUserData empties the Items tables', () async {
     await dao.saveFirstPage('', PageSlice(items: [_item('1')], total: 1), now);
     await database.wipeUserData();
     expect(await dao.readFirstPage(''), isNull);
-    expect(await dao.readItem('1'), isNull);
+    expect(await dao.readRow('1'), isNull);
   });
 }

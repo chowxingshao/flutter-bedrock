@@ -11,6 +11,7 @@ import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/storage/cached.dart';
 import 'package:flutter_bedrock/core/storage/freshness.dart';
+import 'package:flutter_bedrock/core/storage/read_cache.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:flutter_bedrock/features/items/data/cached_item_repository.dart';
 import 'package:flutter_bedrock/features/items/data/local/items_dao.dart';
@@ -95,13 +96,13 @@ class _ThrowingDao implements ItemsDao {
   @override
   Future<CachedPage<Item>?> readFirstPage(String queryKey) async => _fail();
   @override
-  Future<CachedItem?> readItem(String id) async => _fail();
+  Future<StoredRow<Item>?> readRow(String id) async => _fail();
   @override
-  Stream<CachedItem?> watchItem(String id) => real.itemsDao.watchItem(id);
+  Stream<StoredRow<Item>?> watchRow(String id) => real.itemsDao.watchRow(id);
   @override
-  Future<void> saveItem(Item item, DateTime now) async => _fail();
+  Future<void> saveRow(Item value, DateTime now) async => _fail();
   @override
-  Future<void> deleteItem(String id) async => _fail();
+  Future<void> deleteRow(String id) async => _fail();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => _fail();
@@ -115,9 +116,9 @@ class _SilentWatchDao implements ItemsDao {
   final AppDatabase real;
 
   @override
-  Future<CachedItem?> readItem(String id) => real.itemsDao.readItem(id);
+  Future<StoredRow<Item>?> readRow(String id) => real.itemsDao.readRow(id);
   @override
-  Stream<CachedItem?> watchItem(String id) => const Stream.empty();
+  Stream<StoredRow<Item>?> watchRow(String id) => const Stream.empty();
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -188,17 +189,17 @@ void main() {
       generation++;
       remote.gate!.complete();
       expect((await pending).isSuccess, isTrue);
-      expect(await database.itemsDao.readItem('1'), isNull);
+      expect(await database.itemsDao.readRow('1'), isNull);
     });
 
     test('get of a missing item (no delete)', () async {
-      await database.itemsDao.saveItem(_item('1'), now);
+      await database.itemsDao.saveRow(_item('1'), now);
       remote.gate = Completer<void>();
       final pending = repository.get('1'); // remote answers 404
       generation++;
       remote.gate!.complete();
       expect((await pending).isFailure, isTrue);
-      expect(await database.itemsDao.readItem('1'), isNotNull);
+      expect(await database.itemsDao.readRow('1'), isNotNull);
     });
 
     test('create', () async {
@@ -207,7 +208,7 @@ void main() {
       generation++;
       remote.gate!.complete();
       expect((await pending).isSuccess, isTrue);
-      expect(await database.itemsDao.readItem('9'), isNull);
+      expect(await database.itemsDao.readRow('9'), isNull);
     });
 
     test('update', () async {
@@ -216,41 +217,41 @@ void main() {
       generation++;
       remote.gate!.complete();
       expect((await pending).isSuccess, isTrue);
-      expect(await database.itemsDao.readItem('1'), isNull);
+      expect(await database.itemsDao.readRow('1'), isNull);
     });
 
     test('delete', () async {
-      await database.itemsDao.saveItem(_item('5'), now);
+      await database.itemsDao.saveRow(_item('5'), now);
       remote.gate = Completer<void>();
       final pending = repository.delete('5');
       generation++;
       remote.gate!.complete();
       expect((await pending).isSuccess, isTrue);
-      expect(await database.itemsDao.readItem('5'), isNotNull);
+      expect(await database.itemsDao.readRow('5'), isNotNull);
     });
   });
 
   test('get saves the item; a 404 deletes it', () async {
     remote.getResults['1'] = Success(_item('1'));
     await repository.get('1');
-    expect(await database.itemsDao.readItem('1'), isNotNull);
+    expect(await database.itemsDao.readRow('1'), isNotNull);
 
     remote.getResults.remove('1');
     await repository.get('1');
-    expect(await database.itemsDao.readItem('1'), isNull);
+    expect(await database.itemsDao.readRow('1'), isNull);
   });
 
   test('writes update the rows and forget cached pages', () async {
     await repository.list(const ItemQuery(), page: 1, pageSize: 20);
     await repository.update('1', const ItemDraft(name: 'Renamed'));
-    expect((await database.itemsDao.readItem('1'))!.item.name, 'Renamed');
+    expect((await database.itemsDao.readRow('1'))!.value.name, 'Renamed');
     expect(await repository.readCachedFirstPage(const ItemQuery()), isNull);
 
     await repository.create(const ItemDraft(name: 'New'));
-    expect(await database.itemsDao.readItem('9'), isNotNull);
+    expect(await database.itemsDao.readRow('9'), isNotNull);
 
     await repository.delete('9');
-    expect(await database.itemsDao.readItem('9'), isNull);
+    expect(await database.itemsDao.readRow('9'), isNull);
   });
 
   test(
@@ -318,7 +319,7 @@ void main() {
 
   group('watch', () {
     test('a stale row shows, then the fetched row replaces it', () async {
-      await database.itemsDao.saveItem(
+      await database.itemsDao.saveRow(
         _item('1', name: 'Old'),
         now.subtract(const Duration(minutes: 5)),
       );
@@ -333,7 +334,7 @@ void main() {
     });
 
     test('a fresh row makes no request', () async {
-      await database.itemsDao.saveItem(_item('1'), now);
+      await database.itemsDao.saveRow(_item('1'), now);
       final first = await repository.watch('1').first;
       expect(first.value.id, '1');
       await pumpEventQueue();
@@ -341,7 +342,7 @@ void main() {
     });
 
     test('a failed fetch keeps the row and records why', () async {
-      await database.itemsDao.saveItem(
+      await database.itemsDao.saveRow(
         _item('1'),
         now.subtract(const Duration(minutes: 5)),
       );
@@ -364,7 +365,7 @@ void main() {
     test(
       'the row read at the start is used if the fetch fails first',
       () async {
-        await database.itemsDao.saveItem(
+        await database.itemsDao.saveRow(
           _item('1', name: 'Saved'),
           now.subtract(const Duration(minutes: 5)),
         );
@@ -405,7 +406,7 @@ void main() {
     });
 
     test('an expired row is not shown; a 404 deletes it and errors', () async {
-      await database.itemsDao.saveItem(
+      await database.itemsDao.saveRow(
         _item('1'),
         now.subtract(const Duration(days: 8)),
       );
@@ -413,7 +414,7 @@ void main() {
         repository.watch('1'),
         emitsInOrder([emitsError(isA<NotFoundException>()), emitsDone]),
       );
-      expect(await database.itemsDao.readItem('1'), isNull);
+      expect(await database.itemsDao.readRow('1'), isNull);
     });
   });
 }
