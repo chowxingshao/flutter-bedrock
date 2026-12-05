@@ -102,7 +102,7 @@ Behavior, moved unchanged from `CachedItemRepository`:
 - `tool/templates/feature/` (base) is unchanged.
 - `tool/templates/feature_cached/` and `tool/templates/feature_local/` mirror output paths. The base renders first; an overlay file at the same output path replaces it; new paths are added.
 - A mode can drop base outputs through a list in code (`--local` drops `data/sample___plural___repository.dart` and the base repository test, which assumes the sample).
-- Placeholders are unchanged. A leftover placeholder still fails generation.
+- New placeholders `{{singularCamel}}`, `{{singularKebab}}` and `{{pluralSentence}}` (e.g. `fieldNote`, `field-note`, `Field notes`); adding them leaves plain output unchanged. A leftover placeholder still fails generation.
 
 ### `--cached` (example `price_lists price_list`)
 
@@ -123,15 +123,16 @@ Base files stay unless listed.
 
 | Output | Contents |
 | --- | --- |
-| `lib/features/field_notes/domain/field_note.dart` (replaces base) | `FieldNote` (`String id`, `name`, `createdAt`, `updatedAt`); `FieldNoteDraft` (`name`). |
+| `lib/features/field_notes/domain/field_note.dart` (replaces base) | `FieldNote` (`String id`, `name`, `createdAt`, `updatedAt`); `FieldNoteDraft` (`name`); `fieldNoteNameMaxLength = 120`, shared by the repository and the form. |
 | `.../domain/field_notes_repository.dart` (replaces base) | `list(query, page:, pageSize:)`, `getById`, `create(draft)`, `update(id, draft)`, `delete(id)`, all `FutureResult`. |
 | `.../data/local/field_notes_table.dart` | `FieldNoteRecords`: `id` integer autoincrement, `name` text, `createdAt`, `updatedAt`. |
-| `.../data/local/field_notes_dao.dart` | `FieldNotesDao`: `page(search, limit, offset)` (`name LIKE %term%` with `%`/`_` escaped, `updatedAt` desc then `id` desc), `count(search)`, `byId`, `insert`, `update`, `delete`. |
+| `.../data/local/field_notes_dao.dart` | `FieldNotesDao`: `page(search, limit, offset)` (`name LIKE %term%` with `%`/`_` escaped, `updatedAt` desc then `id` desc), `count(search)`, `byId`, `add`, `rename`, `remove` (named so they do not clash with Drift's `update`/`delete`). |
 | `.../data/local_field_notes_repository.dart` | `Result` over the DAO. Trimmed name empty or over 120 characters → `ValidationException` with a `name` error. Missing row or non-numeric id → `NotFoundException`. Any database error → logged (fixed message, error type only) and `Failure(UnknownException('Local storage failed.', code: 'LOCAL_STORAGE'))`, without the original error as `cause` (its text can carry row contents). The domain id is the integer id's string form. |
 | `.../data/unavailable_field_notes_repository.dart` | Every method returns `Failure(UnknownException('The local database is turned off.', code: 'DATABASE_DISABLED'))`. |
 | `.../presentation/field_notes_controller.dart` (replaces base) | `fieldNotesRepositoryProvider` (local when `appDatabaseProvider` is non-null, else unavailable), `fieldNotesDatabaseAvailableProvider`, the list family, and `fieldNoteProvider(id)` (auto-dispose `FutureProvider` family, `retry: null`). |
 | `.../presentation/field_notes_screen.dart` (replaces base) | Base list plus an `AppFloatingActionButton` (semantic label `fieldNotesAdd`) pushing `Routes.fieldNoteNewName`; a row tap pushes the edit route. With the database off: `AppEmptyState(title: l10n.fieldNotesUnavailable)` only, no search, no button. |
 | `.../presentation/field_note_form_screen.dart` | `FieldNoteFormScreen({String? id})`. Edit mode loads `fieldNoteProvider(id)` through `AppAsyncView`. `AppTextField` (`fieldNotesName`, validator → `fieldNotesNameInvalid`), `AppButton` save (`fieldNotesSave`), `AppUnsavedChangesGuard(dirty:, busy:)`. Edit mode adds a Delete `AppButton` that asks `showAppConfirmDialog(title: fieldNotesDelete, message: fieldNotesDeleteConfirm, confirmLabel: fieldNotesDelete)`. After a successful write: invalidate the list family and `fieldNoteProvider(id)`, then `context.popOrGoHome(true)`. A failure shows `AppErrorView`/field error like the Items form. |
+| `test/features/field_notes/fake_field_notes_repository.dart` | In-memory `FakeFieldNotesRepository` shared by the two widget tests (not a test file itself). |
 | `test/features/field_notes/field_notes_dao_test.dart` | Search (including `%`/`_`), paging, order, count, CRUD. |
 | `.../local_field_notes_repository_test.dart` | Validation, not found, non-numeric id, database error → `Failure`, the unavailable repository. |
 | `.../field_notes_screen_test.dart` (replaces base) | Rows, empty, unavailable state, add button navigates. |
