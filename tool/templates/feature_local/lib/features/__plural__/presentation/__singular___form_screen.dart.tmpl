@@ -17,7 +17,18 @@ import 'package:{{package}}/shared/widgets/forms/app_unsaved_changes_guard.dart'
 import 'package:{{package}}/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:{{package}}/shared/widgets/lists/app_async_view.dart';
 import 'package:{{package}}/shared/widgets/overlays/app_confirm_dialog.dart';
+import 'package:{{package}}/shared/widgets/states/app_empty_state.dart';
 import 'package:{{package}}/shared/widgets/states/app_error_view.dart';
+
+/// Shown instead of the form when ENABLE_DATABASE is off.
+Widget _unavailable(BuildContext context) {
+  final l10n = context.l10n;
+  return AppScaffold(
+    title: l10n.{{pluralCamel}}Title,
+    onBack: () => context.go(Routes.home),
+    body: AppEmptyState(title: l10n.{{pluralCamel}}Unavailable),
+  );
+}
 
 /// Creates a {{singularWords}}, or edits and deletes [{{singularCamel}}].
 class {{Singular}}FormScreen extends ConsumerStatefulWidget {
@@ -115,6 +126,9 @@ class _{{Singular}}FormState extends ConsumerState<{{Singular}}FormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch({{pluralCamel}}DatabaseAvailableProvider)) {
+      return _unavailable(context);
+    }
     final l10n = context.l10n;
     final existing = widget.{{singularCamel}};
     return AppUnsavedChangesGuard(
@@ -177,6 +191,9 @@ class {{Singular}}EditRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch({{pluralCamel}}DatabaseAvailableProvider)) {
+      return _unavailable(context);
+    }
     final provider = {{singularCamel}}Provider(id);
     final value = ref.watch(provider);
     final loaded = value.value;

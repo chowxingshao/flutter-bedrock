@@ -130,6 +130,18 @@ void main() {
     expect(find.text(l10n.{{pluralCamel}}Empty), findsOneWidget);
   });
 
+  testWidgets('with the database off the form route shows the unavailable '
+      'state', (tester) async {
+    await pump(
+      tester,
+      Fake{{Plural}}Repository(),
+      available: false,
+      location: Routes.{{singularCamel}}New,
+    );
+    expect(find.text(l10n.{{pluralCamel}}Unavailable), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('typing makes the form dirty', (tester) async {
     await pump(tester, Fake{{Plural}}Repository());
     await openNew(tester);
