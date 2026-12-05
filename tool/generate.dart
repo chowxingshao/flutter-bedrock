@@ -8,8 +8,69 @@ import 'generator/wiring.dart';
 export 'generator/plan.dart';
 
 const usage =
-    'Usage: dart run tool/generate.dart feature <plural> <singular> | '
-    'component <name>';
+    'Usage: dart run tool/generate.dart feature <plural> <singular> '
+    '[--cached | --local] | component <name>';
+
+/// What a generated feature stores locally (docs/generators.md).
+enum FeatureMode { plain, cached, local }
+
+/// Parses the arguments after `feature`.
+({String plural, String singular, FeatureMode mode}) parseFeatureArgs(
+  List<String> args,
+) => switch (args) {
+  [final plural, final singular]
+      when !plural.startsWith('-') && !singular.startsWith('-') =>
+    (
+      plural: plural,
+      singular: singular,
+      mode: FeatureMode.plain,
+    ),
+  [final plural, final singular, '--cached']
+      when !plural.startsWith('-') && !singular.startsWith('-') =>
+    (
+      plural: plural,
+      singular: singular,
+      mode: FeatureMode.cached,
+    ),
+  [final plural, final singular, '--local']
+      when !plural.startsWith('-') && !singular.startsWith('-') =>
+    (
+      plural: plural,
+      singular: singular,
+      mode: FeatureMode.local,
+    ),
+  _ => throw const FormatException(usage),
+};
+
+/// Base feature templates with the mode's overlay on top: an overlay file
+/// replaces the base file at the same output path. `--local` drops the
+/// sample repository and its test.
+Map<String, String> renderFeatureTemplates(
+  Directory templateRoot,
+  Map<String, String> values,
+  FeatureMode mode,
+) {
+  final base = renderTemplates(
+    Directory('${templateRoot.path}/feature'),
+    values,
+  );
+  if (mode == FeatureMode.plain) return base;
+  final plural = values['plural'];
+  final dropped = {
+    if (mode == FeatureMode.local) ...{
+      'lib/features/$plural/data/sample_${plural}_repository.dart',
+      'test/features/$plural/${plural}_repository_test.dart',
+    },
+  };
+  return {
+    for (final MapEntry(:key, :value) in base.entries)
+      if (!dropped.contains(key)) key: value,
+    ...renderTemplates(
+      Directory('${templateRoot.path}/feature_${mode.name}'),
+      values,
+    ),
+  };
+}
 
 Directory _templateRoot(Directory root, Directory? templates) =>
     templates ?? Directory('${root.path}/tool/templates');
@@ -41,6 +102,7 @@ GenerationPlan generateFeature(
   String plural,
   String singular, {
   Directory? templates,
+  FeatureMode mode = FeatureMode.plain,
 }) {
   final values = featurePlaceholders(
     package: packageName(root),
@@ -55,9 +117,10 @@ GenerationPlan generateFeature(
   if (Directory('${root.path}/lib/features/$plural').existsSync()) {
     throw GeneratorException('lib/features/$plural already exists.');
   }
-  final created = renderTemplates(
-    Directory('${_templateRoot(root, templates).path}/feature'),
+  final created = renderFeatureTemplates(
+    _templateRoot(root, templates),
     values,
+    mode,
   );
   checkCreateTargets(root, created.keys);
 
@@ -176,11 +239,15 @@ Future<void> main(List<String> args) async {
   final GenerationPlan plan;
   try {
     plan = switch (args) {
-      ['feature', final plural, final singular] => generateFeature(
-        root,
-        plural,
-        singular,
-      ),
+      ['feature', ...final rest] => () {
+        final parsed = parseFeatureArgs(rest);
+        return generateFeature(
+          root,
+          parsed.plural,
+          parsed.singular,
+          mode: parsed.mode,
+        );
+      }(),
       ['component', final name] => generateComponent(root, name),
       _ => throw const FormatException(usage),
     };
@@ -201,9 +268,34 @@ Future<void> main(List<String> args) async {
   for (final path in plan.modified.keys) {
     stdout.writeln('modified  $path');
   }
-  var ok = await _run('dart', ['format', ...plan.dartFiles]);
+  var ok = true;
+  for (final (index, command) in plan.commands.indexed) {
+    stdout.writeln('> ${command.join(' ')}');
+    final outcome = await _run(command.first, command.sublist(1));
+    if (outcome == _Outcome.ok) continue;
+    ok = outcome == _Outcome.missing && ok;
+    stdout.writeln(
+      '\nRun these yourself, in order, then dart format and flutter gen-l10n:',
+    );
+    for (final rest in plan.commands.skip(index)) {
+      stdout.writeln('  ${rest.join(' ')}');
+    }
+    stdout.writeln(
+      'To undo the generation instead, revert the files listed above with git.',
+    );
+    break;
+  }
+  final format = await _run('dart', ['format', ...plan.dartFiles]);
+  if (format == _Outcome.missing) {
+    stdout.writeln('Run it yourself: dart format ${plan.dartFiles.join(' ')}');
+  }
+  ok = format != _Outcome.failed && ok;
   if (plan.modified.keys.any((path) => path.endsWith('.arb'))) {
-    ok = await _run('flutter', ['gen-l10n']) && ok;
+    final l10n = await _run('flutter', ['gen-l10n']);
+    if (l10n == _Outcome.missing) {
+      stdout.writeln('Run it yourself: flutter gen-l10n');
+    }
+    ok = l10n != _Outcome.failed && ok;
   }
   stdout.writeln('\nNext steps:');
   for (final (index, step) in plan.nextSteps.indexed) {
@@ -221,26 +313,28 @@ bool isCommandNotFound(int exitCode, String stderr) =>
           'is not recognized as an internal or external command',
         ));
 
-/// Runs a follow-up command. Returns false only when it ran and failed.
-Future<bool> _run(String executable, List<String> arguments) async {
+enum _Outcome { ok, missing, failed }
+
+/// Runs a follow-up command.
+Future<_Outcome> _run(String executable, List<String> arguments) async {
   final command = [executable, ...arguments].join(' ');
   final ProcessResult result;
   try {
     result = await Process.run(executable, arguments, runInShell: true);
   } on ProcessException {
-    stdout.writeln('Could not start $executable. Run it yourself: $command');
-    return true;
+    stdout.writeln('Could not start $executable.');
+    return _Outcome.missing;
   }
   if (isCommandNotFound(result.exitCode, '${result.stderr}')) {
-    stdout.writeln('$executable is not on PATH. Run it yourself: $command');
-    return true;
+    stdout.writeln('$executable is not on PATH.');
+    return _Outcome.missing;
   }
   if (result.exitCode != 0) {
     stderr
       ..writeln('"$command" failed; the generated files were already written.')
       ..write(result.stdout)
       ..write(result.stderr);
-    return false;
+    return _Outcome.failed;
   }
-  return true;
+  return _Outcome.ok;
 }

@@ -116,6 +116,9 @@ Map<String, String> featurePlaceholders({
     'pluralKebab': kebabCase(plural),
     'pluralWords': words(plural),
     'singularWords': words(singular),
+    'singularCamel': camelCase(singular),
+    'singularKebab': kebabCase(singular),
+    'pluralSentence': sentenceCase(words(plural)),
   };
 }
 

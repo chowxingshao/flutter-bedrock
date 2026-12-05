@@ -15,7 +15,13 @@ Directory fakeProject({bool crlf = false}) {
   final root = Directory.systemTemp.createTempSync('bedrock-generate-test-');
   addTearDown(() => root.deleteSync(recursive: true));
   File('${root.path}/pubspec.yaml').writeAsStringSync('name: my_app\n');
-  for (final path in [routesFile, routerFile, routePolicyFile, ...arbs]) {
+  for (final path in [
+    routesFile,
+    routerFile,
+    routePolicyFile,
+    appDatabaseFile,
+    ...arbs,
+  ]) {
     var content = File(path).readAsStringSync().replaceAll('\r\n', '\n');
     if (crlf) content = content.replaceAll('\n', '\r\n');
     File('${root.path}/$path')
@@ -42,6 +48,60 @@ void expectRefusal(Directory root, void Function() generate) {
 }
 
 void main() {
+  group('parseFeatureArgs', () {
+    test('accepts names with an optional single mode flag', () {
+      expect(parseFeatureArgs(['a_items', 'a_item']).mode, FeatureMode.plain);
+      expect(
+        parseFeatureArgs(['a_items', 'a_item', '--cached']).mode,
+        FeatureMode.cached,
+      );
+      expect(
+        parseFeatureArgs(['a_items', 'a_item', '--local']).mode,
+        FeatureMode.local,
+      );
+    });
+
+    test('refuses both flags, unknown flags and wrong counts', () {
+      for (final args in [
+        ['a_items', 'a_item', '--cached', '--local'],
+        ['a_items', 'a_item', '--offline'],
+        ['a_items'],
+        ['a_items', 'a_item', 'extra'],
+      ]) {
+        expect(() => parseFeatureArgs(args), throwsFormatException);
+      }
+    });
+  });
+
+  test('plain feature edits no database file and runs no commands', () {
+    final plan = generateFeature(
+      fakeProject(),
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
+      templates: templates,
+    );
+    expect(plan.modified.containsKey(appDatabaseFile), isFalse);
+    expect(plan.commands, isEmpty);
+  });
+
+  test('an overlay file replaces the base file at the same path', () {
+    final root = Directory.systemTemp.createTempSync('bedrock-overlay-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    File('${root.path}/feature/a/__plural__.txt.tmpl')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('base {{plural}}');
+    File('${root.path}/feature/a/keep.txt.tmpl')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('keep');
+    File('${root.path}/feature_cached/a/__plural__.txt.tmpl')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('cached {{plural}}');
+    final rendered = renderFeatureTemplates(root, {
+      'plural': 'notes',
+    }, FeatureMode.cached);
+    expect(rendered, {'a/notes.txt': 'cached notes', 'a/keep.txt': 'keep'});
+  });
+
   test('feature renders every template with the package and no placeholders', () {
     final plan = generateFeature(
       fakeProject(),
@@ -60,6 +120,7 @@ void main() {
       'test/features/bedrock_probe_orders/bedrock_probe_orders_screen_test.dart',
     });
     final all = plan.created.values.join('\n');
+    expect(plan.created.keys, isNot(contains(contains('/local/'))));
     expect(all, isNot(contains('{{')));
     expect(all, contains('package:my_app/'));
     expect(all, isNot(contains('package:flutter_bedrock')));

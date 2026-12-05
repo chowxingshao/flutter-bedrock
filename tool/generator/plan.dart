@@ -16,6 +16,7 @@ class GenerationPlan {
     required this.created,
     required this.modified,
     required this.nextSteps,
+    this.commands = const [],
   });
 
   /// New files: relative path → content.
@@ -26,6 +27,10 @@ class GenerationPlan {
 
   /// Follow-up instructions printed after writing.
   final List<String> nextSteps;
+
+  /// Commands run after writing, in order, before `dart format` (for
+  /// example build_runner). A failure stops the rest.
+  final List<List<String>> commands;
 
   /// Every Dart file this plan writes, sorted, for `dart format`.
   List<String> get dartFiles => [
