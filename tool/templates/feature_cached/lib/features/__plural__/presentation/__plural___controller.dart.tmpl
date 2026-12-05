@@ -1,0 +1,92 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show AsyncNotifierProviderFamily;
+import 'package:{{package}}/app/database/database_providers.dart';
+import 'package:{{package}}/app/router/app_router.dart' show authEnabledProvider;
+import 'package:{{package}}/core/di/providers.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/state/paged_list_controller.dart';
+import 'package:{{package}}/core/storage/cached.dart';
+import 'package:{{package}}/core/storage/freshness.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/data/cached_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/data/sample_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+/// How long cached {{pluralWords}} stay usable: shown without a request for a
+/// minute, shown and refreshed for a week, ignored after that.
+final {{pluralCamel}}FreshnessProvider = Provider<FreshnessPolicy>(
+  (ref) => FreshnessPolicy(
+    maxAge: const Duration(minutes: 1),
+    maxStale: const Duration(days: 7),
+  ),
+);
+
+/// The remote source, behind the local cache when ENABLE_DATABASE is on.
+/// Replace [Sample{{Plural}}Repository] with a `BaseApi` repository; the
+/// cache keeps working.
+final {{pluralCamel}}RepositoryProvider = Provider<{{Plural}}Repository>((ref) {
+  final remote = Sample{{Plural}}Repository();
+  final database = ref.watch(appDatabaseProvider);
+  if (database == null) return remote;
+  final session = ref.watch(authEnabledProvider)
+      ? ref.watch(sessionManagerProvider)
+      : null;
+  return Cached{{Plural}}Repository(
+    remote: remote,
+    store: database.{{pluralCamel}}Dao,
+    freshness: ref.watch({{pluralCamel}}FreshnessProvider),
+    generation: () => session?.generation ?? 0,
+    logger: ref.watch(loggerProvider),
+  );
+});
+
+/// One list per query (docs/state-and-navigation.md).
+final AsyncNotifierProviderFamily<
+  {{Plural}}Controller,
+  PagedList<{{Singular}}>,
+  {{Plural}}Query
+>
+{{pluralCamel}}ListProvider = AsyncNotifierProvider.autoDispose
+    .family<{{Plural}}Controller, PagedList<{{Singular}}>, {{Plural}}Query>(
+      {{Plural}}Controller.new,
+      // The screen offers an explicit retry, and RetryInterceptor retries
+      // requests; provider retry would hide the error behind loading.
+      retry: (_, _) => null,
+    );
+
+class {{Plural}}Controller
+    extends PagedListController<{{Singular}}, {{Plural}}Query> {
+  {{Plural}}Controller(super.query);
+
+  @override
+  FutureResult<PageSlice<{{Singular}}>> fetchPage(
+    {{Plural}}Query query,
+    int page,
+    int pageSize,
+  ) => ref
+      .read({{pluralCamel}}RepositoryProvider)
+      .list(query, page: page, pageSize: pageSize);
+
+  @override
+  Object idOf({{Singular}} item) => item.id;
+
+  @override
+  FutureOr<CachedPage<{{Singular}}>?> readCachedFirstPage({{Plural}}Query query) {
+    final repository = ref.read({{pluralCamel}}RepositoryProvider);
+    return repository is Cached{{Plural}}Repository
+        ? repository.readCachedFirstPage(query)
+        : null;
+  }
+
+  @override
+  Freshness freshnessOf(CachedPage<{{Singular}}> page) {
+    final repository = ref.read({{pluralCamel}}RepositoryProvider);
+    return repository is Cached{{Plural}}Repository
+        ? repository.freshness.of(page.cachedAt)
+        : Freshness.stale;
+  }
+}

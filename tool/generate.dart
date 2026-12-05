@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'generator/database.dart';
 import 'generator/names.dart';
 import 'generator/plan.dart';
 import 'generator/templates.dart';
@@ -10,6 +11,13 @@ export 'generator/plan.dart';
 const usage =
     'Usage: dart run tool/generate.dart feature <plural> <singular> '
     '[--cached | --local] | component <name>';
+
+/// Run after a database mode writes its files (docs/generators.md).
+const databaseCommands = [
+  ['dart', 'run', 'build_runner', 'build', '--delete-conflicting-outputs'],
+  ['dart', 'run', 'drift_dev', 'make-migrations'],
+  ['dart', 'run', 'build_runner', 'build', '--delete-conflicting-outputs'],
+];
 
 /// What a generated feature stores locally (docs/generators.md).
 enum FeatureMode { plain, cached, local }
@@ -124,6 +132,25 @@ GenerationPlan generateFeature(
   );
   checkCreateTargets(root, created.keys);
 
+  final singularPascal = values['Singular']!;
+  final tables = switch (mode) {
+    FeatureMode.plain => const <String>[],
+    FeatureMode.cached => [
+      '${singularPascal}Records',
+      '${singularPascal}Lists',
+      '${singularPascal}ListEntries',
+    ],
+    FeatureMode.local => ['${singularPascal}Records'],
+  };
+  final dao = '${pascal}Dao';
+  if (mode != FeatureMode.plain) {
+    checkDatabaseNames(root, [
+      ...tables,
+      for (final table in tables) _dataClassOf(table),
+      dao,
+    ]);
+  }
+
   final routes = _read(root, routesFile);
   final router = _read(root, routerFile);
   final policies = _read(root, routePolicyFile);
@@ -172,6 +199,23 @@ GenerationPlan generateFeature(
     ),
   };
 
+  if (mode != FeatureMode.plain) {
+    final tablesFile = mode == FeatureMode.cached
+        ? '${plural}_tables.dart'
+        : '${plural}_table.dart';
+    final local = 'package:${values['package']}/features/$plural/data/local';
+    modified[appDatabaseFile] = addDatabaseFeature(
+      _read(root, appDatabaseFile),
+      file: appDatabaseFile,
+      imports: [
+        "import '$local/$tablesFile';",
+        "import '$local/${plural}_dao.dart';",
+      ],
+      tables: tables,
+      dao: dao,
+    );
+  }
+
   final entries = {
     '${camel}Title': sentenceCase(pluralWords),
     '${camel}Empty': 'No $pluralWords yet',
@@ -188,9 +232,12 @@ GenerationPlan generateFeature(
       'in $routerFile and add AppBottomNavItem(icon: AppIcons.<icon>, '
       'label: l10n.${camel}Title) to lib/app/shell/main_shell.dart '
       '(docs/generators.md).';
-  final apiTip =
-      'Replace Sample${pascal}Repository with a BaseApi-backed repository '
-      '(see lib/features/items/data/item_repository_impl.dart).';
+  final apiTip = mode == FeatureMode.cached
+      ? 'Replace Sample${pascal}Repository (the remote in '
+            '${camel}RepositoryProvider) with a BaseApi-backed repository; '
+            'the cache keeps working (docs/local-persistence.md).'
+      : 'Replace Sample${pascal}Repository with a BaseApi-backed repository '
+            '(see lib/features/items/data/item_repository_impl.dart).';
   final authTip =
       'With auth enabled, /$kebab is public like the Items list; to protect it, give its entry in '
       'lib/app/router/route_policy.dart a permission or signedIn: true.';
@@ -206,8 +253,15 @@ GenerationPlan generateFeature(
       apiTip,
       authTip,
     ],
+    commands: mode == FeatureMode.plain ? const [] : databaseCommands,
   );
 }
+
+/// Drift's default data class name: `PriceListRecords` becomes
+/// `PriceListRecord`, `PriceListListEntries` becomes `PriceListListEntry`.
+String _dataClassOf(String table) => table.endsWith('Entries')
+    ? '${table.substring(0, table.length - 7)}Entry'
+    : table.substring(0, table.length - 1);
 
 /// A shared widget wrapping AppCard. Edits no existing file.
 GenerationPlan generateComponent(
@@ -275,7 +329,7 @@ Future<void> main(List<String> args) async {
     if (outcome == _Outcome.ok) continue;
     ok = outcome == _Outcome.missing && ok;
     stdout.writeln(
-      '\nRun these yourself, in order, then dart format and flutter gen-l10n:',
+      '\nRun these yourself, in order:',
     );
     for (final rest in plan.commands.skip(index)) {
       stdout.writeln('  ${rest.join(' ')}');

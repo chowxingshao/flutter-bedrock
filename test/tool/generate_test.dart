@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/generate.dart';
+import '../../tool/generator/database.dart';
 import '../../tool/generator/wiring.dart';
 
 final templates = Directory('tool/templates');
@@ -370,6 +371,106 @@ void main() {
         contains(
           "import 'package:my_app/shared/widgets/app_card/app_card.dart';",
         ),
+      ),
+    );
+  });
+
+  test('--cached adds the cache and wires the database', () {
+    final root = fakeProject();
+    final version = currentSchemaVersion(
+      File('${root.path}/$appDatabaseFile').readAsStringSync(),
+      file: appDatabaseFile,
+    );
+    final plan = generateFeature(
+      root,
+      'bedrock_probe_orders',
+      'bedrock_probe_order',
+      templates: templates,
+      mode: FeatureMode.cached,
+    );
+    const lib = 'lib/features/bedrock_probe_orders';
+    expect(
+      plan.created.keys,
+      containsAll([
+        '$lib/data/local/bedrock_probe_orders_tables.dart',
+        '$lib/data/local/bedrock_probe_orders_dao.dart',
+        '$lib/data/cached_bedrock_probe_orders_repository.dart',
+        '$lib/data/sample_bedrock_probe_orders_repository.dart',
+        'test/features/bedrock_probe_orders/bedrock_probe_orders_dao_test.dart',
+        'test/features/bedrock_probe_orders/cached_bedrock_probe_orders_repository_test.dart',
+      ]),
+    );
+    expect(
+      plan.created['$lib/presentation/bedrock_probe_orders_screen.dart'],
+      contains('AppSavedDataBanner('),
+    );
+    final all = plan.created.values.join('\n');
+    expect(all, isNot(contains('{{')));
+
+    final database = plan.modified[appDatabaseFile]!;
+    expect(database, contains('int get schemaVersion => ${version + 1};'));
+    for (final name in [
+      'BedrockProbeOrderRecords,',
+      'BedrockProbeOrderLists,',
+      'BedrockProbeOrderListEntries,',
+      'BedrockProbeOrdersDao,',
+    ]) {
+      expect(database, contains(name));
+    }
+    expect(
+      database,
+      contains(
+        "import 'package:my_app/features/bedrock_probe_orders/data/local/bedrock_probe_orders_dao.dart';",
+      ),
+    );
+    expect(plan.commands, databaseCommands);
+    expect(plan.nextSteps, contains(contains('cache keeps working')));
+    expect(
+      database,
+      contains('from${version}To${version + 1}: (m, schema) async {'),
+    );
+    expect(
+      database.indexOf('schema.bedrockProbeOrderRecords'),
+      lessThan(database.indexOf('schema.bedrockProbeOrderListEntries')),
+    );
+    expect(
+      database.indexOf('schema.bedrockProbeOrderLists'),
+      lessThan(database.indexOf('schema.bedrockProbeOrderListEntries')),
+    );
+  });
+
+  test('--cached refuses a table class that already exists', () {
+    final root = fakeProject();
+    File('${root.path}/lib/x.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('class BedrockProbeOrderRecords {}');
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_orders',
+        'bedrock_probe_order',
+        templates: templates,
+        mode: FeatureMode.cached,
+      ),
+    );
+  });
+
+  test('--cached refuses a missing database anchor', () {
+    final root = fakeProject();
+    editFile(
+      root,
+      appDatabaseFile,
+      (s) => s.replaceFirst(databaseTablesAnchor, ''),
+    );
+    expectRefusal(
+      root,
+      () => generateFeature(
+        root,
+        'bedrock_probe_orders',
+        'bedrock_probe_order',
+        templates: templates,
+        mode: FeatureMode.cached,
       ),
     );
   });
