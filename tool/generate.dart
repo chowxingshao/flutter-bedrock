@@ -145,6 +145,7 @@ GenerationPlan generateFeature(
   final dao = '${pascal}Dao';
   if (mode != FeatureMode.plain) {
     checkDatabaseNames(root, [
+      singularPascal,
       ...tables,
       for (final table in tables) _dataClassOf(table),
       dao,
@@ -398,34 +399,20 @@ Future<void> main(List<String> args) async {
   for (final path in plan.modified.keys) {
     stdout.writeln('modified  $path');
   }
-  var ok = true;
-  for (final (index, command) in plan.commands.indexed) {
-    stdout.writeln('> ${command.join(' ')}');
-    final outcome = await _run(command.first, command.sublist(1));
-    if (outcome == _Outcome.ok) continue;
-    ok = outcome == _Outcome.missing && ok;
-    stdout.writeln(
-      '\nRun these yourself, in order:',
-    );
-    for (final rest in plan.commands.skip(index)) {
-      stdout.writeln('  ${rest.join(' ')}');
-    }
-    stdout.writeln(
-      'To undo the generation instead, revert the files listed above with git.',
-    );
-    break;
-  }
+  // Only database modes have commands; a missing or failed one leaves code
+  // that does not compile, so it is a failure (plain and component: none).
+  var ok = await runDatabaseCommands(plan.commands);
   final format = await _run('dart', ['format', ...plan.dartFiles]);
-  if (format == _Outcome.missing) {
+  if (format == CommandOutcome.missing) {
     stdout.writeln('Run it yourself: dart format ${plan.dartFiles.join(' ')}');
   }
-  ok = format != _Outcome.failed && ok;
+  ok = format != CommandOutcome.failed && ok;
   if (plan.modified.keys.any((path) => path.endsWith('.arb'))) {
     final l10n = await _run('flutter', ['gen-l10n']);
-    if (l10n == _Outcome.missing) {
+    if (l10n == CommandOutcome.missing) {
       stdout.writeln('Run it yourself: flutter gen-l10n');
     }
-    ok = l10n != _Outcome.failed && ok;
+    ok = l10n != CommandOutcome.failed && ok;
   }
   stdout.writeln('\nNext steps:');
   for (final (index, step) in plan.nextSteps.indexed) {
@@ -443,28 +430,66 @@ bool isCommandNotFound(int exitCode, String stderr) =>
           'is not recognized as an internal or external command',
         ));
 
-enum _Outcome { ok, missing, failed }
+enum CommandOutcome { ok, missing, failed }
 
 /// Runs a follow-up command.
-Future<_Outcome> _run(String executable, List<String> arguments) async {
+typedef CommandRunner =
+    Future<CommandOutcome> Function(String executable, List<String> arguments);
+
+/// What to tell the user when a database command did not finish: the
+/// commands may already have written codegen files.
+const databaseUndoNote =
+    'The commands may also have written generated files. Check git status: '
+    'git restore the modified ones and delete the new ones (git clean), '
+    'including drift_schemas/app_database/drift_schema_vN.json, '
+    'test/drift/app_database/generated/schema_vN.dart, the regenerated '
+    'schema.dart, app_database.steps.dart and any *.g.dart.';
+
+/// Runs the database [commands] in order and stops at the first one that is
+/// missing or fails, printing what to do. Returns whether all succeeded.
+Future<bool> runDatabaseCommands(
+  List<List<String>> commands, {
+  CommandRunner run = _run,
+  StringSink? out,
+}) async {
+  final sink = out ?? stdout;
+  for (final (index, command) in commands.indexed) {
+    sink.writeln('> ${command.join(' ')}');
+    final outcome = await run(command.first, command.sublist(1));
+    if (outcome == CommandOutcome.ok) continue;
+    sink.writeln('\nRun these yourself, in order:');
+    for (final rest in commands.skip(index)) {
+      sink.writeln('  ${rest.join(' ')}');
+    }
+    sink
+      ..writeln(
+        'To undo the generation instead, revert the files listed above with git.',
+      )
+      ..writeln(databaseUndoNote);
+    return false;
+  }
+  return true;
+}
+
+Future<CommandOutcome> _run(String executable, List<String> arguments) async {
   final command = [executable, ...arguments].join(' ');
   final ProcessResult result;
   try {
     result = await Process.run(executable, arguments, runInShell: true);
   } on ProcessException {
     stdout.writeln('Could not start $executable.');
-    return _Outcome.missing;
+    return CommandOutcome.missing;
   }
   if (isCommandNotFound(result.exitCode, '${result.stderr}')) {
     stdout.writeln('$executable is not on PATH.');
-    return _Outcome.missing;
+    return CommandOutcome.missing;
   }
   if (result.exitCode != 0) {
     stderr
       ..writeln('"$command" failed; the generated files were already written.')
       ..write(result.stdout)
       ..write(result.stderr);
-    return _Outcome.failed;
+    return CommandOutcome.failed;
   }
-  return _Outcome.ok;
+  return CommandOutcome.ok;
 }

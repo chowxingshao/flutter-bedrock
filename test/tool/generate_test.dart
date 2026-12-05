@@ -549,6 +549,131 @@ void main() {
     expect(plan.nextSteps, contains(contains('ENABLE_DATABASE=true')));
   });
 
+  group('database mode refusals', () {
+    void expectRefusalWith(
+      Directory root,
+      FeatureMode mode,
+      Matcher message,
+    ) {
+      final before = snapshot(root);
+      expect(
+        () => generateFeature(
+          root,
+          'bedrock_probe_orders',
+          'bedrock_probe_order',
+          templates: templates,
+          mode: mode,
+        ),
+        throwsA(
+          isA<GeneratorException>().having(
+            (e) => e.message,
+            'message',
+            message,
+          ),
+        ),
+      );
+      expect(snapshot(root), before);
+    }
+
+    for (final mode in [FeatureMode.cached, FeatureMode.local]) {
+      for (final name in [
+        'BedrockProbeOrderRecords',
+        'BedrockProbeOrderRecord',
+        'BedrockProbeOrdersDao',
+        'BedrockProbeOrder',
+      ]) {
+        test('--${mode.name} refuses an existing $name', () {
+          final root = fakeProject();
+          File('${root.path}/lib/app/clash.g.dart')
+            ..createSync(recursive: true)
+            ..writeAsStringSync('class $name {}');
+          expectRefusalWith(root, mode, contains('class named $name'));
+        });
+      }
+
+      test('--${mode.name} refuses a duplicated database anchor', () {
+        final root = fakeProject();
+        editFile(
+          root,
+          appDatabaseFile,
+          (s) => s.replaceFirst(
+            databaseDaosAnchor,
+            '$databaseDaosAnchor\n    $databaseDaosAnchor',
+          ),
+        );
+        expectRefusalWith(root, mode, contains('database-daos'));
+      });
+    }
+
+    for (final args in [
+      ['component', 'bedrock_probe_pill', '--cached'],
+      ['component', 'bedrock_probe_pill', '--local'],
+    ]) {
+      test('${args.join(' ')} prints the usage and exits 64', () {
+        final root = fakeProject();
+        final before = snapshot(root);
+        final result = Process.runSync(
+          'dart',
+          [File('tool/generate.dart').absolute.path, ...args],
+          workingDirectory: root.path,
+          runInShell: true,
+        );
+        expect(result.exitCode, 64);
+        expect(result.stderr, contains('Usage: dart run tool/generate.dart'));
+        expect(snapshot(root), before);
+      });
+    }
+  });
+
+  group('runDatabaseCommands', () {
+    const commands = [
+      ['a', 'one'],
+      ['b', 'two'],
+      ['c', 'three'],
+    ];
+
+    test('is true and silent about undo when every command succeeds', () async {
+      final out = StringBuffer();
+      final ok = await runDatabaseCommands(
+        commands,
+        run: (_, _) async => CommandOutcome.ok,
+        out: out,
+      );
+      expect(ok, isTrue);
+      expect(out.toString(), isNot(contains('git status')));
+    });
+
+    for (final outcome in [CommandOutcome.missing, CommandOutcome.failed]) {
+      test('is false and stops when a command is ${outcome.name}', () async {
+        final out = StringBuffer();
+        final ran = <String>[];
+        final ok = await runDatabaseCommands(
+          commands,
+          run: (exe, _) async {
+            ran.add(exe);
+            return exe == 'b' ? outcome : CommandOutcome.ok;
+          },
+          out: out,
+        );
+        expect(ok, isFalse);
+        expect(ran, ['a', 'b']);
+        final text = out.toString();
+        expect(text, contains('Run these yourself, in order:'));
+        expect(text, contains('  b two\n  c three'));
+        expect(text, contains(databaseUndoNote));
+        expect(text, contains('git status'));
+        expect(text, contains('drift_schema_vN.json'));
+        expect(text, contains('generated/schema_vN.dart'));
+      });
+    }
+
+    test('no commands (plain feature, component) is true and silent', () async {
+      final out = StringBuffer();
+      expect(await runDatabaseCommands(const [], out: out), isTrue);
+      expect(out.toString(), isEmpty);
+    });
+  });
+
   test('isCommandNotFound recognises POSIX and cmd.exe misses only', () {
     const cmdMessage =
         "'flutter' is not recognized as an internal or external command,\n"

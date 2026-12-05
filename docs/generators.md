@@ -87,9 +87,15 @@ Both modes also edit `lib/app/database/app_database.dart`: the table and DAO imp
 
 Then they run, in order: `dart run build_runner build --delete-conflicting-outputs`, `dart run drift_dev make-migrations`, `dart run build_runner build --delete-conflicting-outputs`, `dart format` on the touched files and `flutter gen-l10n`. Commit their output: `drift_schemas/app_database/drift_schema_vN.json`, `app_database.steps.dart`, `test/drift/app_database/generated/schema_vN.dart` and `schema.dart`, and the `*.g.dart` files. `make-migrations` leaves `test/drift/app_database/migration_test.dart` alone; its generic loop tests the new version.
 
-If a command fails or is missing, the files stay written. The generator prints "Run these yourself, in order:" with the remaining commands and the list of created and modified files; revert those files with git to undo.
+If a command fails or is missing, the files stay written, the remaining commands are skipped and the generator exits with code 1 (the generated code does not compile without the `part` files they write). It prints "Run these yourself, in order:" with the remaining commands and the list of created and modified files. To undo instead, revert those files with git, and also clean up what the commands already wrote: run `git status`, `git restore` the modified generated files and delete the new ones (`git clean`), namely `drift_schemas/app_database/drift_schema_vN.json`, `test/drift/app_database/generated/schema_vN.dart`, the regenerated `schema.dart`, `app_database.steps.dart` and any `*.g.dart`. An orphan snapshot makes `schema_version_test` fail and the next generation reuse the same version.
 
-`--local` rows are wiped when a session ends, like every table, and the feature needs `ENABLE_DATABASE` on in every environment that ships it. After generating a `--cached` feature, replace the sample remote with a `BaseApi` repository; the cache keeps working.
+Plain `feature` and `component` keep their exit codes: 64 for a usage error, 1 when nothing was written because of a refusal or when `dart format` or `flutter gen-l10n` fails, 0 otherwise.
+
+`--local` rows are wiped when a session ends, like every table, and the feature needs `ENABLE_DATABASE` on in every environment that ships it. With auth on, the generated `--local` routes are public (the policy entries have no `signedIn`), so a signed-out user can create rows that the next signed-in user sees until the session-end wipe. Mark the list, `new` and `edit` entries of `--local` features `signedIn: true` in `lib/app/router/route_policy.dart` (`RoutePolicy(Routes.fieldNotes, signedIn: true)`).
+
+Two branches that each generate a database feature both produce `fromNToN+1` and `drift_schema_vN+1.json`. After merging one of them, regenerate the other on top of it: undo its generation (see above), merge, then run the generator again so it takes the next version.
+
+To remove a shipped generated database feature, do not just delete its files: downgrades are not supported, so add a migration step that drops its tables (`m.deleteTable(...)` in a new `fromNToN+1` step), raise `schemaVersion` and run `make-migrations`; then remove the feature's code, the table and DAO entries and the route entries. After generating a `--cached` feature, replace the sample remote with a `BaseApi` repository; the cache keeps working.
 
 ## Component
 
@@ -119,7 +125,7 @@ The generator computes every file and edit first, and writes nothing when:
 - the route constant, the path or an l10n key already exists;
 - both `--cached` and `--local` are given, a flag is unknown, the name starts with a dash, or `component` gets a flag (the usage is printed and the exit code is 64);
 - a database anchor is missing or duplicated, or `schemaVersion` is not found exactly once in `app_database.dart`;
-- a table, data class (for example `PriceListRecord`, `PriceListListEntry`) or DAO class name already exists.
+- a table, data class (for example `PriceListRecord`, `PriceListListEntry`), DAO class or the feature's domain class (`PriceList`) name already exists under `lib/`, generated files included.
 
 If `dart` or `flutter` is not on `PATH`, files are still written and the command to run is printed.
 

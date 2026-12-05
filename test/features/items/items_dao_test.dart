@@ -90,7 +90,7 @@ void main() {
     expect(await dao.readRow('kept'), isNotNull);
   });
 
-  test('watchItem follows saves and deletes', () async {
+  test('watchRow follows saves and deletes', () async {
     final events = <String?>[];
     final sub = dao.watchRow('1').listen((row) => events.add(row?.value.name));
     addTearDown(sub.cancel);
