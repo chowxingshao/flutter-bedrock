@@ -63,6 +63,10 @@ The generator inserts code directly above these markers:
 | --- | --- |
 | `lib/app/router/routes.dart` | `// bedrock:anchor route-constants` |
 | `lib/app/router/app_router.dart` | `// bedrock:anchor routes` |
+| `lib/app/router/route_policy.dart` | `// bedrock:anchor route-policies` |
+| `lib/app/database/app_database.dart` | `// bedrock:anchor database-tables` |
+| `lib/app/database/app_database.dart` | `// bedrock:anchor database-daos` |
+| `lib/app/database/app_database.dart` | `// bedrock:anchor migration-steps` |
 
 Do not delete, rename or duplicate them. `test/tool/generator_anchors_test.dart` fails if one is missing, and the generator refuses to run.
 
