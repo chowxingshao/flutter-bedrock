@@ -9,6 +9,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/crash_reporting.dart';
+import 'package:flutter_bedrock/app/composition/database_composition.dart';
 import 'package:flutter_bedrock/app/observers/app_provider_observer.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
@@ -37,8 +39,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///    error still goes through the redacting logger.
 /// 4. Install global Flutter/platform error handlers (no raw red screens),
 ///    then `installErrorWidgetBuilder` for a calm build-error view.
-/// 5. Compose auth (register the session refresher) and restore any persisted
-///    session before the first frame.
+/// 5. Compose the database (when enabled) and auth (register the session
+///    refresher), then restore any persisted session before the first frame.
 /// 6. Run the app with the Riverpod observers attached.
 Future<void> bootstrap(Flavor flavor) async {
   await runZonedGuarded(
@@ -94,6 +96,15 @@ Future<void> bootstrap(Flavor flavor) async {
       // Debug keeps Flutter's detailed red screen.
       installErrorWidgetBuilder(verbose: kDebugMode);
 
+      // Before composeAuth: a restore that expires the session must already
+      // find the wipe hook registered.
+      await composeDatabase(
+        enabled: env.capabilities.database,
+        authEnabled: env.capabilities.auth,
+        session: getIt<SessionManager>(),
+        store: getIt<KeyValueStore>(),
+        logger: logger,
+      );
       final auth = await composeAuth(
         authEnabled: env.capabilities.auth,
         restoreSession: env.apiMode == ApiMode.mock,

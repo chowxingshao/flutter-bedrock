@@ -3,6 +3,21 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-04 — Local database
+
+- The optional Drift database (`ENABLE_DATABASE`, now on in dev and staging) is a working pattern: `AppDatabase` lives in `lib/app/database/` and lists the tables and DAOs each feature owns; `composeDatabase` opens it only when enabled.
+- Migrations: schema snapshots in `drift_schemas/`, `stepByStep` steps from `dart run drift_dev make-migrations`, and migration tests in `test/drift/`. Schema v2 adds the Items tables. New rule: schema changes ship a migration step and a snapshot.
+- Items keeps page 1 of each list query and every fetched item: cached data shows at once and refreshes in the background (fresh for 1 minute, shown for up to 7 days), works offline, and shows "Showing saved data from {time}" when it cannot refresh. Create, edit and delete still need a connection. The detail screen follows the stored row through a `watch()` stream.
+- Signing out or a session expiring wipes every table; an interrupted wipe finishes at the next launch, and a response from an earlier session is never written. The session-end hooks run before the stored tokens are deleted, so an app killed mid sign-out still wipes at the next launch. `SessionManager.reload()` (run on resume) now does nothing unless signed in, so a resume during a sign-out cannot load the old token back into memory.
+- A failed pull-to-refresh or Retry on a list that was showing saved rows keeps those rows and the saved-data banner instead of an error view.
+- Backup guidance: the database file is included in Android and iOS backups and is not excluded by the template (tokens are not restored with it); apps with sensitive cached data should exclude it, see `docs/local-persistence.md`.
+- `FreshnessPolicy`, `Cached`, `CachedPage` and `SessionManager.addSessionEndHook` in core; `MockScenario.offline` for the demo transport. Encryption at rest is documented, not built in.
+- Breaking for custom code:
+  - `AppDatabase` moved from `lib/core/storage/` to `lib/app/database/`; `appDatabaseProvider` moved to `lib/app/database/database_providers.dart` and returns `AppDatabase?`.
+  - `configureDependencies` no longer registers the database; `composeDatabase` does.
+  - `itemProvider` is a `StreamProvider` family of `Cached<Item>` (read `.value`).
+  - `PagedList` gains `cachedAt` and `revalidateError`; `PagedListController.refresh()` always goes to the network.
+
 ## 2026-12-04 — Token refresh
 
 - A 401 renews the session once and replays the request (`SessionRefreshInterceptor`): concurrent 401s share one refresh, a request sent before the latest refresh is replayed without refreshing again, and a request still unauthorised after its replay expires the session. Uploads (`FormData`) are replayed with a clone; stream bodies are not replayed.

@@ -22,6 +22,7 @@
   "actionClose": "Tutup",
   "actionConfirm": "Sahkan",
   "actionRetry": "Cuba semula",
+  "cachedDataNotice": "Memaparkan data tersimpan dari {time}",
   "errorBuildMessage": "Bahagian skrin ini tidak dapat dipaparkan.",
   "errorGeneric": "Sesuatu telah berlaku. Sila cuba lagi.",
   "errorTitle": "Sesuatu telah berlaku",

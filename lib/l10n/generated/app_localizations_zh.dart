@@ -75,6 +75,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionRetry => '重试';
 
   @override
+  String cachedDataNotice(String time) {
+    return '正在显示 $time 保存的数据';
+  }
+
+  @override
   String get errorBuildMessage => '无法显示此部分内容。';
 
   @override

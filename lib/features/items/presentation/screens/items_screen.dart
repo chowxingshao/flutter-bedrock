@@ -4,6 +4,7 @@ import 'package:flutter_bedrock/core/navigation/url_query.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
+import 'package:flutter_bedrock/features/items/presentation/widgets/saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
@@ -84,18 +85,25 @@ class ItemsScreen extends ConsumerWidget {
               value: ref.watch(provider),
               onRetry: controller.refresh,
               loadingBuilder: (_) => const AppProgressIndicator(),
-              data: (list) => list.items.isEmpty
-                  ? AppEmptyState(title: l.itemsEmpty)
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final item in list.items) _ItemRow(item: item),
-                        _LoadMoreFooter(
-                          list: list,
-                          onLoadMore: controller.loadMore,
-                        ),
-                      ],
+              data: (list) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SavedDataBanner(
+                    cachedAt: list.cachedAt,
+                    revalidateError: list.revalidateError,
+                    onRetry: controller.refresh,
+                  ),
+                  if (list.items.isEmpty)
+                    AppEmptyState(title: l.itemsEmpty)
+                  else ...[
+                    for (final item in list.items) _ItemRow(item: item),
+                    _LoadMoreFooter(
+                      list: list,
+                      onLoadMore: controller.loadMore,
                     ),
+                  ],
+                ],
+              ),
             ),
           ],
         ),

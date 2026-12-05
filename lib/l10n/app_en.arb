@@ -22,6 +22,15 @@
   "actionClose": "Close",
   "actionConfirm": "Confirm",
   "actionRetry": "Retry",
+  "cachedDataNotice": "Showing saved data from {time}",
+  "@cachedDataNotice": {
+    "description": "Shown above data read from the local database while it cannot be refreshed.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "errorBuildMessage": "This part of the screen couldn't be shown.",
   "errorGeneric": "Something went wrong. Please try again.",
   "errorTitle": "Something went wrong",

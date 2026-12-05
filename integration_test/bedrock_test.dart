@@ -1,31 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
+import 'package:flutter_bedrock/app/composition/database_composition.dart';
+import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
+import 'package:flutter_bedrock/core/storage/freshness.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
+import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  Future<void> launch(WidgetTester tester, {bool auth = false}) async {
-    final env = await Env.load(Flavor.dev, overrides: {'ENABLE_AUTH': '$auth'});
+  Future<Future<void> Function()> launch(
+    WidgetTester tester, {
+    bool auth = false,
+    bool database = false,
+    bool wipeDatabase = true,
+    MockScenario scenario = MockScenario.normal,
+    List<Override> overrides = const [],
+  }) async {
+    final env = await Env.load(
+      Flavor.dev,
+      overrides: {'ENABLE_AUTH': '$auth', 'ENABLE_DATABASE': '$database'},
+    );
     final backend = MockBackend(requireAuth: auth);
-    await configureDependencies(env, adapter: MockDioAdapter(backend));
+    await configureDependencies(
+      env,
+      adapter: MockDioAdapter(backend, scenario: scenario),
+    );
     getIt.registerSingleton(backend);
     final store = getIt<KeyValueStore>();
+    await composeDatabase(
+      enabled: env.capabilities.database,
+      authEnabled: auth,
+      session: getIt<SessionManager>(),
+      store: store,
+      logger: getIt<AppLogger>(),
+    );
+    if (database && wipeDatabase) await getIt<AppDatabase>().wipeUserData();
     final oldLocale = store.getString(PrefKeys.localeCode);
     final oldTheme = store.getString(ThemeModeController.preferenceKey);
     await store.setString(PrefKeys.localeCode, 'en');
@@ -37,7 +64,10 @@ void main() {
       session: getIt<SessionManager>(),
       bridge: getIt<SessionRefreshBridge>(),
     );
-    addTearDown(() async {
+    var closed = false;
+    Future<void> shutdown() async {
+      if (closed) return;
+      closed = true;
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       if (oldLocale == null) {
@@ -52,10 +82,13 @@ void main() {
       }
       if (auth) await getIt<SessionManager>().signOut();
       await disposeDependencies();
-    });
+    }
+
+    addTearDown(shutdown);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...overrides,
           if (repository != null)
             authRepositoryProvider.overrideWithValue(repository),
         ],
@@ -63,6 +96,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return shutdown;
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
@@ -196,5 +230,43 @@ void main() {
       find.text('Your session expired. Sign in again to continue.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('cached Items open offline with the saved-data notice', (
+    tester,
+  ) async {
+    final shutdown = await launch(tester, database: true);
+    expect(find.text('Desk lamp'), findsOneWidget);
+    await shutdown();
+
+    await launch(
+      tester,
+      database: true,
+      wipeDatabase: false,
+      scenario: MockScenario.offline,
+      // Make the saved page stale, so the app tries the network, fails, and
+      // says it is showing saved data.
+      overrides: [
+        itemsFreshnessProvider.overrideWithValue(
+          FreshnessPolicy(
+            maxAge: Duration.zero,
+            maxStale: const Duration(days: 7),
+          ),
+        ),
+      ],
+    );
+    expect(find.text('Desk lamp'), findsOneWidget);
+    // The background fetch runs in real time; give it a moment to fail.
+    for (var i = 0; i < 20; i++) {
+      if (find
+          .textContaining('Showing saved data from')
+          .evaluate()
+          .isNotEmpty) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+    }
+    expect(find.textContaining('Showing saved data from'), findsOneWidget);
   });
 }

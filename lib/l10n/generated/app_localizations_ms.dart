@@ -75,6 +75,11 @@ class AppLocalizationsMs extends AppLocalizations {
   String get actionRetry => 'Cuba semula';
 
   @override
+  String cachedDataNotice(String time) {
+    return 'Memaparkan data tersimpan dari $time';
+  }
+
+  @override
   String get errorBuildMessage => 'Bahagian skrin ini tidak dapat dipaparkan.';
 
   @override

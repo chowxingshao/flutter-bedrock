@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/navigation.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
+import 'package:flutter_bedrock/core/storage/cached.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
+import 'package:flutter_bedrock/features/items/presentation/widgets/saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
@@ -57,36 +59,44 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
     return AppScaffold(
       title: l.itemsTitle,
       onBack: () => context.go(Routes.home),
-      body: AppAsyncView<Item>(
+      body: AppAsyncView<Cached<Item>>(
         value: ref.watch(provider),
         onRetry: () => ref.invalidate(provider),
         loadingBuilder: (_) => const AppLoadingIndicator(),
-        data: (item) => AppListView(
-          children: [
-            Text(item.name, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: AppSpacing.md),
-            Text(item.description),
-            const SizedBox(height: AppSpacing.md),
-            Text(item.status == 'active' ? l.itemsActive : l.itemsArchived),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: l.itemsEdit,
-              onPressed: _deleting
-                  ? null
-                  : () => context.pushNamed(
-                      Routes.itemEditName,
-                      pathParameters: {'id': item.id},
-                    ),
-            ),
-            // token-ok: existing detail layout; not on the spacing scale
-            const SizedBox(height: 12),
-            AppButton(
-              label: l.itemsDelete,
-              isLoading: _deleting,
-              onPressed: _delete,
-            ),
-          ],
-        ),
+        data: (entry) {
+          final item = entry.value;
+          return AppListView(
+            children: [
+              SavedDataBanner(
+                cachedAt: entry.cachedAt,
+                revalidateError: entry.revalidateError,
+                onRetry: () => ref.invalidate(provider),
+              ),
+              Text(item.name, style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: AppSpacing.md),
+              Text(item.description),
+              const SizedBox(height: AppSpacing.md),
+              Text(item.status == 'active' ? l.itemsActive : l.itemsArchived),
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                label: l.itemsEdit,
+                onPressed: _deleting
+                    ? null
+                    : () => context.pushNamed(
+                        Routes.itemEditName,
+                        pathParameters: {'id': item.id},
+                      ),
+              ),
+              // token-ok: existing detail layout; not on the spacing scale
+              const SizedBox(height: 12),
+              AppButton(
+                label: l.itemsDelete,
+                isLoading: _deleting,
+                onPressed: _delete,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

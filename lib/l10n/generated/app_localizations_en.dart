@@ -75,6 +75,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionRetry => 'Retry';
 
   @override
+  String cachedDataNotice(String time) {
+    return 'Showing saved data from $time';
+  }
+
+  @override
   String get errorBuildMessage => 'This part of the screen couldn\'t be shown.';
 
   @override

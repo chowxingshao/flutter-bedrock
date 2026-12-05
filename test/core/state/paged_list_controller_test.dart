@@ -6,6 +6,8 @@ import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/state/paged_list_controller.dart';
+import 'package:flutter_bedrock/core/storage/cached.dart';
+import 'package:flutter_bedrock/core/storage/freshness.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show AsyncNotifierProviderFamily;
@@ -43,6 +45,21 @@ final _fetcherProvider = Provider<_Fetcher>(
   (ref) => throw UnimplementedError('overridden in tests'),
 );
 
+class _CacheStore {
+  _CacheStore({
+    this.page,
+    this.freshness = Freshness.stale,
+    this.async = false,
+  });
+  final CachedPage<_Row>? page;
+  final Freshness freshness;
+
+  /// Return the cached page as a Future (the database path).
+  final bool async;
+}
+
+final _cacheProvider = Provider<_CacheStore>((ref) => _CacheStore());
+
 class _Controller extends PagedListController<_Row, String> {
   _Controller(super.query);
 
@@ -55,6 +72,16 @@ class _Controller extends PagedListController<_Row, String> {
 
   @override
   Object idOf(_Row item) => item.id;
+
+  @override
+  FutureOr<CachedPage<_Row>?> readCachedFirstPage(String query) {
+    final store = ref.read(_cacheProvider);
+    return store.async ? Future.value(store.page) : store.page;
+  }
+
+  @override
+  Freshness freshnessOf(CachedPage<_Row> page) =>
+      ref.read(_cacheProvider).freshness;
 }
 
 final AsyncNotifierProviderFamily<_Controller, PagedList<_Row>, String> _rows =
@@ -72,12 +99,13 @@ typedef _Harness = ({
   StreamController<bool> online,
 });
 
-_Harness _harness() {
+_Harness _harness({_CacheStore? cache}) {
   final fetcher = _Fetcher();
   final online = StreamController<bool>();
   final container = ProviderContainer(
     overrides: [
       _fetcherProvider.overrideWithValue(fetcher),
+      if (cache != null) _cacheProvider.overrideWithValue(cache),
       onlineStatusProvider.overrideWith((ref) => online.stream),
     ],
   );
@@ -92,6 +120,102 @@ List<String> _ids(_Harness t) =>
     t.container.read(_rows('q')).value!.items.map((row) => row.id).toList();
 
 void main() {
+  CachedPage<_Row> cached(List<String> ids, {int total = 9}) => CachedPage(
+    items: [for (final id in ids) _Row(id)],
+    total: total,
+    cachedAt: DateTime(2026),
+  );
+
+  test(
+    'a stale cached page shows at once, then the network page replaces it',
+    () async {
+      final t = _harness(cache: _CacheStore(page: cached(['c1'])));
+      final shown = await t.container.read(_rows('q').future);
+      expect(shown.items.map((row) => row.id), ['c1']);
+      expect(shown.cachedAt, DateTime(2026));
+      await _flush();
+      expect(t.fetcher.calls, [('q', 1)]);
+
+      t.fetcher.succeed(0, ['n1'], total: 1);
+      await _flush();
+
+      expect(_ids(t), ['n1']);
+      expect(t.container.read(_rows('q')).value!.cachedAt, isNull);
+    },
+  );
+
+  test('a fresh cached page makes no request', () async {
+    final t = _harness(
+      cache: _CacheStore(page: cached(['c1']), freshness: Freshness.fresh),
+    );
+    await t.container.read(_rows('q').future);
+    await _flush();
+    expect(t.fetcher.calls, isEmpty);
+    expect(_ids(t), ['c1']);
+  });
+
+  test('an expired cached page is ignored', () async {
+    final t = _harness(
+      cache: _CacheStore(page: cached(['c1']), freshness: Freshness.expired),
+    );
+    t.fetcher.succeed(0, ['n1'], total: 1);
+    await t.container.read(_rows('q').future);
+    expect(_ids(t), ['n1']);
+  });
+
+  test('a failed background fetch keeps the rows and records why', () async {
+    final t = _harness(cache: _CacheStore(page: cached(['c1'])));
+    await t.container.read(_rows('q').future);
+    await _flush();
+    t.fetcher.fail(0);
+    await _flush();
+    final list = t.container.read(_rows('q')).value!;
+    expect(_ids(t), ['c1']);
+    expect(list.cachedAt, DateTime(2026));
+    expect(list.revalidateError, isA<NetworkException>());
+  });
+
+  test('a background page is dropped after loadMore', () async {
+    final t = _harness(cache: _CacheStore(page: cached(['c1'])));
+    await t.container.read(_rows('q').future);
+    await _flush();
+    final more = t.container.read(_rows('q').notifier).loadMore();
+    t.fetcher.succeed(1, ['c2'], total: 9);
+    await more;
+    t.fetcher.succeed(0, ['n1'], total: 1);
+    await _flush();
+    expect(_ids(t), ['c1', 'c2']);
+  });
+
+  test('refresh skips the cache', () async {
+    final t = _harness(
+      cache: _CacheStore(page: cached(['c1']), freshness: Freshness.fresh),
+    );
+    await t.container.read(_rows('q').future);
+    final refresh = t.container.read(_rows('q').notifier).refresh();
+    await _flush();
+    expect(t.fetcher.calls, [('q', 1)]);
+    t.fetcher.succeed(0, ['n1'], total: 1);
+    await refresh;
+    expect(_ids(t), ['n1']);
+  });
+
+  test(
+    'coming back online refreshes after a failed background fetch',
+    () async {
+      final t = _harness(cache: _CacheStore(page: cached(['c1'])));
+      await t.container.read(_rows('q').future);
+      await _flush();
+      t.fetcher.fail(0);
+      await _flush();
+      t.online.add(false);
+      await _flush();
+      t.online.add(true);
+      await _flush();
+      expect(t.fetcher.calls, [('q', 1), ('q', 1)]);
+    },
+  );
+
   test('build loads the first page', () async {
     final t = _harness();
     t.fetcher.succeed(0, ['1', '2'], total: 5);
@@ -221,6 +345,49 @@ void main() {
     unawaited(notifier.loadMore());
     await _flush();
     expect(t.fetcher.calls, hasLength(2));
+    expect(t.container.read(_rows('q')).hasError, isTrue);
+  });
+
+  test('an async cache read shows the cached page, then the network', () async {
+    final t = _harness(cache: _CacheStore(page: cached(['c1']), async: true));
+    final shown = await t.container.read(_rows('q').future);
+    expect(shown.items.map((row) => row.id), ['c1']);
+    expect(shown.cachedAt, DateTime(2026));
+    await _flush();
+    expect(t.fetcher.calls, [('q', 1)]);
+    t.fetcher.succeed(0, ['n1'], total: 1);
+    await _flush();
+    expect(_ids(t), ['n1']);
+  });
+
+  test('a failed refresh keeps the cached rows and records why', () async {
+    final t = _harness(cache: _CacheStore(page: cached(['c1'])));
+    await t.container.read(_rows('q').future);
+    await _flush();
+    t.fetcher.fail(0); // the background fetch
+    await _flush();
+    final refresh = t.container.read(_rows('q').notifier).refresh();
+    await _flush();
+    t.fetcher.fail(1);
+    await expectLater(refresh, completes);
+
+    final state = t.container.read(_rows('q'));
+    expect(state.hasError, isFalse);
+    final list = state.value!;
+    expect(_ids(t), ['c1']);
+    expect(list.cachedAt, DateTime(2026));
+    expect(list.total, 9);
+    expect(list.revalidateError, isA<NetworkException>());
+  });
+
+  test('a failed refresh of network data is still the error state', () async {
+    final t = _harness();
+    t.fetcher.succeed(0, ['1'], total: 1);
+    await t.container.read(_rows('q').future);
+    final refresh = t.container.read(_rows('q').notifier).refresh();
+    await _flush();
+    t.fetcher.fail(1);
+    await refresh;
     expect(t.container.read(_rows('q')).hasError, isTrue);
   });
 

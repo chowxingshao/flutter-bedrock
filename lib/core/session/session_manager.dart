@@ -46,6 +46,7 @@ class SessionManager extends ChangeNotifier {
   CurrentUser? _currentUser;
   SignOutReason? _lastSignOutReason;
   int _generation = 0;
+  final List<Future<void> Function(SignOutReason)> _endHooks = [];
 
   AuthStatus get status => _status;
 
@@ -137,7 +138,13 @@ class SessionManager extends ChangeNotifier {
   /// background isolate rotated them). Doesn't change [status]. Keeps memory
   /// as it is when the session or its tokens changed while reading (a refresh
   /// landed meanwhile), so a rotation is never undone.
+  ///
+  /// Does nothing unless authenticated when it starts: while a sign-out is
+  /// running, storage still holds the old tokens (they are deleted after the
+  /// session-end hooks), and reading them back would let requests carry the
+  /// previous account's token while signed out.
   Future<void> reload() async {
+    if (!isAuthenticated) return;
     final generation = _generation;
     final sessionBefore = _sessionToken;
     final refreshBefore = _refreshToken;
@@ -166,6 +173,16 @@ class SessionManager extends ChangeNotifier {
   /// this after showing the expired notice once).
   void acknowledgeSignOutReason() => _lastSignOutReason = null;
 
+  /// Runs [hook] every time a session ends (sign-out or expiry), after memory
+  /// is cleared, before the stored tokens are deleted and before listeners
+  /// (the router) hear about it, so work such as wiping cached user data
+  /// finishes before the next screen or sign-in. A hook that throws is ignored
+  /// here: log inside the hook. Returns a callback that unregisters it.
+  VoidCallback addSessionEndHook(Future<void> Function(SignOutReason) hook) {
+    _endHooks.add(hook);
+    return () => _endHooks.remove(hook);
+  }
+
   Future<void> _end(SignOutReason reason) async {
     _generation++;
     _sessionToken = null;
@@ -174,6 +191,17 @@ class SessionManager extends ChangeNotifier {
     _status = AuthStatus.unauthenticated;
     _lastSignOutReason = reason;
     try {
+      // Hooks run before the tokens are deleted: a hook may persist a marker
+      // (the database wipe flag), and an app killed between the two steps must
+      // still find the token and the marker so the next launch finishes the
+      // wipe.
+      for (final hook in List.of(_endHooks)) {
+        try {
+          await hook(reason);
+        } on Object {
+          // A hook logs its own failure; it must never block the sign-out.
+        }
+      }
       await _deleteTokens();
       await _secureStorage.delete(SecureStorageKeys.savedPassword);
       await _secureStorage.delete(SecureStorageKeys.savedEmail);

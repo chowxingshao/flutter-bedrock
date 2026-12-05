@@ -308,6 +308,7 @@ void main() {
   });
 
   test('reload() also re-reads the refresh token', () async {
+    await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
     when(
       () => storage.read(SecureStorageKeys.sessionToken),
     ).thenAnswer((_) async => 'a');
@@ -343,6 +344,43 @@ void main() {
     expect(session.refreshToken, 'r2');
   });
 
+  test('reload() while signed out leaves the tokens out of memory', () async {
+    await session.markAuthenticated(sessionToken: 'a');
+    await session.signOut();
+    // A delete that did not land leaves the old token in storage.
+    when(() => storage.read(any())).thenAnswer((_) async => 'a');
+
+    await session.reload();
+
+    expect(session.sessionToken, isNull);
+    expect(session.refreshToken, isNull);
+  });
+
+  test(
+    'a resume while sign-out is running does not reload the old token',
+    () async {
+      await session.markAuthenticated(sessionToken: 'a', refreshToken: 'r');
+      // Storage still holds the old tokens until the hooks finish.
+      when(
+        () => storage.read(SecureStorageKeys.sessionToken),
+      ).thenAnswer((_) async => 'a');
+      when(
+        () => storage.read(SecureStorageKeys.refreshToken),
+      ).thenAnswer((_) async => 'r');
+      final hook = Completer<void>();
+      session.addSessionEndHook((_) => hook.future);
+
+      final signOut = session.signOut();
+      await session.reload();
+      hook.complete();
+      await signOut;
+
+      expect(session.status, AuthStatus.unauthenticated);
+      expect(session.sessionToken, isNull);
+      expect(session.refreshToken, isNull);
+    },
+  );
+
   test('authStatusProvider follows the session', () async {
     final container = ProviderContainer(
       overrides: [sessionManagerProvider.overrideWithValue(session)],
@@ -353,5 +391,79 @@ void main() {
     await session.markAuthenticated(sessionToken: 'a');
 
     expect(container.read(authStatusProvider), AuthStatus.authenticated);
+  });
+
+  group('session-end hooks', () {
+    test('run with the reason before listeners hear the sign-out', () async {
+      final events = <String>[];
+      await session.markAuthenticated(sessionToken: 'a');
+      session
+        ..addSessionEndHook((reason) async => events.add('hook:${reason.name}'))
+        ..addListener(() => events.add('notified'));
+
+      await session.signOut();
+      expect(events, ['hook:user', 'notified']);
+
+      events.clear();
+      await session.markAuthenticated(sessionToken: 'b');
+      events.clear();
+      await session.expireSession();
+      expect(events, ['hook:expired', 'notified']);
+    });
+
+    test('a throwing hook neither blocks sign-out nor later hooks', () async {
+      final ran = <int>[];
+      var notified = 0;
+      session
+        ..addSessionEndHook((_) async => throw StateError('boom'))
+        ..addSessionEndHook((_) async => ran.add(2))
+        ..addListener(() => notified++);
+
+      await session.signOut();
+
+      expect(ran, [2]);
+      expect(notified, 1);
+      expect(session.status, AuthStatus.unauthenticated);
+    });
+
+    test('run before the stored tokens are deleted', () async {
+      final events = <String>[];
+      when(() => storage.delete(any())).thenAnswer((invocation) async {
+        events.add('delete:${invocation.positionalArguments.first}');
+      });
+      await session.markAuthenticated(sessionToken: 'a');
+      events.clear();
+      session.addSessionEndHook((_) async => events.add('hook'));
+
+      await session.signOut();
+
+      expect(events.first, 'hook');
+      expect(events, contains('delete:${SecureStorageKeys.sessionToken}'));
+      expect(events.indexOf('hook'), lessThan(events.length - 1));
+    });
+
+    test('still run and notify when a storage delete throws', () async {
+      await session.markAuthenticated(sessionToken: 'a');
+      var hooks = 0;
+      var notified = 0;
+      session
+        ..addSessionEndHook((_) async => hooks++)
+        ..addListener(() => notified++);
+      when(() => storage.delete(any())).thenThrow(StateError('disk full'));
+
+      await expectLater(session.signOut(), throwsStateError);
+
+      expect(hooks, 1);
+      expect(notified, 1);
+      expect(session.status, AuthStatus.unauthenticated);
+    });
+
+    test('an unregistered hook no longer runs', () async {
+      var calls = 0;
+      final unregister = session.addSessionEndHook((_) async => calls++);
+      unregister();
+      await session.signOut();
+      expect(calls, 0);
+    });
   });
 }

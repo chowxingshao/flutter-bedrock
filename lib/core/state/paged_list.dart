@@ -18,6 +18,8 @@ class PagedList<T> {
     required this.page,
     this.isLoadingMore = false,
     this.loadMoreError,
+    this.cachedAt,
+    this.revalidateError,
   });
 
   /// Rows loaded so far, without duplicates, in server order.
@@ -34,6 +36,13 @@ class PagedList<T> {
   /// Why the last `loadMore` failed; the loaded rows stay visible. Cleared by
   /// the next `loadMore`.
   final AppException? loadMoreError;
+
+  /// When the rows were stored, if they came from a local cache; `null` for
+  /// rows from the network.
+  final DateTime? cachedAt;
+
+  /// Why fetching a newer first page failed; the cached rows stay visible.
+  final AppException? revalidateError;
 
   bool get hasMore => items.length < total;
 }
