@@ -12,8 +12,9 @@ import 'package:intl/intl.dart';
 /// "Showing saved data from {time}" above data read from the local database,
 /// while it cannot be refreshed: the background fetch failed or the device is
 /// offline. Shows nothing for network data or for cached data that refreshed.
-class SavedDataBanner extends StatelessWidget {
-  const SavedDataBanner({
+/// Shared so generated `--cached` features can use it (docs/generators.md).
+class AppSavedDataBanner extends StatelessWidget {
+  const AppSavedDataBanner({
     required this.cachedAt,
     required this.revalidateError,
     required this.onRetry,

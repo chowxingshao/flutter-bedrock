@@ -4,7 +4,6 @@ import 'package:flutter_bedrock/core/navigation/url_query.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
-import 'package:flutter_bedrock/features/items/presentation/widgets/saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
@@ -12,6 +11,7 @@ import 'package:flutter_bedrock/shared/widgets/app_card/app_card.dart';
 import 'package:flutter_bedrock/shared/widgets/app_list_tile/app_list_tile.dart';
 import 'package:flutter_bedrock/shared/widgets/app_search/app_search_bar.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_progress_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_bedrock/shared/widgets/lists/app_async_view.dart';
@@ -88,7 +88,7 @@ class ItemsScreen extends ConsumerWidget {
               data: (list) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SavedDataBanner(
+                  AppSavedDataBanner(
                     cachedAt: list.cachedAt,
                     revalidateError: list.revalidateError,
                     onRetry: controller.refresh,

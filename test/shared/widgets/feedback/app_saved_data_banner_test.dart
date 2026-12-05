@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
-import 'package:flutter_bedrock/features/items/presentation/widgets/saved_data_banner.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/online_status_scope.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/pump_app.dart';
+import '../../../support/pump_app.dart';
 
 void main() {
   final at = DateTime(2026, 1, 2, 9, 30);
@@ -15,7 +15,7 @@ void main() {
     var retried = 0;
     await pumpApp(
       tester,
-      SavedDataBanner(
+      AppSavedDataBanner(
         cachedAt: at,
         revalidateError: const NetworkException('offline'),
         onRetry: () => retried++,
@@ -33,7 +33,7 @@ void main() {
       tester,
       OnlineStatusScope(
         isOnline: false,
-        child: SavedDataBanner(
+        child: AppSavedDataBanner(
           cachedAt: at,
           revalidateError: null,
           onRetry: () {},
@@ -50,12 +50,16 @@ void main() {
       tester,
       Column(
         children: [
-          SavedDataBanner(
+          AppSavedDataBanner(
             cachedAt: null,
             revalidateError: const NetworkException('x'),
             onRetry: () {},
           ),
-          SavedDataBanner(cachedAt: at, revalidateError: null, onRetry: () {}),
+          AppSavedDataBanner(
+            cachedAt: at,
+            revalidateError: null,
+            onRetry: () {},
+          ),
         ],
       ),
     );
@@ -67,7 +71,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpApp(
       tester,
-      SavedDataBanner(
+      AppSavedDataBanner(
         cachedAt: at,
         revalidateError: const NetworkException('x'),
         onRetry: () {},

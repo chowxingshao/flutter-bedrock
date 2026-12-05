@@ -22,7 +22,7 @@ The reference is React Bedrock's `src/components/ui`. The Flutter equivalents be
 | Navigation | AppNavigationBar, AppNavigationRail, AppNavigationDrawer, AppTabs | NavigationBar/Rail/Drawer, TabBar + TabBarView / Tabs, mobile navigation |
 | Tables | AppTable, AppPaginatedTable | DataTable, PaginatedDataTable / Table, DataTable, pagination |
 | Overlays | AppMenu, AppTooltip, AppCustomDialog, AppConfirmDialog, showAppBottomSheet | MenuAnchor, Tooltip, Dialog, modal sheet / DropdownMenu, Tooltip, Dialog, AlertDialog, Sheet |
-| Feedback | AppBanner, AppOfflineBanner, showAppSnackBar, AppProgressIndicator, AppLoadingIndicator | MaterialBanner, SnackBar, progress / alert, notifications, Spinner |
+| Feedback | AppBanner, AppOfflineBanner, AppSavedDataBanner, showAppSnackBar, AppProgressIndicator, AppLoadingIndicator | MaterialBanner, SnackBar, progress / alert, notifications, Spinner |
 | Loading | Skeleton, AppSkeletonizerScope | Skeletonizer / Skeleton |
 | Infrastructure | AppScaffold, native app bar/bottom navigation helpers, async/list/state helpers, AppBuildErrorView (release build-error fallback) | Shared layout, state/error/retry and navigation contracts |
 | Motion | AppMotion, AppPressable, AppReveal, AppContentTransition | Motor, flutter_animate and native transitions; reduced-motion aware |
