@@ -79,12 +79,15 @@ class AppBuildErrorView extends StatelessWidget {
   }
 
   static Widget _scrollable(BoxConstraints constraints, Widget child) =>
-      SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: child,
-        ),
-      );
+      // An unbounded slot (list row, Column child) shrink-wraps as before.
+      !constraints.hasBoundedHeight
+      ? child
+      : SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: child,
+          ),
+        );
 
   static Widget _fallbackContent(String title, String message) {
     return Center(
