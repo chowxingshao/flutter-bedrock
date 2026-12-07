@@ -144,7 +144,7 @@ final screenCases = <ScreenCase>[
     location: Routes.itemNew,
     marker: () => find.byType(ItemFormScreen),
   ),
-  ScreenCase(
+  const ScreenCase(
     name: 'item_form_invalid',
     location: Routes.itemNew,
     marker: _fieldWithError,
