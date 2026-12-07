@@ -1,0 +1,10 @@
+// The prod flavor, Debug builds. tool/native_contract.json pins
+// these values and tool/check_native_config.dart enforces them
+// (docs/deployment.md#flavors).
+#include "Debug.xcconfig"
+
+APP_FLAVOR = prod
+APP_ID_SUFFIX =
+APP_DISPLAY_NAME = Flutter Bedrock
+DEEP_LINK_SCHEME = bedrock
+LINK_HOST = links.example.com

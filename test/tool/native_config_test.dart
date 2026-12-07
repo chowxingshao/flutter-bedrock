@@ -10,6 +10,9 @@ void main() {
       jsonDecode(File('tool/native_contract.json').readAsStringSync())
           as Map<String, dynamic>;
   final checks = nativeChecks(contract);
+  final flavors = contract['flavors']! as Map<String, dynamic>;
+  final prod = flavors['prod']! as Map<String, dynamic>;
+  const pbxproj = 'ios/Runner.xcodeproj/project.pbxproj';
   const gradle = 'android/app/build.gradle.kts';
   const manifest = 'android/app/src/main/AndroidManifest.xml';
   const entitlements = 'ios/Runner/Runner.entitlements';
@@ -87,6 +90,74 @@ void main() {
     expect(report.failures.single.actual, 'Bedrock');
   });
 
+  test('an unflavored Xcode configuration fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst('name = Debug-dev;', 'name = Debug;'),
+      ),
+    );
+    final labels = report.failures.map((f) => f.check.label);
+    expect(labels, contains('Xcode build configuration names'));
+    expect(labels, contains('Debug-dev configurations'));
+  });
+
+  test('a configuration with the wrong icon set fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst(
+          'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-staging;',
+          'ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, endsWith('-staging app icon'));
+    expect(failure.actual, 'AppIcon');
+  });
+
+  test('flutter_launcher_icons rewriting a project-level setting fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst(
+          'ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;',
+          'ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon-dev;',
+        ),
+      ),
+    );
+    expect(report.failures.single.actual, 'AppIcon-dev');
+  });
+
+  test('a drifted xcconfig value fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Flutter/Release-staging.xcconfig',
+        (t) => t.replaceFirst('Bedrock Stg', 'Other'),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Release-staging.xcconfig APP_DISPLAY_NAME');
+    expect(failure.actual, 'Other');
+  });
+
+  test('a scheme pointing at another flavor fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Runner.xcodeproj/xcshareddata/xcschemes/prod.xcscheme',
+        (t) => t.replaceFirst('"Release-prod"', '"Release-dev"'),
+      ),
+    );
+    expect(report.failures.single.check.label, 'prod scheme configurations');
+    expect(report.failures.single.actual, 'Release-dev');
+  });
+
   test('Universal Links are checked only once Runner.entitlements exists', () {
     expect(
       evaluateNativeChecks(
@@ -95,13 +166,20 @@ void main() {
       ).failures,
       isEmpty,
     );
-    final report = evaluateNativeChecks(
+    final ok = evaluateNativeChecks(
       checks,
       read: (path) => path == entitlements
-          ? '<array><string>applinks:wrong.example</string></array>'
+          ? r'<array><string>applinks:$(LINK_HOST)</string></array>'
           : readRepo(path),
     );
-    expect(report.failures.single.actual, 'wrong.example');
+    expect(ok.failures, isEmpty);
+    final literal = evaluateNativeChecks(
+      checks,
+      read: (path) => path == entitlements
+          ? '<array><string>applinks:${prod['linkHost']}</string></array>'
+          : readRepo(path),
+    );
+    expect(literal.failures.single.actual, prod['linkHost']);
   });
 
   test('an entitlements file without applinks is not a failure', () {

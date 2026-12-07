@@ -1,0 +1,10 @@
+// The staging flavor, Debug builds. tool/native_contract.json pins
+// these values and tool/check_native_config.dart enforces them
+// (docs/deployment.md#flavors).
+#include "Debug.xcconfig"
+
+APP_FLAVOR = staging
+APP_ID_SUFFIX = .stg
+APP_DISPLAY_NAME = Bedrock Stg
+DEEP_LINK_SCHEME = bedrockstg
+LINK_HOST = stg.links.example.com

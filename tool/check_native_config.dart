@@ -20,9 +20,18 @@
 //   * android/app/src/main/AndroidManifest.xml          — label and link
 //                                                         placeholders, Flutter
 //                                                         deep linking flag
-//   * ios/Runner/Info.plist                             — URL scheme, Flutter
-//                                                         deep linking flag
-//   * ios/Runner/Runner.entitlements (optional)         — Universal Links host
+//   * ios/Runner.xcodeproj/project.pbxproj              — nine flavor
+//                                                         configurations, base
+//                                                         xcconfigs, app icons,
+//                                                         bundle id suffix,
+//                                                         Firebase copy phase
+//   * ios/Flutter/<Config>-<flavor>.xcconfig            — per-flavor values
+//   * ios/Runner.xcodeproj/xcshareddata/xcschemes/      — one scheme per flavor
+//   * flutter_launcher_icons-<flavor>.yaml + generated  — per-flavor icons
+//   * ios/Runner/Info.plist                             — display name and URL
+//                                                         scheme variables,
+//                                                         Flutter deep linking
+//   * ios/Runner/Runner.entitlements (optional)         — applinks:$(LINK_HOST)
 //
 // Every failure prints `file:line`, what was expected, what was found, and
 // what to do about it. Matching is anchored (not loose substring search) so a
@@ -150,9 +159,13 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
   final android = contract['android']! as Map<String, dynamic>;
   final ios = contract['ios']! as Map<String, dynamic>;
   final flavors = _flavors(contract);
-  final prod = flavors['prod']!;
   const gradle = 'android/app/build.gradle.kts';
   const manifest = 'android/app/src/main/AndroidManifest.xml';
+  const pbxproj = 'ios/Runner.xcodeproj/project.pbxproj';
+  final configNames = {
+    for (final config in _xcConfigs)
+      for (final flavor in flavors.keys) '$config-$flavor',
+  };
 
   return <NativeCheck>[
     // --- Android -----------------------------------------------------------
@@ -365,15 +378,151 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
           'it to false only when a links plugin takes over.',
     ),
 
-    // --- iOS deep links (still literal until the iOS flavors land) ---------
+    // --- iOS flavors (docs/deployment.md#flavors) ----------------------------
+    NativeCheck(
+      file: pbxproj,
+      label: 'Xcode build configuration names',
+      pattern: _xcBuildConfigurationName('[^;]+'),
+      expected: configNames.join(', '),
+      allowed: configNames,
+      fix:
+          'Every configuration is <Debug|Release|Profile>-<flavor>; an '
+          'unflavored one would build without a flavor.',
+    ),
+    for (final name in configNames)
+      NativeCheck(
+        file: pbxproj,
+        label: '$name configurations',
+        pattern: _xcBuildConfigurationName(RegExp.escape(name)),
+        expected: name,
+        fix: 'The project and both targets each need $name.',
+        count: 3,
+      ),
+    for (final MapEntry(key: flavor, value: v) in flavors.entries)
+      for (final config in _xcConfigs) ...[
+        NativeCheck(
+          file: pbxproj,
+          label: '$config-$flavor base xcconfig',
+          pattern: RegExp(
+            r'baseConfigurationReference = [0-9A-F]{24} /\* (\S+) \*/;'
+            r'(?:[^{}]|\{[^{}]*\})*?\bname = '
+            '${RegExp.escape('$config-$flavor')};',
+          ),
+          expected: '$config-$flavor.xcconfig',
+          fix: "Runner's $config-$flavor must be based on its xcconfig.",
+          count: 1,
+        ),
+        NativeCheck(
+          file: pbxproj,
+          label: '$config-$flavor app icon',
+          pattern: RegExp(
+            r'baseConfigurationReference = [0-9A-F]{24} /\* '
+            '${RegExp.escape('$config-$flavor')}'
+            r'\.xcconfig \*/;\s*buildSettings = \{[^{}]*?'
+            'ASSETCATALOG_COMPILER_APPICON_NAME = "?([^";]+)"?;',
+          ),
+          expected: v['appIcon'] as String,
+          fix:
+              'dart run flutter_launcher_icons writes this; the set name '
+              'must match the contract appIcon.',
+          count: 1,
+        ),
+        for (final MapEntry(key: setting, value: expected) in {
+          'APP_FLAVOR': flavor,
+          'APP_ID_SUFFIX': v['idSuffix'] as String,
+          'APP_DISPLAY_NAME': v['displayName'] as String,
+          'DEEP_LINK_SCHEME': v['deepLinkScheme'] as String,
+          'LINK_HOST': v['linkHost'] as String,
+        }.entries)
+          NativeCheck(
+            file: 'ios/Flutter/$config-$flavor.xcconfig',
+            label: '$config-$flavor.xcconfig $setting',
+            pattern: RegExp(
+              '^$setting[ \\t]*=[ \\t]*([^\\r\\n]*?)[ \\t]*\$',
+              multiLine: true,
+            ),
+            expected: expected,
+            fix: 'Keep the xcconfig and tool/native_contract.json in step.',
+            count: 1,
+          ),
+        NativeCheck(
+          file: 'ios/Flutter/$config-$flavor.xcconfig',
+          label: '$config-$flavor.xcconfig include',
+          pattern: RegExp('^#include "([^"]+)"', multiLine: true),
+          expected: '$config.xcconfig',
+          fix:
+              'Include the base $config.xcconfig (Generated.xcconfig and the '
+              'optional Signing.xcconfig come through it).',
+          count: 1,
+        ),
+      ],
+    for (final flavor in flavors.keys)
+      NativeCheck(
+        file: 'ios/Runner.xcodeproj/xcshareddata/xcschemes/$flavor.xcscheme',
+        label: '$flavor scheme configurations',
+        pattern: RegExp('buildConfiguration = "([^"]+)"'),
+        expected: [for (final c in _xcConfigs) '$c-$flavor'].join(', '),
+        allowed: {for (final c in _xcConfigs) '$c-$flavor'},
+        fix:
+            'Flutter builds --flavor $flavor with the $flavor scheme; its '
+            'five actions use only $flavor configurations.',
+        count: 5,
+      ),
+    NativeCheck(
+      file: pbxproj,
+      label: 'Runner bundle identifier suffix',
+      pattern: RegExp(
+        'PRODUCT_BUNDLE_IDENTIFIER = "?(?![^;]*RunnerTests)'
+        r'[A-Za-z0-9.\-]+?(\$\(APP_ID_SUFFIX\))?"?;',
+      ),
+      expected: r'$(APP_ID_SUFFIX)',
+      fix:
+          r'Runner ids are <base id>$(APP_ID_SUFFIX) in all nine '
+          'configurations.',
+      count: 9,
+    ),
+    NativeCheck(
+      file: pbxproj,
+      label: 'ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS',
+      pattern: RegExp(
+        'ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = '
+        '([^;]+);',
+      ),
+      expected: 'YES',
+      fix:
+          'flutter_launcher_icons 0.14 overwrites this with an icon name when '
+          'a project-level configuration follows a Runner one; restore YES.',
+    ),
+    NativeCheck(
+      file: pbxproj,
+      label: 'Copy Firebase config phase',
+      pattern: RegExp(
+        r'^\t\t\t\t[0-9A-F]{24} /\* (Copy Firebase config) \*/,',
+        multiLine: true,
+      ),
+      expected: 'Copy Firebase config',
+      fix:
+          "Runner's build phases copy GoogleService-Info.plist from "
+          'ios/config/<flavor>/ when present (ios/config/README.md).',
+      count: 1,
+    ),
+    NativeCheck(
+      file: 'ios/Runner/Info.plist',
+      label: 'iOS display name',
+      pattern: RegExp(
+        r'<key>CFBundleDisplayName</key>\s*<string>([^<]+)</string>',
+      ),
+      expected: r'$(APP_DISPLAY_NAME)',
+      fix: "The name comes from each flavor's xcconfig.",
+    ),
     NativeCheck(
       file: 'ios/Runner/Info.plist',
       label: 'iOS URL scheme',
       pattern: RegExp(
         r'<key>CFBundleURLSchemes</key>\s*<array>\s*<string>([^<]+)</string>',
       ),
-      expected: prod['deepLinkScheme'] as String,
-      fix: 'Keep CFBundleURLSchemes and the contract in step.',
+      expected: r'$(DEEP_LINK_SCHEME)',
+      fix: "The scheme comes from each flavor's xcconfig.",
     ),
     NativeCheck(
       file: 'ios/Runner/Info.plist',
@@ -388,10 +537,10 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
       file: 'ios/Runner/Runner.entitlements',
       label: 'iOS Universal Links host',
       pattern: RegExp('<string>applinks:([^<]+)</string>'),
-      expected: prod['linkHost'] as String,
+      expected: r'$(LINK_HOST)',
       fix:
-          'Universal Links are opt-in (docs/deep-links.md); the host must '
-          'match the Android App Links host.',
+          'Universal Links are opt-in (docs/deep-links.md); one file serves '
+          r'every flavor through $(LINK_HOST).',
       optional: true,
     ),
   ];
@@ -402,6 +551,17 @@ Map<String, Map<String, dynamic>> _flavors(Map<String, dynamic> contract) =>
     (contract['flavors']! as Map<String, dynamic>).map(
       (name, value) => MapEntry(name, value as Map<String, dynamic>),
     );
+
+/// Xcode's three base configurations; each flavor gets one of each.
+const _xcConfigs = ['Debug', 'Release', 'Profile'];
+
+/// The `name` of an XCBuildConfiguration block whose name matches
+/// [namePattern], as group 1. The body may hold one level of `{...}`
+/// (buildSettings) and cannot cross into the next block.
+RegExp _xcBuildConfigurationName(String namePattern) => RegExp(
+  r'isa = XCBuildConfiguration;(?:[^{}]|\{[^{}]*\})*?\bname = '
+  '($namePattern);',
+);
 
 /// The start of [flavor]'s `create("<flavor>") { ... }` Gradle block, up to
 /// (lazily) the setting that follows. `[^}]` keeps a match inside one block.

@@ -1,0 +1,10 @@
+// The dev flavor, Profile builds. tool/native_contract.json pins
+// these values and tool/check_native_config.dart enforces them
+// (docs/deployment.md#flavors).
+#include "Profile.xcconfig"
+
+APP_FLAVOR = dev
+APP_ID_SUFFIX = .dev
+APP_DISPLAY_NAME = Bedrock Dev
+DEEP_LINK_SCHEME = bedrockdev
+LINK_HOST = dev.links.example.com
