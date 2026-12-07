@@ -98,6 +98,10 @@ void main() {
         'lib/l10n/app_en.arb',
         'test_driver/integration_test.dart',
         'l10n.yaml',
+        'pubspec.lock',
+        'dart_test.yaml',
+        'build.yaml',
+        'assets/images/logo.png',
       ]) {
         expect(isCodePath(path), isTrue, reason: path);
       }

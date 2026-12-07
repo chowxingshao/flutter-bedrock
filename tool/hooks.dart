@@ -80,8 +80,16 @@ const _codeRoots = [
   'ios/',
   'integration_test/',
   'test_driver/',
+  'assets/',
 ];
-const _codeFiles = {'pubspec.yaml', 'analysis_options.yaml', 'l10n.yaml'};
+const _codeFiles = {
+  'pubspec.yaml',
+  'pubspec.lock',
+  'analysis_options.yaml',
+  'l10n.yaml',
+  'dart_test.yaml',
+  'build.yaml',
+};
 
 /// Whether staging [path] should run the pre-commit checks.
 bool isCodePath(String path) =>
@@ -229,6 +237,7 @@ Future<int> _preCommit() async {
       'diff',
       '--cached',
       '--name-only',
+      '--no-renames',
       '--diff-filter=$filter',
       '-z',
     ]);
@@ -281,6 +290,7 @@ Future<int> _prePush() async {
     changedPaths: (base, head) => gitOut([
       'diff',
       '--name-only',
+      '--no-renames',
       '-z',
       base,
       head,
@@ -306,7 +316,8 @@ Future<int> _prePush() async {
     stderr.writeln(
       '\npre-push: ${prePushStep.label} failed. Fix it, or reproduce with:\n'
       '  ${prePushStep.fix}\n'
-      'Skip once with git push --no-verify (CI still runs every test).',
+      'Skip once with git push --no-verify or BEDROCK_SKIP_HOOKS=1 '
+      '(CI still runs every test).',
     );
     return 1;
   }
