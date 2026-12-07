@@ -153,7 +153,13 @@ productFlavors {
       File(
         '${root.path}/pubspec.yaml',
       ).writeAsStringSync('name: fixture_app\n');
-      for (final bad in ['My "Shop"', r'Shop $x', "Bob's"]) {
+      for (final bad in [
+        'My "Shop"',
+        r'Shop $x',
+        "Bob's",
+        'Shop ',
+        'My  Shop',
+      ]) {
         expect(
           () => planProjectRename(
             root,

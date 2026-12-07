@@ -80,14 +80,14 @@ List<ProjectEdit> planProjectRename(
   }
   // The name is written unescaped into Gradle resValue, the xcconfig files
   // and native_contract.json, so it is limited to letters and digits (any
-  // script), spaces, `.` and `-`.
+  // script), single spaces between characters, `.` and `-`.
   if (!RegExp(
-    r'^[\p{L}\p{N}][\p{L}\p{N} .\-]*$',
+    r'^[\p{L}\p{N}](?:[\p{L}\p{N}.\-]|[ ](?=[\p{L}\p{N}.\-]))*$',
     unicode: true,
   ).hasMatch(displayName)) {
     throw const FormatException(
-      'Display name may use letters, digits, spaces, "." and "-", and must '
-      'start with a letter or digit.',
+      'Display name may use letters, digits, single spaces, "." and "-", '
+      'and must start with a letter or digit and not end with a space.',
     );
   }
   final pubspec = File('${root.path}/pubspec.yaml');
