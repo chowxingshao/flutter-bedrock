@@ -16,7 +16,7 @@ pull_request ─┬─ verify      codegen drift · format · analyze · test ·
               ├─ guards      icons · dead files · native contract · doctor · design tokens
               ├─ generators  generate a feature + component, then analyze & test them
               ├─ changelog   CHANGELOG.md must be touched
-              ├─ android     debug APK
+              ├─ android     dev debug APK + staging release APK
               ├─ ios         unsigned build + simulator tests (PR only)
 
 push to main ─── the same minus ios, but android builds a release AAB + APK
@@ -101,13 +101,12 @@ stops being one.
 
 ### `android`
 
-Debug APK on PRs, release AAB + APK on `main`. Flavors are Dart entrypoints
-(`-t lib/main_prod.dart`), never Gradle product flavors — there is no
-`--flavor` to pass.
+PRs build the dev debug APK (artifact `android-dev-debug-apk`) and the staging release APK (artifact `android-staging-apk-…`, the one QA installs next to the others); `main` builds the prod release AAB + APK. Every build passes `--flavor` (docs/deployment.md#flavors). The component catalog builds on the dev flavor.
 
 When `ANDROID_KEYSTORE_BASE64` is absent the job still runs, and the artifact
 is uploaded under a name that says so:
-`android-release-debug-signed-UNRELEASABLE`. The Gradle build prints a matching
+`android-release-debug-signed-UNRELEASABLE` (the staging APK is
+`android-staging-apk-debug-signed`). The Gradle build prints a matching
 warning. You cannot download that artifact months later and mistake it for
 something publishable.
 
@@ -136,7 +135,7 @@ Expect to bump this (and possibly `runs-on`) every so often; check the
 build starts failing to find the selected Xcode.
 
 `xcodebuild test` then runs the `RunnerTests` target on a simulator through the
-shared `Runner` scheme — an independent check that the Xcode project itself is
+`dev` scheme with the `Debug-dev` configuration — an independent check that the Xcode project itself is
 coherent.
 
 The signed `flutter build ipa` path runs **only** when the iOS signing secrets

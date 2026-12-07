@@ -3,6 +3,11 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-07 04:39 — Native flavors
+
+- Added: native `dev`, `staging` and `prod` flavors on Android (`productFlavors`) and iOS (a scheme and three configurations per flavor), so all three install side by side. Each has its own id (`.dev`, `.stg`, none), name, ribbon icon (`flutter_launcher_icons-<flavor>.yaml`), deep link scheme and host, and Firebase slots (`android/app/src/<flavor>/google-services.json`, `ios/config/<flavor>/GoogleService-Info.plist`). The staging APK is now a PR artifact.
+- Changed: `flutter run --flavor <name>` replaces `-t lib/main_<flavor>.dart` (the three entry points are removed); a plain `flutter run` is dev (pubspec `default-flavor`). A missing or unknown flavor throws at startup. Release builds use `--flavor prod` and the flavored output paths (`bundle/prodRelease/app-prod-release.aab`, `flutter-apk/app-prod-release.apk`). `setup_project` renames every flavor. Release readiness looks for the prod Firebase files. CI builds with `--flavor`.
+
 ## 2026-12-05 — Generator database modes
 
 - `dart run tool/generate.dart feature <plural> <singular> --cached` scaffolds a list that caches like Items (page 1 per query and every fetched row, fresh for 1 minute, shown for up to 7 days, saved-data notice). `--local` scaffolds a device-only list with a create/edit form and delete. Both add their Drift tables and DAO to `AppDatabase`, raise the schema version, write the migration step and run build_runner and `make-migrations`, so the snapshot and schema tests come with them.

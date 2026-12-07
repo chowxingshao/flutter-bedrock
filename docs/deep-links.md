@@ -9,6 +9,8 @@ A link can open the app on a specific screen. Two forms work out of the box, and
 | Custom scheme | `bedrock://app/items/1` |
 | https (Android App Links, iOS Universal Links) | `https://links.example.com/items/1` |
 
+Each flavor has its own scheme and host so a link opens exactly one install: dev `bedrockdev://` and `dev.links.example.com`, staging `bedrockstg://` and `stg.links.example.com`, prod `bedrock://` and `links.example.com`. The examples below use prod.
+
 Both open the go_router location `/items/1`, and a query string is kept (`bedrock://app/home?q=lamp`). The router's top-level `redirect` strips the scheme and host and routes on the path and query only. A link to a path with no route shows the not-found page.
 
 The custom scheme needs the fixed `app` host. With `bedrock://items/1` the platform treats `items` as the host, and the router would see only `/1`.
@@ -21,21 +23,22 @@ Treat every link as untrusted input. The router routes on the path and query onl
 
 ## Where the values live
 
-`tool/native_contract.json` is the single source:
+`tool/native_contract.json` is the single source, per flavor:
 
 ```json
-"deepLinks": {
-  "scheme": "bedrock",
-  "httpsHost": "links.example.com"
+"flavors": {
+  "dev":     { "deepLinkScheme": "bedrockdev", "linkHost": "dev.links.example.com" },
+  "staging": { "deepLinkScheme": "bedrockstg", "linkHost": "stg.links.example.com" },
+  "prod":    { "deepLinkScheme": "bedrock",    "linkHost": "links.example.com" }
 }
 ```
 
-They are repeated in two native files, and `dart run tool/check_native_config.dart` fails (in CI too) if any of them drifts:
+(The contract's flavor entries also hold the id suffix, name and icon.) The values are repeated in the native flavor settings, and `dart run tool/check_native_config.dart` fails (in CI too) if any drifts:
 
-- `android/app/src/main/AndroidManifest.xml`: a `VIEW` intent filter for the scheme, an `android:autoVerify="true"` filter for the https host, and `flutter_deeplinking_enabled`.
-- `ios/Runner/Info.plist`: `CFBundleURLTypes` with the scheme, and `FlutterDeepLinkingEnabled`.
+- Android: each `productFlavors` block's `manifestPlaceholders` (`deepLinkScheme`, `linkHost`); `AndroidManifest.xml` uses `${deepLinkScheme}` and `${linkHost}` in its `VIEW` and `autoVerify` filters, plus `flutter_deeplinking_enabled`.
+- iOS: `DEEP_LINK_SCHEME` and `LINK_HOST` in `ios/Flutter/<Config>-<flavor>.xcconfig`; `Info.plist` `CFBundleURLSchemes` is `$(DEEP_LINK_SCHEME)`, plus `FlutterDeepLinkingEnabled`.
 
-Renaming a project with `tool/setup_project.dart` rewrites the scheme everywhere. Set the real https host in `tool/native_contract.json` and the manifest together.
+Renaming a project with `tool/setup_project.dart` rewrites every flavor's scheme. Set the real hosts in the contract, the Gradle blocks and the xcconfig files together.
 
 ## Android App Links
 
@@ -47,11 +50,11 @@ The template ships no entitlements file: Associated Domains needs a paid develop
 
 To enable Universal Links:
 
-1. Create `ios/Runner/Runner.entitlements` with the key `com.apple.developer.associated-domains` set to `applinks:<host>`.
-2. Set `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements` in every Runner build configuration.
-3. Host `https://<host>/.well-known/apple-app-site-association` for the app's team and bundle id.
+1. Create `ios/Runner/Runner.entitlements` with the key `com.apple.developer.associated-domains` set to `applinks:$(LINK_HOST)`; Xcode fills in each flavor's host.
+2. Set `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements` in all nine Runner build configurations.
+3. Host `https://<host>/.well-known/apple-app-site-association` on each flavor's host for that flavor's bundle id.
 
-`check_native_config` checks the Universal Links host only when `Runner.entitlements` exists and declares `applinks:`. A file with other entitlements only (for example push) is fine; a different host fails the check.
+`check_native_config` checks the entitlements only when `Runner.entitlements` exists and declares `applinks:`; the value must be `applinks:$(LINK_HOST)`.
 
 ## What a deep link opens
 
@@ -68,8 +71,10 @@ Use `onBack` and `popOrGoHome()` on any new page that can be linked to. Nest the
 Automated tests cover the routing (a link maps to the right screen and keeps its query). To check the platform wiring, run the app and open a link:
 
 ```bash
-adb shell am start -W -a android.intent.action.VIEW -d "bedrock://app/items/1" <applicationId>
-xcrun simctl openurl booted "bedrock://app/items/1"
+adb shell am start -W -a android.intent.action.VIEW -d "bedrockstg://app/items/1" com.example.flutterbedrock.stg
+xcrun simctl openurl booted "bedrockstg://app/items/1"
 ```
+
+Only the staging install opens a `bedrockstg://` link; use `bedrockdev://` or `bedrock://` for the others.
 
 Verifying App Links and Universal Links on a real domain and device is not covered by the template's CI.

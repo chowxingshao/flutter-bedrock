@@ -16,6 +16,6 @@ Precedence: brand defaults → component defaults → explicit instance variant/
 
 Use the semantic AppIcons catalog to change icon sets centrally. Use theme tokens for spacing, geometry and motion; add a named token rather than scattering literal values. Follow reduced-motion preferences via the existing AppMotion system.
 
-Open the mobile catalog with `flutter run -t lib/main_catalog.dart`. Change radius/border/density and verify your actual shared widgets, not just their built-in counterparts. Test light/dark, disabled/error/loading/focus states, RTL, text scale and keyboard behavior before shipping a component.
+Open the mobile catalog with `flutter run --flavor dev -t lib/main_catalog.dart`. Change radius/border/density and verify your actual shared widgets, not just their built-in counterparts. Test light/dark, disabled/error/loading/focus states, RTL, text scale and keyboard behavior before shipping a component.
 
 CI's coverage floor (`dart run tool/check_coverage.dart --min 75` in `.github/workflows/ci.yml`) is measured with the demo features and their tests in place. If you delete them, measure again and set `--min` a few points under the new figure. Do not set it to 0.
