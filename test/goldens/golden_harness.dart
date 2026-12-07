@@ -1,9 +1,14 @@
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/pump_router.dart';
 
 /// Why golden tests skip on this machine, or null to run them. Goldens are
 /// compared on Linux CI only: wrapped text renders differently on Windows
@@ -42,4 +47,39 @@ Future<void> pumpGolden(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Pumps the real app at [location] for a screen golden: the [App], router,
+/// shell and mock backend from [pumpRouter], on a 390x844 phone at DPR 1 with
+/// the FlutterTest font. Theme and locale go through the stored preferences
+/// the app reads, so the image shows the app's own theming. [items] replaces
+/// the Items repository (empty and error states). Match the result with
+/// `find.byType(App)`.
+Future<void> pumpScreenGolden(
+  WidgetTester tester,
+  String location, {
+  Brightness brightness = Brightness.light,
+  String localeCode = 'en',
+  double textScale = 1,
+  bool authEnabled = false,
+  ItemRepository? items,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await pumpRouter(
+    tester,
+    location,
+    items: items,
+    authEnabled: authEnabled,
+    preferences: {
+      ThemeModeController.preferenceKey: brightness == Brightness.dark
+          ? ThemeMode.dark.name
+          : ThemeMode.light.name,
+      PrefKeys.localeCode: localeCode,
+    },
+  );
 }
