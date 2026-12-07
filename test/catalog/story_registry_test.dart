@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_bedrock/catalog/stories/story_registry.dart';
 import 'package:flutter_bedrock/catalog/story.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../goldens/stories/story_golden_names.dart';
 
 final _stateName = RegExp(r'^[A-Za-z0-9 ]+$');
 
@@ -65,5 +69,53 @@ void main() {
   test('storyTypeName drops type arguments', () {
     expect(storyTypeName(Text), 'Text');
     expect(storyTypeName(List<int>), 'List');
+  });
+
+  test('snakeCase and storyGoldenFile', () {
+    expect(snakeCase('AppIconButton'), 'app_icon_button');
+    expect(snakeCase('With subtitle'), 'with_subtitle');
+    expect(
+      storyGoldenFile(
+        const WidgetStory(
+          type: Text,
+          family: CatalogSection.actions,
+          states: [StoryState('With icon', _empty)],
+        ),
+        const StoryState('With icon', _empty),
+        Brightness.dark,
+      ),
+      'text_with_icon_dark.png',
+    );
+  });
+
+  test('every story golden belongs to a golden state', () {
+    final expected = {
+      for (final story in catalogStories)
+        for (final state in story.states)
+          if (state.golden)
+            for (final brightness in Brightness.values)
+              storyGoldenFile(story, state, brightness),
+    };
+    final dir = Directory('test/goldens/stories/goldens');
+    final actual = {
+      if (dir.existsSync())
+        for (final file in dir.listSync().whereType<File>())
+          if (file.path.endsWith('.png')) file.uri.pathSegments.last,
+    };
+    final stale = actual.difference(expected);
+    expect(
+      stale,
+      isEmpty,
+      reason:
+          'Delete these from test/goldens/stories/goldens/ (no golden '
+          'state uses them): ${stale.join(', ')}',
+    );
+  });
+
+  test('a few states opt into goldens', () {
+    expect(
+      catalogStories.expand((s) => s.states).where((s) => s.golden),
+      hasLength(5),
+    );
   });
 }

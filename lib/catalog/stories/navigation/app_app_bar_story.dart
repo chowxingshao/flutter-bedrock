@@ -22,7 +22,7 @@ final appAppBarStory = WidgetStory(
         subtitle: l.itemsDescription,
         automaticallyImplyLeading: false,
       );
-    }),
+    }, golden: true),
     StoryState(
       'With actions',
       (context) => AppAppBar(

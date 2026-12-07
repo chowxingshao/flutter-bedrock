@@ -15,6 +15,6 @@ final appFieldLabelStory = WidgetStory(
         AppFieldLabel(name, focused: true),
         AppFieldLabel(name, hasError: true),
       ]);
-    }),
+    }, golden: true),
   ],
 );

@@ -23,7 +23,7 @@ final appConfirmDialogStory = WidgetStory(
         message: l.itemsDescription,
         destructive: true,
       );
-    }),
+    }, golden: true),
     StoryState('Opened', (context) {
       final l = AppLocalizations.of(context);
       return AppButton(

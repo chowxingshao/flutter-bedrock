@@ -23,6 +23,7 @@ final appIconWithContainerStory = WidgetStory(
             ),
         ],
       ),
+      golden: true,
     ),
     StoryState(
       'Sizes',

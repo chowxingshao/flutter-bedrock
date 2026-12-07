@@ -27,6 +27,7 @@ final appIconButtonStory = WidgetStory(
             onPressed: () {},
           ),
       ]),
+      golden: true,
     ),
     StoryState(
       'Tones',
