@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/app_theme.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
+import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/app_list_tile/app_list_tile.dart';
 import 'package:flutter_bedrock/shared/widgets/app_navigation/app_navigation.dart';
 import 'package:flutter_bedrock/shared/widgets/app_table/app_table.dart';
@@ -122,6 +126,50 @@ void main() {
     );
     await tester.tap(find.text('Second'));
     expect(selected, 1);
+  });
+  testWidgets('navigation drawer labels fit at large text', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.forBrightness(Brightness.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg + AppSpacing.sm,
+            ),
+            children: [
+              SizedBox(
+                height: 240,
+                child: AppNavigationDrawer(
+                  destinations: const [
+                    AppNavigationDestination(
+                      label: 'Items',
+                      icon: AppIcon(AppIcons.home),
+                    ),
+                    AppNavigationDestination(
+                      label: 'Settings',
+                      icon: AppIcon(AppIcons.settings),
+                    ),
+                  ],
+                  selectedIndex: 0,
+                  onSelected: (_) {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
   testWidgets('shared paginated table requests the next page', (tester) async {
     final source = _Rows();
