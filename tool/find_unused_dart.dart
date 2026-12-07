@@ -23,9 +23,6 @@ const _packageName = 'flutter_bedrock';
 /// app can actually run reaches back to one of these.
 const _roots = <String>{
   'lib/main.dart',
-  'lib/main_dev.dart',
-  'lib/main_staging.dart',
-  'lib/main_prod.dart',
   'lib/bootstrap.dart',
 };
 
