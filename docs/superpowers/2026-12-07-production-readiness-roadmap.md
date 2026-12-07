@@ -43,6 +43,7 @@ After the React gap work, the owner listed 15 features that most production Flut
 | 13 | Integration test on CI | Developer experience | Sub-project 2. The flows already exist. |
 | 14 | Whole-screen goldens | Developer experience | Sub-project 2 |
 | 15 | Commit-message lint on CI, pre-push hook | Developer experience | Sub-project 2 |
+| 16 | Component stories and catalog generation | Developer experience | Sub-project 8. Added by the owner on 2026-12-07 after React Bedrock's `pnpm gen component` (Plop writes a component, a test and a starter `.stories.tsx`). |
 
 ### Out of scope
 
@@ -50,7 +51,7 @@ Heavy state-sync frameworks, GraphQL, and web or desktop support. The template i
 
 ## Sub-projects
 
-Order matters. 1 comes first because it changes every build and run command, CI and the docs; anything built earlier would be rewritten. 2 comes next so that integration tests and screen goldens guard everything after it. 7 comes last because it surfaces what 1 and 5 add. 3-6 are independent of each other but are ordered core before opt-in.
+Order matters. 1 comes first because it changes every build and run command, CI and the docs; anything built earlier would be rewritten. 2 comes next so that integration tests and screen goldens guard everything after it. 7 comes after 1 and 5 because it surfaces what they add. 3-6 are independent of each other but are ordered core before opt-in. 8 is developer experience and independent of 3-7; it sits last only because it was added later, and the owner may move it earlier.
 
 ### 1. Native flavors (core)
 
@@ -139,6 +140,48 @@ Testers can install dev, staging and prod side by side, each with its own app id
 
 **Done when:** a test proves the production build cannot open it; secrets never appear in it; it uses shared widgets only.
 
+### 8. Component stories and catalog generation (developer experience)
+
+Generating a shared component also gives the developer a starter "story" to fill in with states, and the stories stay in step with `lib/shared/widgets`, as in React Bedrock's Storybook workflow.
+
+**Findings (2026-12-07):**
+
+- React Bedrock's `pnpm gen component <name> <ui|feedback|feature:<folder>>` runs Plop (`plopfile.js`) and writes three files from `plop/templates/component/`: the component, a test and a starter `.stories.tsx`. The developer then fills the story in with real states, as in `src/components/ui/button.stories.tsx`. Storybook 10 (`pnpm storybook`) renders them.
+- `dart run tool/generate.dart component <name>` writes only `lib/shared/widgets/<name>/<name>.dart`, from the single template `tool/templates/component/lib/shared/widgets/__name__/__name__.dart.tmpl`. It writes no test and no catalog entry, and edits no other file (`docs/generators.md`, "Component"). Its next-step text tells the developer to add the widget to `lib/catalog` and `docs/component-inventory.md` by hand (`generateComponent` in `tool/generate.dart`). `tool/verify_generators.dart` generates `component status_pill` and checks it compiles.
+- The native catalog (`flutter run --flavor dev -t lib/main_catalog.dart`, `docs/component-catalog.md`) is written by hand.
+  - `lib/catalog/catalog_examples.dart` (455 lines) is one `CatalogExamples` widget, with a `switch` over the ten `CatalogSection` values in `lib/catalog/catalog_registry.dart`. It is not a list of per-widget entries that a generator could append to.
+  - `lib/catalog/catalog_app.dart` already has root controls for theme mode, locale, radius, borders, density, text scale, RTL and reduced motion. It runs in an isolated Riverpod scope, with no GetIt, auth, Firebase or database.
+  - `test/catalog/catalog_test.dart` pumps `CatalogApp` and proves it boots without app services.
+- **Baseline gap:** `lib/shared/widgets` has 62 public widget classes. A name-only search finds 21 of them nowhere in `lib/catalog`: `AppAppBar`, `AppBottomNavigationBar`, `AppCardLeading`, `AppConfirmDialog`, `AppContentTransition`, `AppDialogLayout`, `AppDoubleBackToExit`, `AppFieldLabel`, `AppIconButton`, `AppIconWithContainer`, `AppListSkeleton`, `AppListView`, `AppModalBlur`, `AppPressable`, `AppRefreshableCenter`, `AppSearchAppBarBottom`, `AppSkeletonizerScope`, `AppStateView`, `AppUnsavedChangesGuard`, `LoadingOverlay` and `RoleGate`. Some of these appear only indirectly, inside other widgets: `AppScaffold` builds `AppAppBar`, and `AppButton` and `AppCard` use `AppPressable`. So the gap of widgets nobody can see on their own is smaller than 21; the guard work must measure it properly.
+- The catalog's own strings are localized: `lib/l10n/app_en.arb` already holds 30 `catalog*` keys, so catalog-only ARB keys already exist.
+- `// bedrock:anchor` markers exist only in `lib/app/router` (`routes`, `route-constants`, `route-policies`) and `lib/app/database/app_database.dart`. `tool/generator/wiring.dart` inserts code above them, and the `CLAUDE.md` anchor rule protects them. No anchor exists in `lib/catalog`.
+- Shared-widget goldens already exist (`test/goldens/shared_widgets_golden_test.dart`; on Windows, its two `AppEmptyState` cases fail on font rendering). Sub-project 2 adds whole-screen goldens.
+
+**Options to brainstorm (no decision made):**
+
+- **A. Widgetbook** ([`widgetbook`](https://pub.dev/packages/widgetbook), plus `widgetbook_annotation` and `widgetbook_generator`). `@UseCase` functions act as stories, and `build_runner` generates the catalog tree. It has knobs, addons (theme, locale, text scale, device frames) and an optional hosted Widgetbook Cloud for reviews. To investigate:
+  - whether it runs well as an Android/iOS app, or needs a web or desktop target, which conflicts with the Android/iOS-only rule in `CLAUDE.md`;
+  - its current versions, and whether they fit the deliberate version pins and Flutter 3.44.6;
+  - whether it would sit next to `lib/catalog` and `lib/main_catalog.dart` or replace them, and what happens to the root controls `catalog_app.dart` already has;
+  - whether it can use our themes, l10n and shared widgets cleanly;
+  - extending `tool/generate.dart` so that it writes a starter use-case file;
+  - its `build_runner` output, and the "generated code is committed" rule;
+  - what it costs to adopt and to maintain.
+- **B. Our own generator, no new dependency.** The component generator writes a catalog entry stub from a template under `tool/templates/component/`, with a default state and placeholders for loading, error and disabled states. A new `// bedrock:anchor catalog-entries` marker registers the stub. That needs `tool/generator/wiring.dart`, the `CLAUDE.md` anchor rule (which today names only `lib/app/router` and `app_database.dart`), and a catalog that can take appended entries instead of one `switch`. `verify_generators` checks the result.
+- **C. Hybrid.** Keep the native catalog and add Storybook-like features to it ourselves, built from shared widgets, plus the generator stubs from B. Theme, locale, text-scale, RTL, density and reduced-motion switches already exist at the catalog root. What is missing is per-story state: a knobs panel for a widget's own parameters, and named states per component.
+- **D. Anything else the brainstorm finds,** such as other catalog or story packages on pub.dev. Check each one's maintenance status and whether it supports Android/iOS.
+
+**Open design questions:**
+
+- **Guard:** should a check fail when a widget in `lib/shared/widgets` has no story or catalog entry, with an escape hatch for widgets that intentionally have none? Measure today's gap properly as its baseline (the name-only count above is 21 of 62).
+- **Goldens:** should stories also drive golden tests? This links to sub-project 2's whole-screen goldens and the existing shared-widget goldens.
+- **Strings:** how do generated stories get localized strings? Today the catalog adds its own `catalog*` ARB keys in en, ms and zh. Should generated stories follow that, or avoid new keys?
+- **Existing entries:** what happens to the hand-written ones in `catalog_examples.dart`: migrate them, keep them, or delete them?
+- **Tests:** should the component generator also write a widget test, as React's does? Today it writes none.
+- **Shape:** what structure lets the catalog take generated entries, instead of one `switch` that only a human edits?
+
+**Done when (to be firmed up in the spec):** generating a component produces a registered story or catalog entry that compiles and passes its test; `verify_generators` covers it; any guard runs in CI and the tree passes it; `docs/generators.md` and `docs/component-catalog.md` explain the workflow.
+
 ## Constraints every sub-project must respect
 
 From `CLAUDE.md` (re-read it before starting):
@@ -164,6 +207,7 @@ From `CLAUDE.md` (re-read it before starting):
 | 5 | Opt-in product services | Not started | | | |
 | 6 | Opt-in security | Not started | | | |
 | 7 | Debug drawer | Not started | | | |
+| 8 | Component stories and catalog generation | Not started | | | |
 
 ### Carry-forward notes
 
