@@ -1,13 +1,13 @@
 # Flutter Bedrock: production-readiness roadmap
 
-Created 2026-12-07. Status: **sub-project 1, native flavors, done and merged (PR #8, 2026-12-07). Next: sub-project 2, test and CI hardening.**
+Created 2026-12-07. Status: **sub-project 1, native flavors, done and merged (PR #8, 2026-12-07). Next: sub-project 2, test and CI hardening, then sub-project 8.**
 
 This is the continuity document. It replaces [the React gap roadmap](2026-12-01-react-gap-roadmap.md), whose sub-projects 1-7 are all done and merged; read that file only for history and its carry-forward notes. Numbering restarts at 1 here. Each sub-project below gets its own brainstorm, spec, plan and implementation cycle. When one finishes, update the [Status log](#status-log) and the carry-forward notes before starting the next.
 
 ## How to resume
 
 1. Read this file, then `CLAUDE.md` and the Status log.
-2. Pick the first sub-project not marked Done. Run the brainstorming skill for it only; do not mix sub-projects.
+2. Pick the first sub-project not marked Done, in the run order under [Sub-projects](#sub-projects) (1, 2, 8, 3, 4, 5, 6, 7), not by number. Run the brainstorming skill for it only; do not mix sub-projects.
 3. Specs go to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, plans to `docs/superpowers/plans/`.
 4. Before finishing a sub-project, follow "Constraints every sub-project must respect" and fill in its Status log entry.
 
@@ -51,7 +51,13 @@ Heavy state-sync frameworks, GraphQL, and web or desktop support. The template i
 
 ## Sub-projects
 
-Order matters. 1 comes first because it changes every build and run command, CI and the docs; anything built earlier would be rewritten. 2 comes next so that integration tests and screen goldens guard everything after it. 7 comes after 1 and 5 because it surfaces what they add. 3-6 are independent of each other but are ordered core before opt-in. 8 is developer experience and independent of 3-7; it sits last only because it was added later, and the owner may move it earlier.
+Order matters. **Run order: 1, 2, 8, 3, 4, 5, 6, 7.** Numbers are identifiers and do not change; follow the run order, not the numbers.
+
+- 1 comes first because it changes every build and run command, CI and the docs; anything built earlier would be rewritten.
+- 2 comes next so that integration tests and screen goldens guard everything after it.
+- 8 comes third (moved by the owner on 2026-12-07; it was last only because it was added later). After 2, because its open question of stories driving goldens should reuse the golden setup 2 settles for Linux CI, its guard joins the CI pipeline 2 reworks, and 2's flows and goldens catch regressions from the catalog rework. Before 3-7, because they add UI (force-update, maintenance and update-prompt screens, the version line, the privacy overlay, the debug drawer): any shared widget they add then gets a generated story and must pass the guard, instead of growing the catalog gap.
+- 3-6 are independent of each other but are ordered core before opt-in.
+- 7 comes after 1 and 5 because it surfaces what they add.
 
 ### 1. Native flavors (core)
 
@@ -141,6 +147,8 @@ Testers can install dev, staging and prod side by side, each with its own app id
 **Done when:** a test proves the production build cannot open it; secrets never appear in it; it uses shared widgets only.
 
 ### 8. Component stories and catalog generation (developer experience)
+
+Runs third, after 2 and before 3 (see the run order above).
 
 Generating a shared component also gives the developer a starter "story" to fill in with states, and the stories stay in step with `lib/shared/widgets`, as in React Bedrock's Storybook workflow.
 
