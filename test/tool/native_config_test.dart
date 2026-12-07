@@ -115,5 +115,14 @@ void main() {
         '0 matches (expected 2)',
       );
     });
+
+    test('count 0 passes with no match and fails on a match', () {
+      final absent = check(r'v=(\w+)', count: 0);
+      expect(run(absent, 'nothing').failures, isEmpty);
+      expect(
+        run(absent, 'v=a').failures.single.actual,
+        '1 matches (expected 0)',
+      );
+    });
   });
 }

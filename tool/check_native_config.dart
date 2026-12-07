@@ -36,8 +36,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// One assertion: a labelled regex applied to one file, whose first capture
-/// group must equal [expected].
+/// One assertion: a labelled regex applied to one file. Unless [allowed] is
+/// set, capture group 1 of every match must equal [expected]; with [allowed],
+/// it must be one of those values. With [count], the match total must equal
+/// it, and a count of 0 passes when nothing matches.
 class NativeCheck {
   const NativeCheck({
     required this.file,
@@ -329,6 +331,7 @@ NativeReport evaluateNativeChecks(
       );
       continue;
     }
+    if (matches.isEmpty && count != null) continue;
     if (matches.isEmpty) {
       if (check.optional) continue;
       failures.add(NativeFailure(check, null, 0));
