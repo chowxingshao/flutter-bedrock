@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bedrock/catalog/catalog_examples.dart';
 import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_bedrock/catalog/catalog_showcases.dart';
 import 'package:flutter_bedrock/catalog/stories/story_registry.dart';
@@ -55,14 +54,6 @@ class CatalogFamilyPage extends StatelessWidget {
                 title: showcase.name,
                 onTap: () => _open(context, ShowcasePage(showcase: showcase)),
               ),
-          // Temporary: removed in Task 7, once every example is a story.
-          AppListTile(
-            title: 'Legacy examples',
-            onTap: () => _open(
-              context,
-              CatalogExamples(section: section, title: title),
-            ),
-          ),
         ],
       ),
     );

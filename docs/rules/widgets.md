@@ -99,3 +99,28 @@ return Skeletonizer(enabled: loading, child: AppListTile(title: item.name));
 ```
 
 **Convention:** checked in review.
+
+## Every shared widget has a story
+
+Each public widget in `lib/shared/widgets` has a story in the catalog (`lib/catalog/stories/`), is listed in a related story's `covers`, or is exempt with a reason. `dart run tool/generate.dart component` writes and registers the story for you.
+
+Incorrect:
+
+```dart
+// lib/shared/widgets/app_status_pill/app_status_pill.dart, with no story.
+class AppStatusPill extends StatelessWidget { ... }
+```
+
+Correct:
+
+```dart
+// lib/catalog/stories/surfaces/app_status_pill_story.dart, registered in
+// lib/catalog/stories/story_registry.dart.
+final appStatusPillStory = WidgetStory(
+  type: AppStatusPill,
+  family: CatalogSection.surfaces,
+  states: [StoryState('Default', (context) => const AppStatusPill())],
+);
+```
+
+**Enforced by:** `test/catalog/story_coverage_test.dart` (case `every shared widget has a story`)

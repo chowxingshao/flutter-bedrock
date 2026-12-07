@@ -309,9 +309,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get catalogReducedMotion => 'Kurangkan gerakan';
 
   @override
-  String get catalogDisabled => 'Dilumpuhkan';
-
-  @override
   String get catalogLoading => 'Memuatkan';
 
   @override
