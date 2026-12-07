@@ -88,6 +88,10 @@ Files in `test/goldens/screens/`, images in `test/goldens/screens/goldens/`, nam
 
 Each row is captured in light, dark, text scale 2.0 (light), Malay (light) and Chinese (light): 40 images. The FlutterTest font draws every glyph as a box, so the locale variants catch length and overflow, not translation mistakes.
 
+### Smoke test on every OS (added during planning, 2026-12-07)
+
+`test/goldens/screens/screen_cases_test.dart` pumps the same 40 cases without comparing images and is not tagged `golden`, so it runs on Windows too. It checks each case reaches its screen and raises no framework error (overflow included). Without it, nothing would exercise the screen cases locally, since the goldens skip off Linux. The cases live in `test/goldens/screens/screen_cases.dart`, shared by both tests; golden test files are named `*_golden_test.dart`, and a guard test (`test/tool/golden_gate_test.dart`) fails when one lacks the tag or the skip.
+
 ### Cleanup
 
 Delete `test/screenshots/screenshot_util.dart`. Nothing imports it, its comments describe another project (a looping dashboard Lottie, a `CLAUDE.md` note about apostrophes that does not exist here), and `pumpScreenGolden` replaces it.
