@@ -17,6 +17,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Actions'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Legacy examples'));
+    await tester.pumpAndSettle();
     expect(find.byType(FilledButton), findsWidgets);
     expect(tester.takeException(), isNull);
   });

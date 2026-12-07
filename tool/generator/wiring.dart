@@ -16,6 +16,8 @@ const appDatabaseFile = 'lib/app/database/app_database.dart';
 const databaseTablesAnchor = '// bedrock:anchor database-tables';
 const databaseDaosAnchor = '// bedrock:anchor database-daos';
 const migrationStepsAnchor = '// bedrock:anchor migration-steps';
+const storyRegistryFile = 'lib/catalog/stories/story_registry.dart';
+const catalogStoriesAnchor = '// bedrock:anchor catalog-stories';
 
 /// Every anchored file and the markers it must contain exactly once.
 const Map<String, List<String>> anchors = {
@@ -27,6 +29,7 @@ const Map<String, List<String>> anchors = {
     databaseDaosAnchor,
     migrationStepsAnchor,
   ],
+  storyRegistryFile: [catalogStoriesAnchor],
 };
 
 /// Inserts [snippet] on the lines directly above the single [anchor] line,
