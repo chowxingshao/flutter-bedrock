@@ -180,6 +180,19 @@ It already renames `com.example.flutterbedrock` everywhere, so the suffixes foll
 - **CI on the PR:** Build Android (all four builds), Build iOS (unsigned prod build and native tests on `dev`), guards, Analyze & test, Generators.
 - **Not runnable here, reported as such:** a signed iOS build, and any iOS simulator or device run (no macOS). The iOS configuration is covered by the static checks and the CI iOS job only.
 
+## Amendments made while planning (2026-12-07)
+
+Found while reading the code for the [plan](../plans/2026-12-07-native-flavors.md). They change details, not the decisions above.
+
+1. **iOS icon names are literal per configuration.** `flutter_launcher_icons` 0.14 rewrites `ASSETCATALOG_COMPILER_APPICON_NAME` in every configuration whose base xcconfig name contains `-<flavor>` (`changeIosLauncherIcon`), so a `$(APP_ICON)` variable would be overwritten on every icon run. `project.pbxproj` therefore carries `AppIcon-dev`, `AppIcon-staging` or `AppIcon-prod` per Runner configuration, and the xcconfig files have no `APP_ICON`. `check_native_config` checks each configuration against the contract's `appIcon`.
+2. **Project-level configurations come first.** The same tool function never resets its "current configuration" between blocks, so it also rewrites `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` in a project-level configuration that follows a Runner one. The new configuration ids are prefixed so project-level blocks sort before RunnerTests and Runner blocks, and `check_native_config` asserts that setting stays `YES`.
+3. **RunnerTests keeps `com.example.flutterbedrock.RunnerTests`** and no base xcconfig. A test bundle is never installed next to another flavor, and leaving it alone keeps the known-good test configuration unchanged.
+4. **Android adaptive icons get their own foreground images.** The repo has no adaptive icon today; the icon configs generate one, and its mask crops the corners, where the ribbon sits. `app-logo-dev-foreground.png` and `app-logo-stg-foreground.png` carry the ribbon inside the adaptive safe zone; prod keeps `app-logo.png`.
+5. **`setup_project` display names are restricted** to letters and digits of any script, spaces, `.` and `-`, because the name is now written unescaped into Gradle `resValue`, the xcconfig files and the contract.
+6. **`check_native_config` gains two check options**: `allowed` (every match must be one of a set) and `count` (exact number of matches), and an unmatched optional capture group reads as an empty string (used for prod's absent `applicationIdSuffix`).
+7. **Release readiness** looks for Firebase files at the prod flavor's paths: `android/app/src/prod/google-services.json` and `ios/config/prod/GoogleService-Info.plist`.
+8. **CI keeps its pull-request/push split**: pull requests build the dev debug APK and the staging release APK; pushes to `main` build the prod release AAB and APK; the catalog builds on both.
+
 ## Done when
 
 `flutter analyze`, the tests and every guard pass; the three flavors install side by side on the Android emulator with distinct names, icons and deep links; the integration flows pass with `--flavor dev`; CI passes Build Android and Build iOS on the PR; `check_native_config` enforces every per-flavor value; `docs/deployment.md` describes the new commands.
