@@ -26,14 +26,16 @@ class _MockSecureStorage extends Mock implements SecureStorage {}
 /// the in-memory mock backend (Desk lamp, Notebook, Travel mug) unless
 /// [items] is given. The session starts signed out unless [session] is given
 /// (for example one already authenticated).
+/// [preferences] seeds the stored preferences the app reads at startup (theme mode, locale).
 Future<GoRouter> pumpRouter(
   WidgetTester tester,
   String location, {
   ItemRepository? items,
   bool authEnabled = false,
   SessionManager? session,
+  Map<String, Object> preferences = const {},
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(preferences);
   final store = await KeyValueStore.create();
   final dio = Dio(BaseOptions(baseUrl: 'https://mock.bedrock.invalid'))
     ..httpClientAdapter = MockDioAdapter(MockBackend());

@@ -1,0 +1,6 @@
+# Test runner configuration (package:test, read by flutter test).
+tags:
+  # Pixel goldens. Compared on Linux CI only; elsewhere they skip
+  # (goldenSkipReason in test/goldens/golden_harness.dart).
+  # Run only them with: flutter test --tags golden
+  golden: {}

@@ -3,6 +3,16 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-07 08:55 — Test and CI hardening
+
+- Added: CI runs the five integration flows on an Android API 35 emulator on every pull request and push to `main` (`integration` job; logcat artifact on failure).
+- Added: 40 whole-screen goldens (eight screens or states, light, dark, text scale 2, Malay and Chinese) through the real app and router (`test/goldens/screens/`), plus a smoke test that pumps the same cases on every OS.
+- Added: the `commits` CI job (`tool/check_commits.dart`) fails a pull request with a commit that is not a Conventional Commit, including `fixup!`, `squash!` and `amend!` commits.
+- Added: a `pre-push` hook that runs `flutter test` when the pushed commits change code. Existing installs get it on the next pull.
+- Added: the `update-goldens` workflow regenerates goldens on Linux (pull request label `update-goldens`, or run manually).
+- Changed: golden tests run on Linux only and skip elsewhere, so `flutter test` on Windows is green; they are tagged `golden` (`dart_test.yaml`).
+- Removed: the unused `test/screenshots/screenshot_util.dart`.
+
 ## 2026-12-07 04:39 — Native flavors
 
 - Added: native `dev`, `staging` and `prod` flavors on Android (`productFlavors`) and iOS (a scheme and three configurations per flavor), so all three install side by side. Each has its own id (`.dev`, `.stg`, none), name, ribbon icon (`flutter_launcher_icons-<flavor>.yaml`), deep link scheme and host, and Firebase slots (`android/app/src/<flavor>/google-services.json`, `ios/config/<flavor>/GoogleService-Info.plist`). The staging APK is now a PR artifact. The prod launcher icon is now the placeholder dark-square icon from `assets/logo/app-logo.png` instead of the stock Flutter logo, because the icons are regenerated from the config.

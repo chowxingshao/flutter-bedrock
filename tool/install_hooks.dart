@@ -51,8 +51,9 @@ int installHooks(
     return 1;
   }
   o.writeln(
-    'Git hooks installed: pre-commit (format, analyze, guards) and '
-    'commit-msg (Conventional Commits). See docs/contributing.md.',
+    'Git hooks installed: pre-commit (format, analyze, guards), '
+    'commit-msg (Conventional Commits) and pre-push (flutter test). '
+    'See docs/contributing.md.',
   );
   return 0;
 }
