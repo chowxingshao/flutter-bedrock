@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('mobile CRUD validation appearance and locale', (tester) async {
     await launch(tester);
-    expect(find.text('Desk lamp'), findsOneWidget);
+    expect(find.text('Desk lamp (proof)'), findsOneWidget);
     await tap(tester, find.text('New item'));
     await tap(tester, find.text('Save'));
     expect(
