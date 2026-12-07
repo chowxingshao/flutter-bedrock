@@ -16,9 +16,9 @@ The hooks assume the pinned toolchain. On an older local Flutter, `dart analyze 
 
 | Hook | Runs |
 | --- | --- |
-| `pre-commit` | Only when code is staged (`lib/`, `test/`, `tool/`, `packages/`, `android/`, `ios/`, `integration_test/`, `test_driver/`, `pubspec.yaml`, `analysis_options.yaml`, `l10n.yaml`, `*.arb`; a commit that only deletes such files counts). Runs `dart format --set-exit-if-changed` on the staged Dart files, then `dart analyze --fatal-infos --fatal-warnings`, then `check_architecture`, `check_native_config`, `check_design_tokens`, `check_material_icons`. Docs-only commits skip it. |
+| `pre-commit` | Only when code is staged (`lib/`, `test/`, `tool/`, `packages/`, `android/`, `ios/`, `integration_test/`, `test_driver/`, `assets/`, `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `l10n.yaml`, `dart_test.yaml`, `build.yaml`, `*.arb`; a commit that only deletes such files counts). Runs `dart format --set-exit-if-changed` on the staged Dart files, then `dart analyze --fatal-infos --fatal-warnings`, then `check_architecture`, `check_native_config`, `check_design_tokens`, `check_material_icons`. Docs-only commits skip it. |
 | `commit-msg` | Rejects a first line that is not a Conventional Commit. Git's own `Merge …`, `Revert "…"`, `fixup!`, `squash!` and `amend!` messages pass. |
-| `pre-push` | Only when the pushed commits change code (same paths as `pre-commit`; a branch deletion or a docs-only push skips it). Runs `flutter test --no-pub`. A new branch is compared from its merge-base with `origin/main`; if that cannot be found, the tests run. |
+| `pre-push` | Only when the pushed commits change code (same paths as `pre-commit`, renames counted as a delete plus an add; a branch deletion or a docs-only push skips it). Runs `flutter test --no-pub` on the working tree as it is, so uncommitted edits affect the result. A new branch is compared from its merge-base with `origin/main`; if that cannot be found, the tests run. |
 
 The hooks live in `.githooks/` and run `tool/hooks.dart`; `install_hooks` points `core.hooksPath` at them, so updates (such as the new `pre-push`) arrive with `git pull`. Skip them once with `git commit --no-verify` or `git push --no-verify`, or set `BEDROCK_SKIP_HOOKS=1`. CI re-runs every check, so skipping a hook never lets a violation merge. CI's `commits` job checks every commit in a pull request and is stricter than the hook: `fixup!`, `squash!` and `amend!` commits fail too, because pull requests merge with a merge commit and every commit lands on `main`. Squash them before review (`git rebase -i --autosquash <base>`). The format check reads the file on disk, so a partially staged file is checked as it is in the working tree.
 
@@ -26,7 +26,7 @@ The hooks live in `.githooks/` and run `tool/hooks.dart`; `install_hooks` points
 
 - Follow the [rulebook](README.md#rules); each rule names the check that enforces it.
 - Run what CI runs: see [Running every CI check locally](ci-cd.md#running-every-ci-check-locally).
-- Add a `CHANGELOG.md` entry dated in Kuala Lumpur time (`## YYYY-MM-DD — Title`). CI fails a pull request that does not touch `CHANGELOG.md`.
+- Add a `CHANGELOG.md` entry dated in Kuala Lumpur time (`## YYYY-MM-DD HH:MM — Title`). CI fails a pull request that does not touch `CHANGELOG.md`.
 - After changing ARB files run `flutter gen-l10n`. After changing `@freezed`/`@JsonSerializable`/`@riverpod`/Drift sources run `dart run build_runner build --delete-conflicting-outputs`. Commit the generated output.
 - After changing `tool/generate.dart` or `tool/templates/`, run `dart run tool/verify_generators.dart`.
 - After an intended visual change, regenerate the goldens on Linux: add the `update-goldens` label to the pull request and commit the images from its artifact ([testing](testing.md#goldens)).

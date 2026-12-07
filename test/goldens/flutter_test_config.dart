@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Share of pixels allowed to differ (0.5 %). It absorbs anti-aliasing and
-/// SDK differences between Windows/macOS/Linux and the local vs CI Flutter.
+/// Share of pixels allowed to differ (0.5 %). Goldens are compared on Linux
+/// only; this absorbs anti-aliasing and Flutter-version differences between
+/// local Linux and CI.
 /// Do not raise it to make a failure pass. Regenerate instead
 /// (docs/testing.md).
 const goldenTolerance = 0.005;
@@ -23,7 +24,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
 /// A [LocalFileComparator] that passes when at most [goldenTolerance] of the
 /// pixels differ. Beyond that it fails and writes the usual failure images to
-/// test/goldens/failures/.
+/// a `failures/` folder next to the golden test file.
 class TolerantGoldenComparator extends LocalFileComparator {
   TolerantGoldenComparator(super.testFile);
 

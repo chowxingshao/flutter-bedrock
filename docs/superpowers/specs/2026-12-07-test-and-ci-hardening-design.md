@@ -110,7 +110,7 @@ The images must come from Linux. The first set comes from adding the `update-gol
   - A deletion (all-zero local SHA) contributes nothing.
   - For an existing remote branch the range is `<remote sha>..<local sha>`. For a new remote branch (all-zero remote SHA) the range starts at `git merge-base <local sha> origin/main`. If that cannot be resolved, the hook runs the tests instead of guessing.
   - When every changed path in every range fails `isCodePath` (the pre-commit definition), the hook exits 0 without running anything.
-  - Otherwise it runs `flutter test --no-pub` with inherited stdio. On failure it prints the reproduce command and the bypasses (`git push --no-verify`, `BEDROCK_SKIP_HOOKS=1`) and exits 1.
+  - Otherwise it runs `flutter test --no-pub` with the child's stdout and stderr piped through. (Amended during implementation, 2026-12-07: inherited stdio made flutter.bat exit 255 on Windows after the hook had read stdin, so the hook closes the child's stdin and pipes its stdout and stderr through.) On failure it prints the reproduce command and the bypasses (`git push --no-verify`, `BEDROCK_SKIP_HOOKS=1`) and exits 1.
 - Parsing stdin, building ranges and deciding whether to run are pure functions with unit tests in `test/tool/`. Only the `git` and `flutter` calls do I/O.
 - `tool/install_hooks.dart` keeps using `core.hooksPath`, so the new shim is active for everyone who has installed the hooks, after their next pull. Only its success message changes, to name pre-push.
 
