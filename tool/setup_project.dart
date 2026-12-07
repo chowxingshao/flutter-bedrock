@@ -10,6 +10,52 @@ class ProjectEdit {
   final String? destination;
 }
 
+/// The display name and deep-link scheme of each flavor after a rename to
+/// [displayName] with the base [scheme].
+Map<String, ({String displayName, String scheme})> flavorIdentity({
+  required String displayName,
+  required String scheme,
+}) => {
+  'dev': (displayName: '$displayName Dev', scheme: '${scheme}dev'),
+  'staging': (displayName: '$displayName Stg', scheme: '${scheme}stg'),
+  'prod': (displayName: displayName, scheme: scheme),
+};
+
+/// [text] with [flavor]'s Gradle block set to [identity].
+String _rewriteGradleFlavor(
+  String text,
+  String flavor,
+  ({String displayName, String scheme}) identity,
+) => text.replaceFirstMapped(
+  RegExp('(create\\("${RegExp.escape(flavor)}"\\)\\s*\\{)([^}]*)(\\})'),
+  (block) {
+    final body = block[2]!
+        .replaceFirstMapped(
+          RegExp(r'(resValue\("string",\s*"app_name",\s*")[^"]*(")'),
+          (m) => '${m[1]}${identity.displayName}${m[2]}',
+        )
+        .replaceFirstMapped(
+          RegExp(r'(manifestPlaceholders\["deepLinkScheme"\]\s*=\s*")[^"]*(")'),
+          (m) => '${m[1]}${identity.scheme}${m[2]}',
+        );
+    return '${block[1]}$body${block[3]}';
+  },
+);
+
+/// [text] (one flavor's xcconfig) with its name and scheme set to [identity].
+String _rewriteXcconfig(
+  String text,
+  ({String displayName, String scheme}) identity,
+) => text
+    .replaceFirst(
+      RegExp(r'^APP_DISPLAY_NAME[ \t]*=[^\r\n]*', multiLine: true),
+      'APP_DISPLAY_NAME = ${identity.displayName}',
+    )
+    .replaceFirst(
+      RegExp(r'^DEEP_LINK_SCHEME[ \t]*=[^\r\n]*', multiLine: true),
+      'DEEP_LINK_SCHEME = ${identity.scheme}',
+    );
+
 List<ProjectEdit> planProjectRename(
   Directory root, {
   required String name,
@@ -32,8 +78,17 @@ List<ProjectEdit> planProjectRename(
       'Use reverse-domain identifiers with at least three segments.',
     );
   }
-  if (displayName.trim().isEmpty || displayName.contains(RegExp(r'[\r\n]'))) {
-    throw const FormatException('Display name must be a single nonempty line.');
+  // The name is written unescaped into Gradle resValue, the xcconfig files
+  // and native_contract.json, so it is limited to letters and digits (any
+  // script), spaces, `.` and `-`.
+  if (!RegExp(
+    r'^[\p{L}\p{N}][\p{L}\p{N} .\-]*$',
+    unicode: true,
+  ).hasMatch(displayName)) {
+    throw const FormatException(
+      'Display name may use letters, digits, spaces, "." and "-", and must '
+      'start with a letter or digit.',
+    );
   }
   final pubspec = File('${root.path}/pubspec.yaml');
   final original = RegExp(
@@ -55,18 +110,14 @@ List<ProjectEdit> planProjectRename(
     '.symlinks',
     'Pods',
   };
-  final contractFile = File('${root.path}/tool/native_contract.json');
-  String? oldScheme;
-  if (contractFile.existsSync()) {
-    final contract =
-        jsonDecode(contractFile.readAsStringSync()) as Map<String, dynamic>;
-    final deepLinks = contract['deepLinks'];
-    if (deepLinks is Map<String, dynamic>) {
-      oldScheme = deepLinks['scheme'] as String?;
-    }
-  }
-  // URL schemes allow letters, digits, `+`, `-` and `.`, not `_`.
-  final newScheme = name.replaceAll('_', '');
+  final newScheme = newSchemeOf(name);
+  final identities = flavorIdentity(
+    displayName: displayName,
+    scheme: newScheme,
+  );
+  final xcconfigFlavor = RegExp(
+    r'^ios/Flutter/(?:Debug|Release|Profile)-(\w+)\.xcconfig$',
+  );
   void visit(Directory dir) {
     for (final entity in dir.listSync(followLinks: false)) {
       final relative = entity.path
@@ -90,6 +141,7 @@ List<ProjectEdit> planProjectRename(
           relative.endsWith('.arb') ||
           relative.endsWith('.plist') ||
           relative.endsWith('.pbxproj') ||
+          relative.endsWith('.xcconfig') ||
           relative.endsWith('.kt') ||
           relative.endsWith('.kts') ||
           relative.endsWith('.xml') ||
@@ -113,21 +165,6 @@ List<ProjectEdit> planProjectRename(
           const HtmlEscape(HtmlEscapeMode.attribute).convert(displayName),
         );
       }
-      // Before the generic `<string>$original</string>` rewrite below: when
-      // the old scheme equals the old package name (a second rename), that
-      // rewrite would otherwise turn the scheme into the new package name,
-      // `_` included. Only the CFBundleURLSchemes entry is the scheme.
-      if (relative == 'ios/Runner/Info.plist' &&
-          oldScheme != null &&
-          oldScheme != newScheme) {
-        after = after.replaceAllMapped(
-          RegExp(
-            r'(<key>CFBundleURLSchemes</key>\s*<array>(?:\s*<string>[^<]*</string>)*?\s*)'
-            '<string>${RegExp.escape(oldScheme)}</string>',
-          ),
-          (match) => '${match[1]}<string>$newScheme</string>',
-        );
-      }
       if (relative.startsWith('ios/')) {
         after = after
             .replaceAll('com.example.flutterbedrock', iosId)
@@ -142,18 +179,29 @@ List<ProjectEdit> planProjectRename(
         map['appTitle'] = displayName;
         after = '${const JsonEncoder.withIndent('  ').convert(map)}\n';
       }
-      if (oldScheme != null && oldScheme != newScheme) {
-        if (relative == 'android/app/src/main/AndroidManifest.xml') {
-          after = after.replaceAll(
-            'android:scheme="$oldScheme"',
-            'android:scheme="$newScheme"',
-          );
+      if (relative == 'android/app/build.gradle.kts') {
+        for (final MapEntry(key: flavor, value: identity)
+            in identities.entries) {
+          after = _rewriteGradleFlavor(after, flavor, identity);
         }
-        if (relative == 'tool/native_contract.json') {
-          after = after.replaceAll(
-            '"scheme": "$oldScheme"',
-            '"scheme": "$newScheme"',
-          );
+      }
+      final xcFlavor = xcconfigFlavor.firstMatch(relative)?.group(1);
+      if (xcFlavor != null && identities[xcFlavor] != null) {
+        after = _rewriteXcconfig(after, identities[xcFlavor]!);
+      }
+      if (relative == 'tool/native_contract.json') {
+        final contract = jsonDecode(after) as Map<String, dynamic>;
+        final flavors = contract['flavors'];
+        if (flavors is Map<String, dynamic>) {
+          for (final MapEntry(key: flavor, value: identity)
+              in identities.entries) {
+            final entry = flavors[flavor];
+            if (entry is Map<String, dynamic>) {
+              entry['displayName'] = identity.displayName;
+              entry['deepLinkScheme'] = identity.scheme;
+            }
+          }
+          after = '${const JsonEncoder.withIndent('  ').convert(contract)}\n';
         }
       }
       String? destination;
@@ -215,15 +263,21 @@ void main(List<String> args) {
     }
   }
   stdout.writeln(
-    'Renamed. Run pub get, fix import ordering, regenerate localization/code, replace launcher icons, then analyze and test.',
+    'Renamed. Run pub get, fix import ordering, regenerate localization/code, replace assets/logo/app-logo*.png and run dart run flutter_launcher_icons, then analyze and test.',
   );
   stdout.writeln(
-    'Deep links now use the scheme ${value('name').replaceAll('_', '')}://app/…; set '
-    'deepLinks.httpsHost in tool/native_contract.json and the Android '
-    'manifest to your domain (docs/deep-links.md).',
+    'Deep links now use the schemes ${newSchemeOf(value('name'))}dev://, '
+    '${newSchemeOf(value('name'))}stg:// and ${newSchemeOf(value('name'))}://; '
+    "set each flavor's linkHost in tool/native_contract.json, "
+    'android/app/build.gradle.kts and ios/Flutter/*-<flavor>.xcconfig '
+    '(docs/deep-links.md).',
   );
   stdout.writeln(
     'Install the git hooks: dart run tool/install_hooks.dart '
     '(docs/contributing.md).',
   );
 }
+
+/// The base deep-link scheme for a package [name]. URL schemes allow
+/// letters, digits, `+`, `-` and `.`, not `_`.
+String newSchemeOf(String name) => name.replaceAll('_', '');
