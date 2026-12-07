@@ -27,7 +27,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
 flutter analyze
 flutter test
-flutter run -t lib/main_dev.dart
+flutter run
 ```
 
 No backend or Firebase setup is required. Commit your starting point before customization.
@@ -51,7 +51,7 @@ flutter analyze
 flutter test
 ```
 
-Replace `assets/logo/app-logo.png` and run `dart run flutter_launcher_icons`. Review native permission descriptions, launch assets, signing/team settings, and README. Rename in its own commit if keeping upstream history.
+Replace `assets/logo/app-logo.png` and the ribbon images, then run `dart run flutter_launcher_icons` (it regenerates every flavor). Review native permission descriptions, launch assets, signing/team settings, and README. Rename in its own commit if keeping upstream history.
 
 ## 4. Brand it once
 
@@ -98,7 +98,7 @@ Replace example IDs and launcher assets. Configure Android signing and iOS bundl
 ```sh
 dart run tool/doctor.dart
 dart run tool/check_release_readiness.dart
-flutter build apk --debug -t lib/main_dev.dart
+flutter build apk --debug --flavor dev
 ```
 
 On macOS also compile/run iOS. Unsigned simulator checks do not validate distribution signing. Read the release guide before creating a release tag.

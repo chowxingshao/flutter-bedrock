@@ -258,29 +258,42 @@ jobs:
           } > android/key.properties
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      # Flavors are Dart entrypoints, never Gradle product flavors — there is
-      # no --flavor to pass (docs/deployment.md).
-      - name: Build debug APK
+      # Native flavors (docs/deployment.md#flavors): every build names its
+      # --flavor. PRs build what QA installs side by side; main builds prod.
+      - name: Build dev debug APK
         if: github.event_name == 'pull_request'
-        run: flutter build apk --debug -t lib/main_dev.dart
+        run: flutter build apk --debug --flavor dev
 
-      - name: Build release AAB + APK
+      - name: Build staging release APK
+        if: github.event_name == 'pull_request'
+        run: flutter build apk --release --flavor staging
+
+      - name: Build prod release AAB + APK
         if: github.event_name != 'pull_request'
         run: |
-          flutter build appbundle --release -t lib/main_prod.dart
-          flutter build apk --release -t lib/main_prod.dart
+          flutter build appbundle --release --flavor prod
+          flutter build apk --release --flavor prod
 
       # always(): the credentials must go even when a build step failed.
       - name: Remove signing material
         if: always()
         run: rm -f android/key.properties android/app/upload-keystore.jks
 
-      - name: Upload debug APK
+      - name: Upload dev debug APK
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: android-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: android-dev-debug-apk
+          path: build/app/outputs/flutter-apk/app-dev-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload staging APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: android-staging-apk-${{ steps.signing.outputs.signed == 'true' && 'signed' || 'debug-signed' }}
+          path: build/app/outputs/flutter-apk/app-staging-release.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -292,19 +305,20 @@ jobs:
           # cannot be mistaken for a publishable one once downloaded.
           name: android-release-${{ steps.signing.outputs.signed == 'true' && 'signed' || 'debug-signed-UNRELEASABLE' }}
           path: |
-            build/app/outputs/bundle/release/app-release.aab
-            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/prodRelease/app-prod-release.aab
+            build/app/outputs/flutter-apk/app-prod-release.apk
           if-no-files-found: error
           retention-days: 14
 
+      # The catalog rides on the dev flavor (it replaces the dev install).
       - name: Build native component catalog
-        run: flutter build apk --debug -t lib/main_catalog.dart
+        run: flutter build apk --debug --flavor dev -t lib/main_catalog.dart
 
       - name: Upload component catalog APK
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: android-component-catalog-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-dev-debug.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -334,18 +348,25 @@ jobs:
       # Unsigned: proves the Swift target, the bridging header, every plugin's
       # pod and the deployment-target floor all compile. No secrets involved.
       - name: Build (unsigned)
-        run: flutter build ios --release --no-codesign -t lib/main_prod.dart
+        run: flutter build ios --release --no-codesign --flavor prod
 
-      # Runner.xcscheme is shared and its TestAction includes RunnerTests, so
-      # this runs the native test target — a second, independent check that the
-      # Xcode project itself is coherent.
+      # Flutter migrates a scheme for Swift Package Manager only for the flavor
+      # it builds, so the build above migrated prod and left dev untouched, and
+      # Generated.xcconfig still says FLAVOR=prod. A config-only dev build
+      # migrates the dev scheme and rewrites Generated.xcconfig for dev.
+      - name: Prepare the dev scheme
+        run: flutter build ios --config-only --debug --simulator --flavor dev
+
+      # The shared dev scheme's TestAction includes RunnerTests, so this runs
+      # the native test target — a second, independent check that the Xcode
+      # project itself is coherent.
       - name: Run native tests on a simulator
         run: |
           set -o pipefail
           xcodebuild test \
             -workspace ios/Runner.xcworkspace \
-            -scheme Runner \
-            -configuration Debug \
+            -scheme dev \
+            -configuration Debug-dev \
             -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             CODE_SIGNING_ALLOWED=NO
 
@@ -434,7 +455,7 @@ jobs:
       - name: Build signed IPA
         if: steps.ios-signing.outputs.signed == 'true'
         run: |
-          flutter build ipa --release -t lib/main_prod.dart \
+          flutter build ipa --release --flavor prod \
             --export-options-plist=ios/ExportOptions.plist
 
       - name: Upload IPA

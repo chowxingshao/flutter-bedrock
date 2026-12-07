@@ -9,7 +9,7 @@
          notification is shown, and it must be requested at runtime. -->
     <!-- <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/> -->
     <application
-        android:label="Flutter Bedrock"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -40,13 +40,13 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bedrock" />
+                <data android:scheme="${deepLinkScheme}" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="links.example.com" />
+                <data android:scheme="https" android:host="${linkHost}" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

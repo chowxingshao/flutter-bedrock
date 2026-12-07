@@ -15,40 +15,82 @@ Before shipping anything for real, at minimum:
 
 ## Flavors
 
-The app has three flavors — `dev`, `staging`, `prod` — defined as an enum in
-[`lib/core/config/flavor.dart`](../lib/core/config/flavor.dart):
+The app has three flavors, `dev`, `staging` and `prod`. Each is a native
+flavor (Android `productFlavors`, an iOS scheme per flavor), so all three
+install side by side with their own id, name, icon and deep links. The
+native `--flavor` is the only input: [`lib/main.dart`](../lib/main.dart)
+maps Flutter's `appFlavor` to the `Flavor` enum
+([`lib/core/config/flavor.dart`](../lib/core/config/flavor.dart)) and refuses
+a missing or unknown name rather than guessing.
 
-```dart
-enum Flavor {
-  dev, staging, prod;
+| Purpose | Command |
+| --- | --- |
+| Run dev | `flutter run` (pubspec `default-flavor: dev`) or `flutter run --flavor dev` |
+| Run staging | `flutter run --flavor staging` |
+| Run prod | `flutter run --flavor prod --release` |
+| Component catalog | `flutter run --flavor dev -t lib/main_catalog.dart` (replaces the dev install) |
+| Integration flows | `flutter test integration_test --flavor dev` |
 
-  String get envFileName => switch (this) {
-    Flavor.dev => '.env.dev',
-    Flavor.staging => '.env.staging',
-    Flavor.prod => '.env.prod',
-  };
+| Flavor | Android id / iOS bundle id | Name | Icon | Deep links |
+| --- | --- | --- | --- | --- |
+| dev | `com.example.flutterbedrock.dev` | Bedrock Dev | DEV ribbon | `bedrockdev://`, `dev.links.example.com` |
+| staging | `com.example.flutterbedrock.stg` | Bedrock Stg | STG ribbon | `bedrockstg://`, `stg.links.example.com` |
+| prod | `com.example.flutterbedrock` | Flutter Bedrock | plain logo | `bedrock://`, `links.example.com` |
 
-  bool get isProd => this == Flavor.prod;
-}
-```
+Where the values live (`dart run tool/check_native_config.dart` fails, in CI
+too, if any of them drifts from [`tool/native_contract.json`](../tool/native_contract.json)):
 
-Each flavor has its own entry point, which just calls the shared `bootstrap`
-with the matching enum value:
+- **Android:** the `productFlavors` block in
+  [`android/app/build.gradle.kts`](../android/app/build.gradle.kts)
+  (`applicationIdSuffix`, `resValue` `app_name`, `manifestPlaceholders`). The
+  manifest uses `@string/app_name`, `${deepLinkScheme}` and `${linkHost}`.
+- **iOS:** nine build configurations, `<Debug|Release|Profile>-<flavor>`, each
+  based on `ios/Flutter/<Config>-<flavor>.xcconfig` (`FLAVOR` (set to
+  `$(APP_FLAVOR)` so Dart's flavor never depends on the last Flutter CLI run),
+  `APP_FLAVOR`, `APP_ID_SUFFIX`, `APP_DISPLAY_NAME`, `DEEP_LINK_SCHEME`, `LINK_HOST`), and
+  one shared scheme per flavor. `Info.plist` reads `$(APP_DISPLAY_NAME)` and
+  `$(DEEP_LINK_SCHEME)`. The icon set name is set per configuration in
+  `project.pbxproj`, because `flutter_launcher_icons` writes it there.
 
-| Entry point                                     | Flavor    | Run with                              |
-| ------------------------------------------------ | --------- | -------------------------------------- |
-| [`lib/main_dev.dart`](../lib/main_dev.dart)       | `dev`     | `flutter run -t lib/main_dev.dart`      |
-| [`lib/main_staging.dart`](../lib/main_staging.dart) | `staging` | `flutter run -t lib/main_staging.dart`  |
-| [`lib/main_prod.dart`](../lib/main_prod.dart)     | `prod`    | `flutter run -t lib/main_prod.dart --release` |
-| `lib/main.dart`                                   | `dev`     | plain `flutter run` (defaults to dev)   |
+### Icons
 
-**There are no Android Gradle product flavors and no iOS xcconfig-per-flavor
-scheme** — flavor selection is entirely a Dart-level concern, driven by which
-`main_*.dart` you pass to `-t`. `-t lib/main_prod.dart` alone selects prod for
-both platforms; you don't (and can't) also pass `--flavor prod`. If you later
-want OS-level flavor separation (e.g. distinct app icons or bundle-id suffixes
-per environment installed side-by-side), that's an Android
-`flavorDimensions`/iOS-scheme addition on top of this — not present today.
+`flutter_launcher_icons-dev.yaml`, `-staging.yaml` and `-prod.yaml` each name
+a source image. `dart run flutter_launcher_icons` regenerates every flavor:
+Android icons in `android/app/src/<flavor>/res`, iOS sets `AppIcon-<flavor>`.
+The dev and staging images carry a corner ribbon; their `-foreground`
+variants hold it inside the Android adaptive-icon safe zone. To brand the app,
+replace `assets/logo/app-logo.png` and the four ribbon images, then run the
+command. `flutter_launcher_icons` 0.14 can also rewrite a project-level Xcode
+setting; `check_native_config` catches that
+(`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` must stay `YES`).
+
+### Firebase per flavor
+
+Each flavor is its own Firebase app (its own id). Push stays opt-in:
+
+- Android: `android/app/src/<flavor>/google-services.json`, picked up by the
+  google-services plugin once you apply it (see "Push" below).
+- iOS: `ios/config/<flavor>/GoogleService-Info.plist`. The Runner build phase
+  "Copy Firebase config" copies the built flavor's file into the app and does
+  nothing when it is absent ([`ios/config/README.md`](../ios/config/README.md)).
+
+### Adding a fourth flavor
+
+1. Add it to `flavors` in `tool/native_contract.json`.
+2. Add a `create("<name>")` block to `productFlavors`, and add the flavor to
+   `flavorIdentity` in `tool/setup_project.dart`, which hard-codes `dev`,
+   `staging` and `prod`; otherwise `setup_project` never renames it.
+3. Add three xcconfig files, three configurations to the project and to each
+   target (in Xcode: Project → Info → Configurations, duplicate and rename),
+   and a shared scheme named after the flavor.
+4. Add `flutter_launcher_icons-<name>.yaml` and run `dart run flutter_launcher_icons`.
+   For Firebase, add the `ios/config/<name>/` folder and the
+   `android/app/src/<name>/google-services.json` slot.
+5. Add the value to the `Flavor` enum and its `envFileName`, plus an
+   `.env.<name>` asset.
+6. Run `dart run tool/check_native_config.dart`.
+
+### What a flavor selects at runtime
 
 `bootstrap(flavor)` ([`lib/bootstrap.dart`](../lib/bootstrap.dart)) then:
 
@@ -68,17 +110,14 @@ directly.
 
 | | Value | Where |
 | --- | --- | --- |
-| Android application id | `com.example.flutterbedrock` | [`android/app/build.gradle.kts`](../android/app/build.gradle.kts) `defaultConfig.applicationId` (has a `// TODO: Specify your own unique Application ID` comment) |
-| Android display label | `Flutter Bedrock` | [`android/app/src/main/AndroidManifest.xml`](../android/app/src/main/AndroidManifest.xml) `android:label` |
-| iOS bundle id | `$(PRODUCT_BUNDLE_IDENTIFIER)` (Xcode build setting, not hard-coded) | `ios/Runner.xcodeproj` build settings |
-| iOS display name | `Flutter Bedrock` | [`ios/Runner/Info.plist`](../ios/Runner/Info.plist) `CFBundleDisplayName` (`CFBundleName` is `flutter_bedrock`) |
-| Android package/namespace | `com.example.flutterbedrock` | `android/app/build.gradle.kts` `namespace`, and the Kotlin source path `android/app/src/main/kotlin/com/example/flutter_bedrock/MainActivity.kt` |
+| Base application / bundle id | `com.example.flutterbedrock` | `android/app/build.gradle.kts` `defaultConfig.applicationId`; `PRODUCT_BUNDLE_IDENTIFIER` in `ios/Runner.xcodeproj` (`com.example.flutterbedrock$(APP_ID_SUFFIX)`) |
+| Per-flavor suffix, name, links | see [Flavors](#flavors) | `productFlavors`, `ios/Flutter/<Config>-<flavor>.xcconfig`, `tool/native_contract.json` |
+| Android package/namespace | `com.example.flutterbedrock` | `android/app/build.gradle.kts` `namespace`, and the Kotlin source path under `android/app/src/main/kotlin/` |
 
-Renaming the application id touches all of the above plus the Kotlin package
-directory and the iOS bundle identifier build setting — there's no single
-`flutter pub run rename`-style command wired into this template; do it by
-hand or with a community renaming tool, then verify `flutter build` still
-resolves after the rename.
+`dart run tool/setup_project.dart --name <package> --display-name "<Name>" --android-id <id> --ios-id <id>`
+renames all of the above: the base ids (the suffixes follow), the names
+`<Name>`, `<Name> Dev` and `<Name> Stg`, and the schemes. Set each flavor's
+link host yourself (docs/deep-links.md), then run `flutter build` to confirm.
 
 ## `.env` files
 
@@ -193,16 +232,15 @@ worth shrinking — the rules are there so that one line is the whole change.
 
 ```bash
 # App Bundle (Play Store)
-flutter build appbundle --release -t lib/main_prod.dart
+flutter build appbundle --release --flavor prod
 
 # APK (sideloading/internal testing)
-flutter build apk --release -t lib/main_prod.dart
+flutter build apk --release --flavor prod
 ```
 
-Output: `build/app/outputs/bundle/release/app-release.aab` /
-`build/app/outputs/flutter-apk/app-release.apk`. Swap `-t lib/main_prod.dart`
-for `lib/main_staging.dart`/`lib/main_dev.dart` to build another flavor —
-there's no `--flavor` flag to pass since flavors aren't Gradle-level here.
+Output: `build/app/outputs/bundle/prodRelease/app-prod-release.aab` /
+`build/app/outputs/flutter-apk/app-prod-release.apk`. Use `--flavor staging`
+or `--flavor dev` for the other installs (`app-staging-release.apk`, and so on).
 
 Bump the version before a release build: edit `version:` in
 [`pubspec.yaml`](../pubspec.yaml) (`buildName+buildNumber`, e.g. `0.1.1+2`) or
@@ -223,7 +261,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
     // Push (Firebase Cloud Messaging) is opt-in — this template ships no
     // `google-services.json`. To enable push:
-    //  1. Add your own `google-services.json` under android/app/.
+    //  1. Add each flavor's `google-services.json` under
+    //     android/app/src/<dev|staging|prod>/ (one Firebase app per id).
     //  2. Add the `com.google.gms:google-services` classpath in the root
     //     build.gradle(.kts) and apply `id("com.google.gms.google-services")`
     //     here (after the Android/Flutter plugins).
@@ -250,12 +289,13 @@ on the next build. Commit it, and run `pod install` on a Mac.
 
 ### Bundle id and display name
 
-There are no iOS build flavors/schemes — `-t` alone selects the entry point,
-same as Android. `Info.plist` reads the bundle id from the Xcode build
-setting `$(PRODUCT_BUNDLE_IDENTIFIER)` (set it in the Runner target's build
-settings / signing & capabilities, not by hand-editing the plist) and shows
-`CFBundleDisplayName` = `Flutter Bedrock` (`CFBundleName` = `flutter_bedrock`).
-Rename both when you rename the app.
+Each flavor has its own scheme (`dev`, `staging`, `prod`) and configurations
+(`Debug-dev` … `Profile-prod`); see [Flavors](#flavors). The bundle id is
+`com.example.flutterbedrock$(APP_ID_SUFFIX)` and `CFBundleDisplayName` is
+`$(APP_DISPLAY_NAME)`, both from the flavor's xcconfig (`CFBundleName` stays
+`flutter_bedrock`). Signing applies to every configuration through
+`ios/Flutter/Signing.xcconfig`; a release uses one provisioning profile, for
+the prod bundle id.
 
 ### Signing and export
 
@@ -294,7 +334,7 @@ The Xcode project targets **iOS 15.0** in every configuration.
 ### Build commands
 
 ```bash
-flutter build ipa --release -t lib/main_prod.dart   --export-options-plist=ios/ExportOptions.plist
+flutter build ipa --release --flavor prod --export-options-plist=ios/ExportOptions.plist
 ```
 
 **macOS + Xcode required** — cannot build on Windows/Linux. Output:
@@ -304,10 +344,9 @@ Distribute App, after `open build/ios/archive/Runner.xcarchive`.
 
 ### Push (Firebase Cloud Messaging) — opt-in
 
-No `GoogleService-Info.plist` is committed, and none is referenced by the
-Xcode project by default. To enable push on iOS: add your own
-`GoogleService-Info.plist` to `ios/Runner/` via Xcode (drag it into the
-Runner target so it's added to the build phase's copy-resources step), then
+No `GoogleService-Info.plist` is committed. To enable push on iOS for a
+flavor, put its file in `ios/config/<flavor>/` (the "Copy Firebase config"
+build phase copies it into the app; see [Flavors](#firebase-per-flavor)), then
 follow the `firebase_messaging`/APNs setup (push capability + provisioning
 profile in Apple Developer, upload the APNs key/cert to Firebase). Neither
 `upload-keystore.jks`, `google-services.json`, nor
@@ -355,8 +394,8 @@ To actually enable push:
 | `android/key.properties` | Absent; git-ignored | `cp android/key.properties.example android/key.properties` |
 | `ios/Flutter/Signing.xcconfig` | Absent; git-ignored | `cp ios/Flutter/Signing.example.xcconfig ios/Flutter/Signing.xcconfig` |
 | `ios/ExportOptions.plist` | Absent; git-ignored | `cp ios/ExportOptions.plist.example ios/ExportOptions.plist` |
-| `android/app/google-services.json` | Absent; git-ignored | Firebase console → project settings → your Android app |
-| `ios/Runner/GoogleService-Info.plist` | Absent; git-ignored | Firebase console → project settings → your iOS app |
+| `android/app/src/<flavor>/google-services.json` | Absent; git-ignored | Firebase console → project settings → the Android app with that flavor's id |
+| `ios/config/<flavor>/GoogleService-Info.plist` | Absent; git-ignored | Firebase console → project settings → the iOS app with that flavor's bundle id |
 
 None of these are required for a debug build or for `flutter run` in any
 flavor — the app runs with zero config. They matter once you want a
@@ -368,20 +407,14 @@ config).
 1. Bump `version:` in `pubspec.yaml` (or pass `--build-name`/`--build-number`).
 2. Point `.env.<flavor>` at your real backend(s) — no more
    `http://localhost:8080`.
-3. Rename the application id / bundle id away from `com.example.flutterbedrock`,
-   and the display name away from "Flutter Bedrock" (`AndroidManifest.xml`
-   `android:label`, `Info.plist` `CFBundleDisplayName`).
+3. Rename with `tool/setup_project.dart` (ids, names and schemes of every flavor) and set each flavor's link host.
 4. Supply the signing material — `android/key.properties` + keystore, and
    `ios/Flutter/Signing.xcconfig` + `ios/ExportOptions.plist`. Verify with
    `dart run tool/check_release_readiness.dart`, which tells you exactly what
    a release build would produce; never ship a debug-signed build.
-5. Swap `assets/logo/app-logo.png` for your own icon and re-run
-   `dart run flutter_launcher_icons` (config lives in `pubspec.yaml`'s
-   `flutter_launcher_icons:` block).
-6. If you need push, add Firebase config for both platforms and a backend
-   device-registration endpoint.
-7. Build: `flutter build appbundle --release -t lib/main_prod.dart` (Android)
-   and `flutter build ipa --release -t lib/main_prod.dart` (iOS, macOS only).
+5. Swap `assets/logo/app-logo.png` (and the ribbon images) for your own and re-run `dart run flutter_launcher_icons` (configs: `flutter_launcher_icons-<flavor>.yaml`).
+6. If you need push, add each flavor's Firebase config for both platforms (see [Flavors](#firebase-per-flavor)) and a backend device-registration endpoint.
+7. Build: `flutter build appbundle --release --flavor prod` (Android) and `flutter build ipa --release --flavor prod` (iOS, macOS only).
 8. Or let CI do it: push a `v*` tag and the release workflow builds, verifies
    the artifact is not debug-signed, and publishes a GitHub Release with the
    changelog section as its notes — see [CI/CD](ci-cd.md).

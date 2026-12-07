@@ -125,6 +125,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # A plain `flutter run` / `flutter build` / `flutter test integration_test`
+  # selects this flavor (docs/deployment.md#flavors).
+  default-flavor: dev
+
   # Generate localization sources from the ARB files in lib/l10n (see l10n.yaml).
   generate: true
 
@@ -135,16 +139,3 @@ flutter:
     - .env.prod
     - assets/images/
     - assets/animations/
-
-# Launcher icons — run `dart run flutter_launcher_icons` after changing.
-# Ships a neutral placeholder icon; swap assets/logo/app-logo.png for your own.
-flutter_launcher_icons:
-  image_path: "assets/logo/app-logo.png"
-  android: "ic_launcher"
-  ios: true
-  remove_alpha_ios: true
-  background_color_ios: "#ffffff"
-  min_sdk_android: 24
-  # Android adaptive icon: the logo centered on a neutral background.
-  adaptive_icon_background: "#ffffff"
-  adaptive_icon_foreground: "assets/logo/app-logo.png"

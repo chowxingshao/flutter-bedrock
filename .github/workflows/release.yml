@@ -168,9 +168,9 @@ jobs:
           BUILD_NAME: ${{ needs.prepare.outputs.build-name }}
           BUILD_NUMBER: ${{ needs.prepare.outputs.build-number }}
         run: |
-          flutter build appbundle --release -t lib/main_prod.dart \
+          flutter build appbundle --release --flavor prod \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
-          flutter build apk --release -t lib/main_prod.dart \
+          flutter build apk --release --flavor prod \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
 
       # Belt and braces: the readiness gate already passed, so an artifact
@@ -183,7 +183,7 @@ jobs:
       - name: Verify the AAB is not debug-signed
         run: |
           set -o pipefail
-          AAB=build/app/outputs/bundle/release/app-release.aab
+          AAB=build/app/outputs/bundle/prodRelease/app-prod-release.aab
 
           if ! command -v keytool > /dev/null; then
             echo "::error::keytool is not on PATH, so the signing certificate cannot be verified. Refusing to publish an unverified artifact."
@@ -225,8 +225,8 @@ jobs:
         with:
           name: android-release
           path: |
-            build/app/outputs/bundle/release/app-release.aab
-            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/prodRelease/app-prod-release.aab
+            build/app/outputs/flutter-apk/app-prod-release.apk
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
@@ -313,7 +313,7 @@ jobs:
           BUILD_NAME: ${{ needs.prepare.outputs.build-name }}
           BUILD_NUMBER: ${{ needs.prepare.outputs.build-number }}
         run: |
-          flutter build ipa --release -t lib/main_prod.dart \
+          flutter build ipa --release --flavor prod \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" \
             --export-options-plist=ios/ExportOptions.plist
 
@@ -362,7 +362,7 @@ jobs:
           # A tag with a suffix (v1.2.3-rc1) is published as a pre-release.
           prerelease: ${{ contains(needs.prepare.outputs.tag, '-') }}
           # download-artifact's merge-multiple nests each artifact under its
-          # own directory (artifacts/bundle/release/*.aab,
+          # own directory (artifacts/bundle/prodRelease/*.aab,
           # artifacts/flutter-apk/*.apk), so a flat artifacts/*.aab glob
           # matches nothing and — with fail_on_unmatched_files: false — the
           # Release silently ships with no attachments.
@@ -403,7 +403,7 @@ jobs:
       # track is a per-project decision. See docs/ci-cd.md#store-uploads.
       # Whatever action you add here, point it at artifacts/**/*.aab, not
       # artifacts/*.aab — download-artifact's merge-multiple nests the file
-      # under artifacts/bundle/release/.
+      # under artifacts/bundle/prodRelease/.
       - name: Upload
         run: |
           echo "::notice::Play upload is enabled but not wired. Add your chosen upload step here."

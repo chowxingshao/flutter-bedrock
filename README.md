@@ -10,13 +10,14 @@ Use Flutter **3.44.6** (the repository pin), with Android Studio/Android SDK or 
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
-flutter run -t lib/main_dev.dart
+flutter run
+# or: flutter run --flavor staging | flutter run --flavor prod --release
 ```
 
 The app opens Items. Create, search, edit, archive, and delete sample records. Development uses an in-process mock transport; restarting restores fixtures.
 
 ```sh
-flutter run -t lib/main_catalog.dart
+flutter run --flavor dev -t lib/main_catalog.dart
 ```
 
 The catalog runs on a device/emulator. Try light/dark/system, English/Malay/Chinese, global radius/borders/density, large text, RTL, and reduced motion. The Motion page demonstrates the ready-to-use animation engines.

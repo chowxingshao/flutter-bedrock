@@ -1,0 +1,12 @@
+# Launcher icon for the prod flavor: the plain logo. Swap
+# assets/logo/app-logo.png for your own, then run
+# `dart run flutter_launcher_icons` (docs/deployment.md#flavors).
+flutter_launcher_icons:
+  image_path: "assets/logo/app-logo.png"
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#ffffff"
+  min_sdk_android: 24
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/logo/app-logo.png"

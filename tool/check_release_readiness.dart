@@ -161,14 +161,15 @@ final _androidRequirements = <_Requirement>[
         '-validity 10000 -alias upload',
   ),
   const _Requirement(
-    path: 'android/app/google-services.json',
+    path: 'android/app/src/prod/google-services.json',
     label: 'Firebase / push config',
     severity: _Severity.optional,
     whenPresent: 'Firebase initializes; push can be enabled.',
     whenAbsent:
         'push is off. bootstrap.dart catches the init failure, so the '
         'app runs normally.',
-    howToProvide: 'Download it from the Firebase console (git-ignored).',
+    howToProvide:
+        "Download the prod app's file from the Firebase console (git-ignored; docs/deployment.md#flavors).",
   ),
 ];
 
@@ -194,14 +195,15 @@ final _iosRequirements = <_Requirement>[
         'ios/ExportOptions.plist and set teamID.',
   ),
   const _Requirement(
-    path: 'ios/Runner/GoogleService-Info.plist',
+    path: 'ios/config/prod/GoogleService-Info.plist',
     label: 'Firebase / push config',
     severity: _Severity.optional,
     whenPresent: 'Firebase initializes; push can be enabled.',
     whenAbsent:
         'push is off. bootstrap.dart catches the init failure, so the '
         'app runs normally.',
-    howToProvide: 'Download it from the Firebase console (git-ignored).',
+    howToProvide:
+        "Download the prod app's file from the Firebase console (git-ignored; docs/deployment.md#flavors).",
   ),
 ];
 
