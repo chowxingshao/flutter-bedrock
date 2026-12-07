@@ -29,7 +29,7 @@ Out of scope: running Build iOS on pushes to `main` (its `if:` exists only to sa
 - Setup, reused from the `android` job: `./.github/actions/free-disk-space`, JDK 17 (`setup-java`, Temurin, matching `native_contract.json`'s `jdkMajor`), `./.github/actions/setup-flutter` (its own `cache-key-suffix`), the Gradle cache, and the same `GRADLE_OPTS`.
 - KVM: the udev rule that gives the runner user access to `/dev/kvm`, as the emulator-runner action documents.
 - AVD cache: `actions/cache`, keyed on API level, target and architecture. On a cache miss, a first emulator-runner step boots once with `force-avd-creation: false` and saves a snapshot; the app has never been installed at that point.
-- Run: `reactivecircus/android-emulator-runner` with `api-level: 35`, `target: google_apis`, `arch: x86_64`, `disable-animations: true`, `-no-snapshot-save` on the test run, and a script that:
+- Run: `reactivecircus/android-emulator-runner` with `api-level: 35`, `target: google_apis`, `arch: x86_64`, `profile: pixel_6`, `disable-animations: true`, `-no-snapshot-save` on the test run, and a script that: (Amended during the pull request, 2026-12-07: without a profile the emulator booted a 320 × 640 screen, where the post-save SnackBar covered the row the first flow taps.)
   1. keeps the screen on (`adb shell svc power stayon true`), so a sleeping display cannot stall the run (a caution from earlier local runs);
   2. runs `flutter test integration_test/bedrock_test.dart --flavor dev -d emulator-5554`.
 - Because the snapshot predates any install, every run starts with a fresh app and no leftover database (the other local caution); `pm clear` is not needed in CI.

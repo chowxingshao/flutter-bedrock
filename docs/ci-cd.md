@@ -109,7 +109,7 @@ Pull requests only. `dart run tool/check_commits.dart <base> <head>` checks ever
 
 ### `integration` — Android emulator
 
-Runs `flutter test integration_test/bedrock_test.dart --flavor dev -d emulator-5554` on an API 35 `google_apis` x86_64 emulator (`reactivecircus/android-emulator-runner`), on every pull request and push to `main`. The AVD snapshot is cached before the app is installed, so each run is a fresh install. On failure, the `integration-logcat` artifact holds the device log. To change the API level, edit `API_LEVEL` in the job; the cache key follows it.
+Runs `flutter test integration_test/bedrock_test.dart --flavor dev -d emulator-5554` on an API 35 `google_apis` x86_64 emulator (`reactivecircus/android-emulator-runner`) with the `pixel_6` hardware profile, on every pull request and push to `main`. The AVD snapshot is cached before the app is installed, so each run is a fresh install. On failure, the `integration-logcat` artifact holds the device log. To change the API level or the profile, edit `API_LEVEL` or `AVD_PROFILE` in the job (`AVD_PROFILE` sets the screen size); the cache key follows both.
 
 ### `update-goldens` (separate workflow)
 

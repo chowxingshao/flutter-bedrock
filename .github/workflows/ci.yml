@@ -359,6 +359,9 @@ jobs:
       GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false -Dkotlin.daemon.jvmargs=-Xmx1g
       # One recent, CI-proven level (docs/ci-cd.md). The app's minSdk is 24.
       API_LEVEL: 35
+      # A modern phone size. Without a profile the emulator boots 320x640, where
+      # a SnackBar covers list rows the flows tap.
+      AVD_PROFILE: pixel_6
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/free-disk-space
@@ -397,7 +400,7 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64
+          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64-${{ env.AVD_PROFILE }}
 
       # Boots once and saves a clean snapshot, before anything is installed.
       - name: Create AVD snapshot
@@ -407,6 +410,7 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           target: google_apis
           arch: x86_64
+          profile: ${{ env.AVD_PROFILE }}
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
@@ -421,6 +425,7 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           target: google_apis
           arch: x86_64
+          profile: ${{ env.AVD_PROFILE }}
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
