@@ -1,6 +1,6 @@
 # Flutter Bedrock: production-readiness roadmap
 
-Created 2026-12-07. Status: **sub-project 1 done on branch feat/native-flavors (PR pending). Next: sub-project 2, test and CI hardening.**
+Created 2026-12-07. Status: **sub-project 1, native flavors, done and merged (PR #8, 2026-12-07). Next: sub-project 2, test and CI hardening.**
 
 This is the continuity document. It replaces [the React gap roadmap](2026-12-01-react-gap-roadmap.md), whose sub-projects 1-7 are all done and merged; read that file only for history and its carry-forward notes. Numbering restarts at 1 here. Each sub-project below gets its own brainstorm, spec, plan and implementation cycle. When one finishes, update the [Status log](#status-log) and the carry-forward notes before starting the next.
 
@@ -157,7 +157,7 @@ From `CLAUDE.md` (re-read it before starting):
 
 | # | Sub-project | Status | Spec | Plan | Done on |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Native flavors | Done on branch (PR pending) | [spec](specs/2026-12-07-native-flavors-design.md) | [plan](plans/2026-12-07-native-flavors.md) | 2026-12-07 |
+| 1 | Native flavors | Done (PR #8 merged 2026-12-07; main CI green) | [spec](specs/2026-12-07-native-flavors-design.md) | [plan](plans/2026-12-07-native-flavors.md) | 2026-12-07 |
 | 2 | Test and CI hardening | Not started | | | |
 | 3 | App gates | Not started | | | |
 | 4 | Closing deferred gaps | Not started | | | |
@@ -169,13 +169,13 @@ From `CLAUDE.md` (re-read it before starting):
 
 Add one entry per finished sub-project: decisions made, files and conventions introduced, things deferred, anything the next sub-project must know.
 
-- **Sub-project 1 (2026-12-07, on branch `feat/native-flavors`, PR pending):**
+- **Sub-project 1 (2026-12-07, PR #8 merged):**
   - **Commands.** Every build names its flavor: `flutter run --flavor dev`, `flutter build apk --release --flavor staging`, and so on. pubspec `default-flavor: dev` makes a plain `flutter run` run dev. The native flavor selects the Dart `Flavor`; a missing or unknown `appFlavor` throws and never falls back to dev.
-  - **Where values live.** Android: `productFlavors` in `android/app/build.gradle.kts` (id suffix, `app_name`, deep-link scheme and host placeholders). iOS: schemes, build configurations and `ios/config/<flavor>/`. `tool/native_contract.json` pins them and `dart run tool/check_native_config.dart` enforces them (130 settings); `tool/setup_project.dart` renames every flavor's name and scheme.
+  - **Where values live.** Android: `productFlavors` in `android/app/build.gradle.kts` (id suffix, `app_name`, deep-link scheme and host placeholders). iOS: schemes, build configurations and `ios/config/<flavor>/`. `tool/native_contract.json` pins them and `dart run tool/check_native_config.dart` enforces them (141 settings); `tool/setup_project.dart` renames every flavor's name and scheme.
   - **Identity.** dev `com.example.flutterbedrock.dev` "Bedrock Dev" `bedrockdev`; staging `.stg` "Bedrock Stg" `bedrockstg`; prod no suffix "Flutter Bedrock" `bedrock`. Verified on the emulator: all three install side by side and each link opens only its own package.
   - **Icons.** One `flutter_launcher_icons-<flavor>.yaml` per flavor; dev and staging carry a DEV or STG ribbon. `flutter_launcher_icons` 0.14 rewrites `project.pbxproj` with LF line endings and can corrupt a project-level setting; `check_native_config` guards it, so run it after regenerating icons.
   - **Firebase slots.** `android/app/src/<flavor>/google-services.json` and `ios/config/<flavor>/GoogleService-Info.plist`; nothing is committed (`docs/deployment.md`).
   - **CI.** PRs build and upload `android-dev-debug-apk` and `android-staging-apk-<signed|debug-signed>`; main builds prod (`android-release-...`: AAB and APK). Sub-project 2's emulator job must pass `--flavor dev`.
-  - **Not run.** The iOS build, simulator and device (no macOS). The iOS build has never compiled; the Build iOS job on the PR is the first real check.
+  - **iOS.** Never built locally (no macOS). PR #8's Build iOS job compiled the prod build and passed `xcodebuild test -scheme dev` on a simulator, after a `flutter build ios --config-only --flavor dev` step that lets Flutter prepare the dev scheme. Each flavor xcconfig sets `FLAVOR = $(APP_FLAVOR)` so an archive started from Xcode uses its scheme's flavor; that path, a device run and the Firebase copy phase with a real plist are still unexercised.
   - **Flagged by task reports.** The DEV/STG label text is tiny at launcher size (the ribbon colour is what distinguishes them). The placeholder prod logo is a solid dark square, so adaptive-mask cropping is not visible; check the crop when a real logo lands. Flutter builds on Windows rewrite `lib/l10n/generated/*.dart` with CRLF-only changes; restore with `git checkout -- lib/l10n/generated`.
 - **Carried over from the React gap roadmap (still deferred, not scheduled here):** `ReadCache.watch` error sanitizing (Ruling 8); a template test for the generated form's save-failure path (Ruling 9); a large-text and reduced-motion device pass on generated `--local` screens; offline writes and an outbox; a detail screen and per-user partitions for generated features; retrofitting a database mode onto an existing feature; proactive token refresh; network breadcrumbs for crash transports; guarding `go()` with `GoRoute.onExit`.
