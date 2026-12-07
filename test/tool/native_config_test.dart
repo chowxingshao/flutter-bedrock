@@ -72,4 +72,48 @@ void main() {
     );
     expect(report.failures, isEmpty);
   });
+
+  group('evaluateNativeChecks', () {
+    NativeReport run(NativeCheck check, String text) =>
+        evaluateNativeChecks([check], read: (_) => text);
+
+    NativeCheck check(
+      String pattern, {
+      String expected = 'a',
+      Set<String>? allowed,
+      int? count,
+    }) => NativeCheck(
+      file: 'fixture',
+      label: 'fixture value',
+      pattern: RegExp(pattern),
+      expected: expected,
+      fix: 'fix it',
+      allowed: allowed,
+      count: count,
+    );
+
+    test('an unmatched optional group reads as empty', () {
+      final optional = check(r'k(?:=(\w+))?;', expected: '');
+      expect(run(optional, 'k;').failures, isEmpty);
+      expect(run(optional, 'k=v;').failures.single.actual, 'v');
+    });
+
+    test('allowed accepts every listed value and rejects others', () {
+      final listed = check(r'v=(\w+)', allowed: {'a', 'b'});
+      expect(run(listed, 'v=a v=b').failures, isEmpty);
+      expect(run(listed, 'v=a v=c').failures.single.actual, 'c');
+    });
+
+    test('count fails when the number of matches differs', () {
+      final twice = check(r'v=(\w+)', count: 2);
+      expect(run(twice, 'v=a v=a').failures, isEmpty);
+      final failure = run(twice, 'v=a').failures.single;
+      expect(failure.actual, '1 matches (expected 2)');
+      expect(failure.line, 1);
+      expect(
+        run(twice, 'nothing').failures.single.actual,
+        '0 matches (expected 2)',
+      );
+    });
+  });
 }

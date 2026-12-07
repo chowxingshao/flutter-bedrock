@@ -46,6 +46,8 @@ class NativeCheck {
     required this.expected,
     required this.fix,
     this.optional = false,
+    this.allowed,
+    this.count,
   });
 
   /// Repo-relative path of the file to read.
@@ -66,6 +68,13 @@ class NativeCheck {
   /// Skipped when the file is absent or the pattern matches nothing in it.
   /// A present value that differs from [expected] still fails.
   final bool optional;
+
+  /// When set, every match must be one of these values; [expected] is then
+  /// only the text the report shows.
+  final Set<String>? allowed;
+
+  /// When set, the pattern must match exactly this many times.
+  final int? count;
 }
 
 /// A mismatch (or a missing setting), ready to print.
@@ -309,14 +318,31 @@ NativeReport evaluateNativeChecks(
       continue;
     }
     final matches = check.pattern.allMatches(text).toList();
+    final count = check.count;
+    if (count != null && matches.length != count) {
+      failures.add(
+        NativeFailure(
+          check,
+          '${matches.length} matches (expected $count)',
+          matches.isEmpty ? 0 : _lineOf(text, matches.first.start),
+        ),
+      );
+      continue;
+    }
     if (matches.isEmpty) {
       if (check.optional) continue;
       failures.add(NativeFailure(check, null, 0));
       continue;
     }
     for (final match in matches) {
-      final actual = match.group(1);
-      if (actual != check.expected) {
+      // An optional group that did not take part reads as empty: prod's
+      // absent applicationIdSuffix is the empty suffix.
+      final actual = match.group(1) ?? '';
+      final allowed = check.allowed;
+      final ok = allowed == null
+          ? actual == check.expected
+          : allowed.contains(actual);
+      if (!ok) {
         failures.add(NativeFailure(check, actual, _lineOf(text, match.start)));
       }
     }
