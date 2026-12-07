@@ -125,6 +125,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # A plain `flutter run` / `flutter build` / `flutter test integration_test`
+  # selects this flavor (docs/deployment.md#flavors).
+  default-flavor: dev
+
   # Generate localization sources from the ARB files in lib/l10n (see l10n.yaml).
   generate: true
 

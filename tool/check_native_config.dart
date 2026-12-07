@@ -13,8 +13,12 @@
 //                                                         jvmTarget, desugar
 //   * ios/Runner.xcodeproj/project.pbxproj              — deployment target,
 //                                                         Swift version
-//   * android/app/src/main/AndroidManifest.xml          — deep-link scheme,
-//                                                         https host, Flutter
+//   * android/app/build.gradle.kts (productFlavors)     — per-flavor id
+//                                                         suffix, app name,
+//                                                         deep-link scheme and
+//                                                         App Links host
+//   * android/app/src/main/AndroidManifest.xml          — label and link
+//                                                         placeholders, Flutter
 //                                                         deep linking flag
 //   * ios/Runner/Info.plist                             — URL scheme, Flutter
 //                                                         deep linking flag
@@ -145,7 +149,10 @@ void main() {
 List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
   final android = contract['android']! as Map<String, dynamic>;
   final ios = contract['ios']! as Map<String, dynamic>;
-  final deepLinks = contract['deepLinks']! as Map<String, dynamic>;
+  final flavors = _flavors(contract);
+  final prod = flavors['prod']!;
+  const gradle = 'android/app/build.gradle.kts';
+  const manifest = 'android/app/src/main/AndroidManifest.xml';
 
   return <NativeCheck>[
     // --- Android -----------------------------------------------------------
@@ -239,29 +246,84 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
           'do it deliberately.',
     ),
 
-    // --- Deep links (docs/deep-links.md) ------------------------------------
+    // --- Android flavors (docs/deployment.md#flavors) ------------------------
+    for (final MapEntry(key: flavor, value: v) in flavors.entries) ...[
+      NativeCheck(
+        file: gradle,
+        label: '$flavor applicationIdSuffix',
+        // The optional group is empty when the block has no suffix (prod).
+        // applicationIdSuffix must come before resValue in each block.
+        pattern: RegExp(
+          '${_gradleBlock(flavor)}'
+          r'(?:applicationIdSuffix\s*=\s*"([^"]*)"[^}]*?)?resValue\(',
+        ),
+        expected: v['idSuffix'] as String,
+        fix:
+            'Set applicationIdSuffix in productFlavors create("$flavor") '
+            '(omit it for an empty suffix), before resValue.',
+        count: 1,
+      ),
+      NativeCheck(
+        file: gradle,
+        label: '$flavor app_name',
+        pattern: RegExp(
+          '${_gradleBlock(flavor)}'
+          r'resValue\("string",\s*"app_name",\s*"([^"]*)"\)',
+        ),
+        expected: v['displayName'] as String,
+        fix: 'The home-screen name of the $flavor install.',
+        count: 1,
+      ),
+      NativeCheck(
+        file: gradle,
+        label: '$flavor deep-link scheme',
+        pattern: RegExp(
+          '${_gradleBlock(flavor)}'
+          r'manifestPlaceholders\["deepLinkScheme"\]\s*=\s*"([^"]*)"',
+        ),
+        expected: v['deepLinkScheme'] as String,
+        fix:
+            'Each flavor needs its own scheme so a link opens exactly one '
+            'install (docs/deep-links.md).',
+        count: 1,
+      ),
+      NativeCheck(
+        file: gradle,
+        label: '$flavor App Links host',
+        pattern: RegExp(
+          '${_gradleBlock(flavor)}'
+          r'manifestPlaceholders\["linkHost"\]\s*=\s*"([^"]*)"',
+        ),
+        expected: v['linkHost'] as String,
+        fix: 'Host assetlinks.json on it (docs/deep-links.md).',
+        count: 1,
+      ),
+    ],
     NativeCheck(
-      file: 'android/app/src/main/AndroidManifest.xml',
-      label: 'Android deep-link scheme',
-      pattern: RegExp(r'<data android:scheme="(?!https")([^"]+)"\s*/>'),
-      expected: deepLinks['scheme'] as String,
-      fix:
-          'tool/setup_project.dart rewrites the scheme on rename; keep the '
-          'manifest, Info.plist and the contract in step.',
+      file: manifest,
+      label: 'Android app label',
+      pattern: RegExp('android:label="([^"]+)"'),
+      expected: '@string/app_name',
+      fix: "The label comes from each flavor's resValue app_name.",
     ),
     NativeCheck(
-      file: 'android/app/src/main/AndroidManifest.xml',
+      file: manifest,
+      label: 'Android deep-link scheme',
+      pattern: RegExp(r'<data android:scheme="(?!https")([^"]+)"\s*/>'),
+      expected: r'${deepLinkScheme}',
+      fix: "The scheme comes from each flavor's manifestPlaceholders.",
+    ),
+    NativeCheck(
+      file: manifest,
       label: 'Android App Links host',
       pattern: RegExp(
         r'<data android:scheme="https" android:host="([^"]+)"\s*/>',
       ),
-      expected: deepLinks['httpsHost'] as String,
-      fix:
-          'Change the host here and in tool/native_contract.json together, '
-          'and host assetlinks.json on it.',
+      expected: r'${linkHost}',
+      fix: "The host comes from each flavor's manifestPlaceholders.",
     ),
     NativeCheck(
-      file: 'android/app/src/main/AndroidManifest.xml',
+      file: manifest,
       label: 'flutter_deeplinking_enabled',
       pattern: RegExp(
         '<meta-data android:name="flutter_deeplinking_enabled" '
@@ -272,16 +334,16 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
           'go_router receives links only through Flutter deep linking. Set '
           'it to false only when a links plugin takes over.',
     ),
+
+    // --- iOS deep links (still literal until the iOS flavors land) ---------
     NativeCheck(
       file: 'ios/Runner/Info.plist',
       label: 'iOS URL scheme',
       pattern: RegExp(
         r'<key>CFBundleURLSchemes</key>\s*<array>\s*<string>([^<]+)</string>',
       ),
-      expected: deepLinks['scheme'] as String,
-      fix:
-          'Keep CFBundleURLSchemes, the Android scheme and the contract in '
-          'step.',
+      expected: prod['deepLinkScheme'] as String,
+      fix: 'Keep CFBundleURLSchemes and the contract in step.',
     ),
     NativeCheck(
       file: 'ios/Runner/Info.plist',
@@ -296,7 +358,7 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
       file: 'ios/Runner/Runner.entitlements',
       label: 'iOS Universal Links host',
       pattern: RegExp('<string>applinks:([^<]+)</string>'),
-      expected: deepLinks['httpsHost'] as String,
+      expected: prod['linkHost'] as String,
       fix:
           'Universal Links are opt-in (docs/deep-links.md); the host must '
           'match the Android App Links host.',
@@ -304,6 +366,17 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
     ),
   ];
 }
+
+/// The contract's `flavors` map, in declaration order.
+Map<String, Map<String, dynamic>> _flavors(Map<String, dynamic> contract) =>
+    (contract['flavors']! as Map<String, dynamic>).map(
+      (name, value) => MapEntry(name, value as Map<String, dynamic>),
+    );
+
+/// The start of [flavor]'s `create("<flavor>") { ... }` Gradle block, up to
+/// (lazily) the setting that follows. `[^}]` keeps a match inside one block.
+String _gradleBlock(String flavor) =>
+    'create\\("${RegExp.escape(flavor)}"\\)\\s*\\{[^}]*?';
 
 /// What [checks] find in the files [read] returns (`null` = file absent).
 NativeReport evaluateNativeChecks(
@@ -378,7 +451,7 @@ Map<String, dynamic>? _loadContract() {
       );
       return null;
     }
-    for (final key in const ['android', 'ios', 'deepLinks']) {
+    for (final key in const ['android', 'ios', 'flavors']) {
       if (decoded[key] is! Map<String, dynamic>) {
         stderr.writeln(
           'check_native_config: native_contract.json is missing the "$key" '

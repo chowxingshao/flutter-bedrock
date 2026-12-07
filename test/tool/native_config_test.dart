@@ -9,9 +9,8 @@ void main() {
   final contract =
       jsonDecode(File('tool/native_contract.json').readAsStringSync())
           as Map<String, dynamic>;
-  final deepLinks = contract['deepLinks']! as Map<String, dynamic>;
-  final scheme = deepLinks['scheme']! as String;
   final checks = nativeChecks(contract);
+  const gradle = 'android/app/build.gradle.kts';
   const manifest = 'android/app/src/main/AndroidManifest.xml';
   const entitlements = 'ios/Runner/Runner.entitlements';
 
@@ -20,29 +19,72 @@ void main() {
     return file.existsSync() ? file.readAsStringSync() : null;
   }
 
+  /// The repository, with [path]'s text passed through [edit].
+  String? Function(String) editing(
+    String path,
+    String Function(String text) edit,
+  ) => (p) {
+    final text = readRepo(p);
+    return p == path && text != null ? edit(text) : text;
+  };
+
   test('the repository matches the contract', () {
     final report = evaluateNativeChecks(checks, read: readRepo);
     expect(report.missingFiles, isEmpty);
     expect(report.failures.map((f) => f.check.label), isEmpty);
   });
 
-  test('a drifted deep-link scheme fails with its line', () {
+  test('a drifted flavor deep-link scheme fails with its line', () {
     final report = evaluateNativeChecks(
       checks,
-      read: (path) {
-        final text = readRepo(path);
-        return path == manifest
-            ? text!.replaceFirst(
-                'android:scheme="$scheme"',
-                'android:scheme="other"',
-              )
-            : text;
-      },
+      read: editing(gradle, (t) => t.replaceFirst('"bedrockdev"', '"other"')),
     );
     final failure = report.failures.single;
-    expect(failure.check.label, 'Android deep-link scheme');
+    expect(failure.check.label, 'dev deep-link scheme');
     expect(failure.actual, 'other');
     expect(failure.line, greaterThan(0));
+  });
+
+  test('prod has no applicationIdSuffix, and gaining one fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        gradle,
+        (t) => t.replaceFirst(
+          RegExp(r'create\("prod"\)\s*\{'),
+          'create("prod") {\n            applicationIdSuffix = ".prod"\n',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'prod applicationIdSuffix');
+    expect(failure.actual, '.prod');
+  });
+
+  test('a missing flavor block fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(gradle, (t) => t.replaceFirst('create("staging")', 'x')),
+    );
+    expect(
+      report.failures.map((f) => '${f.check.label}: ${f.actual}'),
+      contains('staging app_name: 0 matches (expected 1)'),
+    );
+  });
+
+  test('a literal label in the manifest fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        manifest,
+        (t) => t.replaceFirst(
+          'android:label="@string/app_name"',
+          'android:label="Bedrock"',
+        ),
+      ),
+    );
+    expect(report.failures.single.check.label, 'Android app label');
+    expect(report.failures.single.actual, 'Bedrock');
   });
 
   test('Universal Links are checked only once Runner.entitlements exists', () {

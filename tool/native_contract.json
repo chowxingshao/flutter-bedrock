@@ -1,19 +1,17 @@
 {
   "_comment": [
-    "Single source of truth for every pinned native toolchain value.",
+    "Single source of truth for every pinned native value.",
     "`tool/check_native_config.dart` asserts each entry against the file it",
-    "names, so a drifting Gradle/AGP/Kotlin/iOS setting fails CI with the",
-    "file, the expected value and the actual one. On a DELIBERATE upgrade,",
-    "edit this file and the native file it points at together, in one commit.",
-    "The Flutter SDK version lives in `.flutter-version` instead (CI reads",
-    "that file directly); it is mirrored here only so one file describes the",
-    "whole contract."
+    "names, so a drifting Gradle/AGP/Kotlin/iOS setting or a per-flavor",
+    "identity value fails CI with the file, the expected value and the",
+    "actual one. On a DELIBERATE change, edit this file and the native file",
+    "it points at together, in one commit. The Flutter SDK version lives in",
+    "`.flutter-version` instead (CI reads that file directly); it is mirrored",
+    "here only so one file describes the whole contract."
   ],
-
   "flutter": "3.44.6",
   "dart": "3.12.2",
   "jdkMajor": 17,
-
   "android": {
     "gradleWrapper": "8.14",
     "androidGradlePlugin": "8.11.1",
@@ -22,14 +20,31 @@
     "javaVersion": "17",
     "desugarJdkLibs": "2.1.4"
   },
-
   "ios": {
     "deploymentTarget": "15.0",
     "swiftVersion": "5.0"
   },
-
-  "deepLinks": {
-    "scheme": "bedrock",
-    "httpsHost": "links.example.com"
+  "flavors": {
+    "dev": {
+      "idSuffix": ".dev",
+      "displayName": "Bedrock Dev",
+      "appIcon": "AppIcon-dev",
+      "deepLinkScheme": "bedrockdev",
+      "linkHost": "dev.links.example.com"
+    },
+    "staging": {
+      "idSuffix": ".stg",
+      "displayName": "Bedrock Stg",
+      "appIcon": "AppIcon-staging",
+      "deepLinkScheme": "bedrockstg",
+      "linkHost": "stg.links.example.com"
+    },
+    "prod": {
+      "idSuffix": "",
+      "displayName": "Flutter Bedrock",
+      "appIcon": "AppIcon-prod",
+      "deepLinkScheme": "bedrock",
+      "linkHost": "links.example.com"
+    }
   }
 }

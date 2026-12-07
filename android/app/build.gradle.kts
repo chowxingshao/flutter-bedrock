@@ -18,7 +18,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
     // Push (Firebase Cloud Messaging) is opt-in — this template ships no
     // `google-services.json`. To enable push:
-    //  1. Add your own `google-services.json` under android/app/.
+    //  1. Add each flavor's `google-services.json` under
+    //     android/app/src/<dev|staging|prod>/ (one Firebase app per id).
     //  2. Add the `com.google.gms:google-services` classpath in the root
     //     build.gradle(.kts) and apply `id("com.google.gms.google-services")`
     //     here (after the Android/Flutter plugins).
@@ -51,6 +52,36 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Native flavors (docs/deployment.md#flavors). Run with
+    // `flutter run --flavor <dev|staging|prod>`; a plain `flutter run` is dev
+    // (pubspec `default-flavor`). tool/native_contract.json pins every value
+    // below and tool/check_native_config.dart enforces it. Keep
+    // applicationIdSuffix before resValue in each block: the check relies on
+    // the order. prod has no suffix: its id is the one you publish.
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Bedrock Dev")
+            manifestPlaceholders["deepLinkScheme"] = "bedrockdev"
+            manifestPlaceholders["linkHost"] = "dev.links.example.com"
+        }
+        create("staging") {
+            dimension = "env"
+            applicationIdSuffix = ".stg"
+            resValue("string", "app_name", "Bedrock Stg")
+            manifestPlaceholders["deepLinkScheme"] = "bedrockstg"
+            manifestPlaceholders["linkHost"] = "stg.links.example.com"
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "app_name", "Flutter Bedrock")
+            manifestPlaceholders["deepLinkScheme"] = "bedrock"
+            manifestPlaceholders["linkHost"] = "links.example.com"
+        }
     }
 
     signingConfigs {
