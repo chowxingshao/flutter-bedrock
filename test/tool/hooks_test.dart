@@ -48,6 +48,39 @@ void main() {
       expect(problem, contains('type(optional-scope)!: summary'));
       expect(problem, contains('Example: fix(items):'));
     });
+
+    group('strict (CI)', () {
+      for (final message in [
+        'fixup! feat: add notes',
+        'squash! feat: add notes',
+        'amend! feat: add notes',
+      ]) {
+        test('rejects $message', () {
+          final problem = commitMessageProblem(message, strict: true);
+          expect(problem, contains('autosquash'));
+        });
+      }
+
+      for (final message in [
+        'feat: add notes',
+        'Merge pull request #8 from owner/feat/x',
+        'Merge branch main into feat/x',
+        'Revert "feat: add notes"',
+      ]) {
+        test('accepts $message', () {
+          expect(commitMessageProblem(message, strict: true), isNull);
+        });
+      }
+
+      test('still rejects a non-conventional header', () {
+        expect(commitMessageProblem('add notes', strict: true), isNotNull);
+      });
+    });
+
+    test('commitHeader skips comments and blank lines', () {
+      expect(commitHeader('\n# comment\n  \nfeat: x  \nbody'), 'feat: x');
+      expect(commitHeader('# only\n'), '');
+    });
   });
 
   group('staged paths', () {

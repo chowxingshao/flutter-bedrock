@@ -10,7 +10,8 @@ import 'dart:io';
 //
 // Skip once with `git commit --no-verify`, or set BEDROCK_SKIP_HOOKS=1.
 // CI re-runs the pre-commit checks, so skipping them never lets a violation
-// merge. Commit messages are checked only here, by the hook.
+// merge. CI also checks every commit message (tool/check_commits.dart), more
+// strictly than commit-msg: it rejects fixup!/squash!/amend! commits too.
 
 const conventionalTypes = [
   'feat',
@@ -31,17 +32,32 @@ final _conventional = RegExp(
   r'(\([a-z0-9_./-]+\))?!?: \S.*$',
 );
 final _gitGenerated = RegExp('^(Merge |Revert "|fixup! |squash! |amend! )');
+final _autosquash = RegExp('^(fixup|squash|amend)! ');
+
+/// The first line of [message] that is neither blank nor a `#` comment,
+/// right-trimmed; empty when there is none.
+String commitHeader(String message) => message
+    .split('\n')
+    .map((line) => line.trimRight())
+    .firstWhere(
+      (line) => line.trim().isNotEmpty && !line.startsWith('#'),
+      orElse: () => '',
+    );
 
 /// Null when [message] is acceptable, otherwise the reason it is not.
-String? commitMessageProblem(String message) {
-  final header = message
-      .split('\n')
-      .map((line) => line.trimRight())
-      .firstWhere(
-        (line) => line.trim().isNotEmpty && !line.startsWith('#'),
-        orElse: () => '',
-      );
+///
+/// [strict] is CI's mode (tool/check_commits.dart): autosquash commits
+/// (`fixup!`, `squash!`, `amend!`) fail too, because merge commits would carry
+/// them onto main. The local commit-msg hook is lenient so `git commit
+/// --fixup` keeps working while a branch is in progress.
+String? commitMessageProblem(String message, {bool strict = false}) {
+  final header = commitHeader(message);
   if (header.isEmpty) return 'The commit message is empty.';
+  if (strict && _autosquash.hasMatch(header)) {
+    return 'The first line "$header" is an autosquash commit.\n'
+        'Squash it into the commit it fixes before review: '
+        'git rebase -i --autosquash <base>';
+  }
   if (_gitGenerated.hasMatch(header) || _conventional.hasMatch(header)) {
     return null;
   }
