@@ -1,0 +1,16 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/shared/widgets/{{name}}/{{name}}.dart';
+
+import '../../support/pump_app.dart';
+
+void main() {
+  testWidgets('{{Name}} shows its child', (tester) async {
+    await pumpApp(
+      tester,
+      const Scaffold(body: {{Name}}(child: Text('content'))),
+    );
+    expect(find.byType({{Name}}), findsOneWidget);
+    expect(find.text('content'), findsOneWidget);
+  });
+}

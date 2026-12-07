@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/generator/imports.dart';
@@ -44,6 +45,8 @@ void main() {
         'package': 'my_app',
         'name': 'status_pill',
         'Name': 'StatusPill',
+        'nameCamel': 'statusPill',
+        'family': 'surfaces',
       });
     });
 
@@ -235,5 +238,9 @@ void main() {
       );
       expect(plan.dartFiles, ['lib/a.dart', 'lib/b.dart']);
     });
+  });
+
+  test('catalogFamilies matches CatalogSection', () {
+    expect(catalogFamilies, [for (final s in CatalogSection.values) s.name]);
   });
 }
