@@ -20,6 +20,15 @@ import 'package:flutter_bedrock/catalog/stories/inputs/app_search_bar_story.dart
 import 'package:flutter_bedrock/catalog/stories/inputs/app_text_area_story.dart';
 import 'package:flutter_bedrock/catalog/stories/inputs/app_text_field_story.dart';
 import 'package:flutter_bedrock/catalog/stories/inputs/app_time_picker_story.dart';
+import 'package:flutter_bedrock/catalog/stories/lists/app_async_view_story.dart';
+import 'package:flutter_bedrock/catalog/stories/lists/app_list_tile_story.dart';
+import 'package:flutter_bedrock/catalog/stories/lists/app_list_view_story.dart';
+import 'package:flutter_bedrock/catalog/stories/lists/app_paginated_table_story.dart';
+import 'package:flutter_bedrock/catalog/stories/lists/app_refreshable_center_story.dart';
+import 'package:flutter_bedrock/catalog/stories/lists/app_table_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_content_transition_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_pressable_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_reveal_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_app_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_bottom_navigation_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_navigation_bar_story.dart';
@@ -53,6 +62,7 @@ import 'package:flutter_bedrock/catalog/story.dart';
 /// adds new entries above the anchor; never delete or rename it (CLAUDE.md).
 final List<WidgetStory> catalogStories = [
   appAppBarStory,
+  appAsyncViewStory,
   appAutocompleteStory,
   appAvatarStory,
   appBadgeStory,
@@ -66,6 +76,7 @@ final List<WidgetStory> catalogStories = [
   appChipStory,
   appChoiceChipsStory,
   appConfirmDialogStory,
+  appContentTransitionStory,
   appCustomDialogStory,
   appDatePickerStory,
   appDateTimePickerStory,
@@ -81,6 +92,8 @@ final List<WidgetStory> catalogStories = [
   appIconStory,
   appIconWithContainerStory,
   appListSkeletonStory,
+  appListTileStory,
+  appListViewStory,
   appLoadingIndicatorStory,
   appMenuStory,
   appModalBlurStory,
@@ -88,14 +101,19 @@ final List<WidgetStory> catalogStories = [
   appNavigationDrawerStory,
   appNavigationRailStory,
   appOfflineBannerStory,
+  appPaginatedTableStory,
+  appPressableStory,
   appProgressIndicatorStory,
   appRadioGroupStory,
+  appRefreshableCenterStory,
+  appRevealStory,
   appSavedDataBannerStory,
   appScaffoldStory,
   appSearchBarStory,
   appSegmentedButtonStory,
   appSliderStory,
   appSwitchStory,
+  appTableStory,
   appTabsStory,
   appTextAreaStory,
   appTextFieldStory,
