@@ -13,9 +13,22 @@ part 'app_database.g.dart';
 /// Lifecycle: `composeDatabase` opens it only when ENABLE_DATABASE is on,
 /// wipes it when a session ends (sign-out or expiry), and GetIt closes it in
 /// `disposeDependencies`. See docs/local-persistence.md.
+///
+/// `tool/generate.dart feature --cached|--local` inserts its tables, DAO and
+/// migration step directly above the `bedrock:anchor` lines below; keep them
+/// (docs/generators.md).
 @DriftDatabase(
-  tables: [CacheEntries, ItemRecords, ItemLists, ItemListEntries],
-  daos: [ItemsDao],
+  tables: [
+    CacheEntries,
+    ItemRecords,
+    ItemLists,
+    ItemListEntries,
+    // bedrock:anchor database-tables
+  ],
+  daos: [
+    ItemsDao,
+    // bedrock:anchor database-daos
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
@@ -32,6 +45,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.itemLists);
         await m.createTable(schema.itemListEntries);
       },
+      // bedrock:anchor migration-steps
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

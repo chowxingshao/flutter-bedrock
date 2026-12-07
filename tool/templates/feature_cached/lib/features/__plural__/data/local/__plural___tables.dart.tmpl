@@ -1,0 +1,42 @@
+import 'package:drift/drift.dart';
+
+/// One row per {{singularWords}} the app has fetched.
+class {{Singular}}Records extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// When this row was written, for freshness and pruning.
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One row per cached list query (its first page), so an empty result is
+/// cached too.
+class {{Singular}}Lists extends Table {
+  TextColumn get queryKey => text()();
+  IntColumn get total => integer()();
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {queryKey};
+}
+
+/// The order of the {{pluralWords}} on a cached first page.
+class {{Singular}}ListEntries extends Table {
+  TextColumn get queryKey => text().references(
+    {{Singular}}Lists,
+    #queryKey,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get position => integer()();
+  TextColumn get itemId => text().references(
+    {{Singular}}Records,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+
+  @override
+  Set<Column<Object>> get primaryKey => {queryKey, position};
+}

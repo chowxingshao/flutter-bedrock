@@ -1,0 +1,37 @@
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+/// Used when ENABLE_DATABASE is off: {{pluralWords}} have nowhere to live, so
+/// every call fails. The screens show `{{pluralCamel}}Unavailable` instead.
+class Unavailable{{Plural}}Repository implements {{Plural}}Repository {
+  static const _error = UnknownException(
+    'The local database is turned off.',
+    code: 'DATABASE_DISABLED',
+  );
+
+  @override
+  FutureResult<PageSlice<{{Singular}}>> list(
+    {{Plural}}Query query, {
+    required int page,
+    required int pageSize,
+  }) async => const Failure(_error);
+
+  @override
+  FutureResult<{{Singular}}> getById(String id) async => const Failure(_error);
+
+  @override
+  FutureResult<{{Singular}}> create({{Singular}}Draft draft) async =>
+      const Failure(_error);
+
+  @override
+  FutureResult<{{Singular}}> update(String id, {{Singular}}Draft draft) async =>
+      const Failure(_error);
+
+  @override
+  FutureResult<void> delete(String id) async => const Failure(_error);
+}

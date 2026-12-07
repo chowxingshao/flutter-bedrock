@@ -12,12 +12,21 @@ const routePoliciesAnchor = '// bedrock:anchor route-policies';
 const routesFile = 'lib/app/router/routes.dart';
 const routerFile = 'lib/app/router/app_router.dart';
 const routePolicyFile = 'lib/app/router/route_policy.dart';
+const appDatabaseFile = 'lib/app/database/app_database.dart';
+const databaseTablesAnchor = '// bedrock:anchor database-tables';
+const databaseDaosAnchor = '// bedrock:anchor database-daos';
+const migrationStepsAnchor = '// bedrock:anchor migration-steps';
 
-/// Every anchored file and the marker it must contain exactly once.
-const Map<String, String> anchors = {
-  routesFile: routeConstantsAnchor,
-  routerFile: routesAnchor,
-  routePolicyFile: routePoliciesAnchor,
+/// Every anchored file and the markers it must contain exactly once.
+const Map<String, List<String>> anchors = {
+  routesFile: [routeConstantsAnchor],
+  routerFile: [routesAnchor],
+  routePolicyFile: [routePoliciesAnchor],
+  appDatabaseFile: [
+    databaseTablesAnchor,
+    databaseDaosAnchor,
+    migrationStepsAnchor,
+  ],
 };
 
 /// Inserts [snippet] on the lines directly above the single [anchor] line,

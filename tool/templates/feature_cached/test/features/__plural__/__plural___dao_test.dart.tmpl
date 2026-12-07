@@ -1,0 +1,87 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/app/database/app_database.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/features/{{plural}}/data/local/{{plural}}_dao.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+{{Singular}} _value(String id) => {{Singular}}(id: id, name: 'Row $id');
+
+void main() {
+  final now = DateTime(2026, 12, 5, 12);
+  late AppDatabase database;
+  late {{Plural}}Dao dao;
+
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+    dao = database.{{pluralCamel}}Dao;
+  });
+  tearDown(() => database.close());
+
+  test('a saved first page reads back in order with its total', () async {
+    await dao.saveFirstPage(
+      'q=a',
+      PageSlice(items: [_value('2'), _value('1')], total: 7),
+      now,
+    );
+    final page = (await dao.readFirstPage('q=a'))!;
+    expect(page.items.map((v) => v.id), ['2', '1']);
+    expect(page.total, 7);
+    expect(page.cachedAt, now);
+    expect(await dao.readFirstPage('other'), isNull);
+  });
+
+  test('an empty first page is cached', () async {
+    await dao.saveFirstPage('q=none', const PageSlice(items: [], total: 0), now);
+    expect((await dao.readFirstPage('q=none'))!.items, isEmpty);
+  });
+
+  test('saving a query again replaces its order', () async {
+    await dao.saveFirstPage(
+      '',
+      PageSlice(items: [_value('1'), _value('2')], total: 2),
+      now,
+    );
+    await dao.saveFirstPage('', PageSlice(items: [_value('3')], total: 1), now);
+    expect((await dao.readFirstPage(''))!.items.map((v) => v.id), ['3']);
+  });
+
+  test('the oldest query is dropped beyond maxQueries', () async {
+    for (var i = 0; i <= {{Plural}}Dao.maxQueries; i++) {
+      await dao.saveFirstPage(
+        'q=$i',
+        PageSlice(items: [_value('$i')], total: 1),
+        now.add(Duration(seconds: i)),
+      );
+    }
+    expect(await dao.readFirstPage('q=0'), isNull);
+    expect(await dao.readFirstPage('q=${{{Plural}}Dao.maxQueries}'), isNotNull);
+  });
+
+  test('old rows no list uses are pruned; listed rows stay', () async {
+    final old = now.subtract({{Plural}}Dao.keepFor + const Duration(days: 1));
+    await dao.saveFirstPage('q=a', PageSlice(items: [_value('used')], total: 1), old);
+    await dao.saveRow(_value('old'), old);
+    await dao.saveFirstPage('q=b', PageSlice(items: [_value('new')], total: 1), now);
+    expect(await dao.readRow('old'), isNull);
+    expect(await dao.readRow('used'), isNotNull);
+  });
+
+  test('rows save, read, watch and delete', () async {
+    final names = dao.watchRow('1').map((row) => row?.value.name);
+    final expectation = expectLater(names, emitsInOrder([null, 'Row 1', null]));
+    await pumpEventQueue();
+    await dao.saveRow(_value('1'), now);
+    expect((await dao.readRow('1'))!.cachedAt, now);
+    await pumpEventQueue();
+    await dao.deleteRow('1');
+    await expectation;
+  });
+
+  test('clearListOrders forgets pages and keeps rows', () async {
+    await dao.saveFirstPage('', PageSlice(items: [_value('1')], total: 1), now);
+    await dao.clearListOrders();
+    expect(await dao.readFirstPage(''), isNull);
+    expect(await dao.readRow('1'), isNotNull);
+  });
+}

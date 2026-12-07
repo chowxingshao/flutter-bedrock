@@ -1,7 +1,8 @@
 import 'dart:io';
 
 // Proves the generators end to end: copies the project to a temp directory,
-// generates a feature and a component there, then runs format, analyze, the
+// generates a plain, a `--cached` and a `--local` feature and a component
+// there, then runs format, analyze, the
 // guards and the full test suite. The working tree is never touched.
 // Pass `--keep` to leave the temp copy for inspection.
 
@@ -24,6 +25,24 @@ const _steps = [
     'feature',
     'purchase_orders',
     'purchase_order',
+  ],
+  [
+    'dart',
+    'run',
+    'tool/generate.dart',
+    'feature',
+    'price_lists',
+    'price_list',
+    '--cached',
+  ],
+  [
+    'dart',
+    'run',
+    'tool/generate.dart',
+    'feature',
+    'field_notes',
+    'field_note',
+    '--local',
   ],
   ['dart', 'run', 'tool/generate.dart', 'component', 'status_pill'],
   ['dart', 'format', '--output=none', '--set-exit-if-changed', 'lib', 'test'],

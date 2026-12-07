@@ -3,6 +3,18 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-05 — Generator database modes
+
+- `dart run tool/generate.dart feature <plural> <singular> --cached` scaffolds a list that caches like Items (page 1 per query and every fetched row, fresh for 1 minute, shown for up to 7 days, saved-data notice). `--local` scaffolds a device-only list with a create/edit form and delete. Both add their Drift tables and DAO to `AppDatabase`, raise the schema version, write the migration step and run build_runner and `make-migrations`, so the snapshot and schema tests come with them.
+- `--local` rows are wiped when a session ends, like every table; with `ENABLE_DATABASE` off the feature's list, form and edit screens show a not-available state.
+- `ReadCache` (core) holds the stale-while-revalidate logic; Items uses it with unchanged behavior.
+- `AppSavedDataBanner` is now a shared widget (catalog: Feedback).
+- `verify_generators` generates a plain, a cached and a local feature.
+- Breaking for custom code:
+  - `ItemsDao.readItem`/`watchItem`/`saveItem`/`deleteItem` are now `readRow`/`watchRow`/`saveRow`/`deleteRow`; `CachedItem` is `StoredRow<Item>`.
+  - `SavedDataBanner` (Items) is `AppSavedDataBanner` in `lib/shared/widgets/feedback/`.
+  - `anchors` in `tool/generator/wiring.dart` maps a file to a list of markers.
+
 ## 2026-12-04 — Local database
 
 - The optional Drift database (`ENABLE_DATABASE`, now on in dev and staging) is a working pattern: `AppDatabase` lives in `lib/app/database/` and lists the tables and DAOs each feature owns; `composeDatabase` opens it only when enabled.

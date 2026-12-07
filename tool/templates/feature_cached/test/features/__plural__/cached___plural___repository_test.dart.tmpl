@@ -1,0 +1,118 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/storage/freshness.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/data/cached_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+import '../../support/memory_read_cache_store.dart';
+
+const _one = {{Singular}}(id: '1', name: 'One');
+
+class _Remote implements {{Plural}}Repository {
+  Result<PageSlice<{{Singular}}>> listResult = const Success(
+    PageSlice(items: [_one], total: 1),
+  );
+  Result<{{Singular}}> getResult = const Success(_one);
+  void Function()? during;
+
+  @override
+  FutureResult<PageSlice<{{Singular}}>> list(
+    {{Plural}}Query query, {
+    required int page,
+    required int pageSize,
+  }) async {
+    during?.call();
+    return listResult;
+  }
+
+  @override
+  FutureResult<{{Singular}}> getById(String id) async {
+    during?.call();
+    return getResult;
+  }
+}
+
+void main() {
+  late _Remote remote;
+  late MemoryReadCacheStore<{{Singular}}> store;
+  late int generation;
+  late Cached{{Plural}}Repository repository;
+
+  setUp(() {
+    remote = _Remote();
+    store = MemoryReadCacheStore((value) => value.id);
+    generation = 0;
+    repository = Cached{{Plural}}Repository(
+      remote: remote,
+      store: store,
+      freshness: FreshnessPolicy(
+        maxAge: const Duration(minutes: 1),
+        maxStale: const Duration(days: 7),
+      ),
+      generation: () => generation,
+    );
+  });
+  tearDown(() => store.dispose());
+
+  test('page 1 is saved and read back; later pages are not', () async {
+    await repository.list(const {{Plural}}Query(), page: 1, pageSize: 20);
+    final cached = await repository.readCachedFirstPage(const {{Plural}}Query());
+    expect(cached!.items.single.name, 'One');
+
+    store.pages.clear();
+    await repository.list(const {{Plural}}Query(), page: 2, pageSize: 20);
+    expect(store.pages, isEmpty);
+  });
+
+  test('a failed refresh keeps the saved page', () async {
+    await repository.list(const {{Plural}}Query(), page: 1, pageSize: 20);
+    remote.listResult = const Failure(NetworkException('offline'));
+    final result = await repository.list(
+      const {{Plural}}Query(),
+      page: 1,
+      pageSize: 20,
+    );
+    expect(result.errorOrNull, isA<NetworkException>());
+    expect(
+      (await repository.readCachedFirstPage(const {{Plural}}Query()))!.items,
+      hasLength(1),
+    );
+  });
+
+  test('a response from an earlier session is not saved', () async {
+    remote.during = () => generation++;
+    await repository.list(const {{Plural}}Query(), page: 1, pageSize: 20);
+    await repository.getById('1');
+    expect(store.pages, isEmpty);
+    expect(store.rows, isEmpty);
+  });
+
+  test('getById saves the row and a 404 deletes it', () async {
+    await repository.getById('1');
+    expect(store.rows['1'], isNotNull);
+    remote.getResult = const Failure(NotFoundException('gone'));
+    await repository.getById('1');
+    expect(store.rows['1'], isNull);
+  });
+
+  test('a failing store read falls back to null', () async {
+    store.failReads = true;
+    expect(
+      await repository.readCachedFirstPage(const {{Plural}}Query()),
+      isNull,
+    );
+  });
+
+  test('the cache key follows the URL parameters', () {
+    expect(Cached{{Plural}}Repository.cacheKey(const {{Plural}}Query()), '');
+    expect(
+      Cached{{Plural}}Repository.cacheKey(const {{Plural}}Query(search: 'a b')),
+      'q=a+b',
+    );
+  });
+}

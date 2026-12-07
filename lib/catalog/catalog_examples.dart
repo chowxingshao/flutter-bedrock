@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/catalog/api_scenario_example.dart';
 import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_bedrock/catalog/motion_example.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_avatar/app_avatar.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_bedrock/shared/widgets/app_tooltip/app_tooltip.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_offline_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_progress_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_snack_bar.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/online_status_scope.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_autocomplete.dart';
@@ -379,6 +381,11 @@ class _CatalogExamplesState extends State<CatalogExamples> {
           // token-ok: fixed demo frame showing the compact (row-sized) variant
           const SizedBox(height: 56, child: AppBuildErrorView()),
           const OnlineStatusScope(isOnline: false, child: AppOfflineBanner()),
+          AppSavedDataBanner(
+            cachedAt: DateTime.now().subtract(const Duration(hours: 2)),
+            revalidateError: const NetworkException('offline'),
+            onRetry: () {},
+          ),
           Skeletonizer(
             enabled: _loading,
             child: AppListTile(title: sample, subtitle: l.itemsDescription),

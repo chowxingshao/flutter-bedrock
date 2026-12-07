@@ -2,18 +2,18 @@ import 'package:drift/drift.dart';
 import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/storage/cached.dart';
+import 'package:flutter_bedrock/core/storage/read_cache.dart';
 import 'package:flutter_bedrock/features/items/data/local/item_tables.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 
 part 'items_dao.g.dart';
 
-/// An item as the database stored it.
-typedef CachedItem = ({Item item, DateTime cachedAt});
-
 /// Local storage for Items: the first page of each list query and every item
 /// the app fetched (docs/local-persistence.md).
 @DriftAccessor(tables: [ItemRecords, ItemLists, ItemListEntries])
-class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
+class ItemsDao extends DatabaseAccessor<AppDatabase>
+    with _$ItemsDaoMixin
+    implements ReadCacheStore<Item> {
   ItemsDao(super.attachedDatabase);
 
   /// Cached list queries kept; the oldest is dropped beyond this.
@@ -25,6 +25,7 @@ class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
   /// Stores [slice] as the first page of [queryKey], replacing any earlier
   /// one, then drops the oldest queries beyond [maxQueries] and prunes rows
   /// older than [keepFor] that no list uses.
+  @override
   Future<void> saveFirstPage(
     String queryKey,
     PageSlice<Item> slice,
@@ -56,6 +57,7 @@ class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
     await _evict(now);
   });
 
+  @override
   Future<CachedPage<Item>?> readFirstPage(String queryKey) async {
     final list = await (select(
       itemLists,
@@ -78,23 +80,28 @@ class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
     );
   }
 
-  Future<CachedItem?> readItem(String id) =>
-      _byId(id).getSingleOrNull().then(_cached);
+  @override
+  Future<StoredRow<Item>?> readRow(String id) =>
+      _byId(id).getSingleOrNull().then(_stored);
 
   /// Emits the row now and after every change to it (`null` when absent).
-  Stream<CachedItem?> watchItem(String id) =>
-      _byId(id).watchSingleOrNull().map(_cached);
+  @override
+  Stream<StoredRow<Item>?> watchRow(String id) =>
+      _byId(id).watchSingleOrNull().map(_stored);
 
-  Future<void> saveItem(Item item, DateTime now) async {
-    await into(itemRecords).insertOnConflictUpdate(_record(item, now));
+  @override
+  Future<void> saveRow(Item value, DateTime now) async {
+    await into(itemRecords).insertOnConflictUpdate(_record(value, now));
   }
 
   /// Deletes the row; its places on cached pages go with it.
-  Future<void> deleteItem(String id) async {
+  @override
+  Future<void> deleteRow(String id) async {
     await (delete(itemRecords)..where((r) => r.id.equals(id))).go();
   }
 
   /// Forgets every cached page (positions and totals changed); rows stay.
+  @override
   Future<void> clearListOrders() async {
     await delete(itemLists).go();
   }
@@ -123,8 +130,8 @@ class ItemsDao extends DatabaseAccessor<AppDatabase> with _$ItemsDaoMixin {
         .go();
   }
 
-  static CachedItem? _cached(ItemRecord? row) =>
-      row == null ? null : (item: _item(row), cachedAt: row.cachedAt);
+  static StoredRow<Item>? _stored(ItemRecord? row) =>
+      row == null ? null : (value: _item(row), cachedAt: row.cachedAt);
 
   static Item _item(ItemRecord row) => Item(
     id: row.id,

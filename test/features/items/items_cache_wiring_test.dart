@@ -79,7 +79,7 @@ void main() {
     c.listen(itemProvider('1'), (_, _) {});
     final entry = await c.read(itemProvider('1').future);
     expect(entry.value.name, 'Desk lamp');
-    expect(await database.itemsDao.readItem('1'), isNotNull);
+    expect(await database.itemsDao.readRow('1'), isNotNull);
   });
 
   test(
@@ -101,7 +101,7 @@ void main() {
       await session.signOut(); // the mock backend answers later
       expect((await pending).isSuccess, isTrue);
 
-      expect(await database.itemsDao.readItem('1'), isNull);
+      expect(await database.itemsDao.readRow('1'), isNull);
     },
   );
 
@@ -118,6 +118,6 @@ void main() {
 
     await c.read(itemsRepositoryProvider).get('1');
 
-    expect(await database.itemsDao.readItem('1'), isNotNull);
+    expect(await database.itemsDao.readRow('1'), isNotNull);
   });
 }

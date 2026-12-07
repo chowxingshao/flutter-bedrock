@@ -1,0 +1,120 @@
+import 'package:{{package}}/app/database/app_database.dart';
+import 'package:{{package}}/core/error/app_exception.dart';
+import 'package:{{package}}/core/logging/app_logger.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/data/local/{{plural}}_dao.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+/// {{pluralSentence}} in the local database. A storage error is logged with
+/// its type only (its text can carry row contents) and returned as
+/// `UnknownException(code: 'LOCAL_STORAGE')`.
+class Local{{Plural}}Repository implements {{Plural}}Repository {
+  Local{{Plural}}Repository(this.dao, {this.logger, DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  static const int maxNameLength = {{singularCamel}}NameMaxLength;
+
+  final {{Plural}}Dao dao;
+  final AppLogger? logger;
+  final DateTime Function() _now;
+
+  @override
+  FutureResult<PageSlice<{{Singular}}>> list(
+    {{Plural}}Query query, {
+    required int page,
+    required int pageSize,
+  }) => _guard(() async {
+    final rows = await dao.page(
+      query.search,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    );
+    return Success(
+      PageSlice(
+        items: [for (final row in rows) _entity(row)],
+        total: await dao.count(query.search),
+      ),
+    );
+  });
+
+  @override
+  FutureResult<{{Singular}}> getById(String id) async {
+    final key = int.tryParse(id);
+    if (key == null) return _notFound(id);
+    return _guard(() async {
+      final row = await dao.byId(key);
+      return row == null ? _notFound(id) : Success(_entity(row));
+    });
+  }
+
+  @override
+  FutureResult<{{Singular}}> create({{Singular}}Draft draft) async {
+    final invalid = _validate(draft);
+    if (invalid != null) return Failure(invalid);
+    return _guard(
+      () async => Success(_entity(await dao.add(draft.name.trim(), _now()))),
+    );
+  }
+
+  @override
+  FutureResult<{{Singular}}> update(String id, {{Singular}}Draft draft) async {
+    final invalid = _validate(draft);
+    if (invalid != null) return Failure(invalid);
+    final key = int.tryParse(id);
+    if (key == null) return _notFound(id);
+    return _guard(() async {
+      final row = await dao.rename(key, draft.name.trim(), _now());
+      return row == null ? _notFound(id) : Success(_entity(row));
+    });
+  }
+
+  @override
+  FutureResult<void> delete(String id) async {
+    final key = int.tryParse(id);
+    if (key == null) return _notFound(id);
+    return _guard(
+      () async =>
+          await dao.remove(key) ? const Success<void>(null) : _notFound(id),
+    );
+  }
+
+  static ValidationException? _validate({{Singular}}Draft draft) {
+    final name = draft.name.trim();
+    if (name.isNotEmpty && name.length <= maxNameLength) return null;
+    return const ValidationException(
+      'The name must be 1 to 120 characters.',
+      errors: {
+        'name': ['invalid'],
+      },
+    );
+  }
+
+  static Result<T> _notFound<T>(String id) =>
+      Failure(NotFoundException('No {{singularWords}} with id $id'));
+
+  FutureResult<T> _guard<T>(Future<Result<T>> Function() body) async {
+    try {
+      return await body();
+    } on Object catch (error, stackTrace) {
+      logger?.error(
+        '{{pluralSentence}} storage failed',
+        stackTrace: stackTrace,
+        context: {'errorType': '${error.runtimeType}'},
+      );
+      return const Failure(
+        UnknownException('Local storage failed.', code: 'LOCAL_STORAGE'),
+      );
+    }
+  }
+
+  static {{Singular}} _entity({{Singular}}Record row) => {{Singular}}(
+    id: '${row.id}',
+    name: row.name,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+}

@@ -1,0 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show AsyncNotifierProviderFamily, FutureProviderFamily;
+import 'package:{{package}}/app/database/database_providers.dart';
+import 'package:{{package}}/core/di/providers.dart';
+import 'package:{{package}}/core/result/result.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/state/paged_list_controller.dart';
+import 'package:{{package}}/core/utils/typedefs.dart';
+import 'package:{{package}}/features/{{plural}}/data/local_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/data/unavailable_{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_query.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{plural}}_repository.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+/// Whether the local database is on (ENABLE_DATABASE). The screens show
+/// `{{pluralCamel}}Unavailable` when it is off.
+final {{pluralCamel}}DatabaseAvailableProvider = Provider<bool>(
+  (ref) => ref.watch(appDatabaseProvider) != null,
+);
+
+/// {{pluralSentence}} stored only on this device (docs/local-persistence.md).
+final {{pluralCamel}}RepositoryProvider = Provider<{{Plural}}Repository>((ref) {
+  final database = ref.watch(appDatabaseProvider);
+  if (database == null) return Unavailable{{Plural}}Repository();
+  return Local{{Plural}}Repository(
+    database.{{pluralCamel}}Dao,
+    logger: ref.watch(loggerProvider),
+  );
+});
+
+/// One list per query (docs/state-and-navigation.md). Invalidate the family
+/// after a write: `ref.invalidate({{pluralCamel}}ListProvider)`.
+final AsyncNotifierProviderFamily<
+  {{Plural}}Controller,
+  PagedList<{{Singular}}>,
+  {{Plural}}Query
+>
+{{pluralCamel}}ListProvider = AsyncNotifierProvider.autoDispose
+    .family<{{Plural}}Controller, PagedList<{{Singular}}>, {{Plural}}Query>(
+      {{Plural}}Controller.new,
+      retry: (_, _) => null,
+    );
+
+class {{Plural}}Controller
+    extends PagedListController<{{Singular}}, {{Plural}}Query> {
+  {{Plural}}Controller(super.query);
+
+  @override
+  FutureResult<PageSlice<{{Singular}}>> fetchPage(
+    {{Plural}}Query query,
+    int page,
+    int pageSize,
+  ) => ref
+      .read({{pluralCamel}}RepositoryProvider)
+      .list(query, page: page, pageSize: pageSize);
+
+  @override
+  Object idOf({{Singular}} item) => item.id;
+}
+
+/// One {{singularWords}}, for the edit screen.
+final FutureProviderFamily<{{Singular}}, String> {{singularCamel}}Provider =
+    FutureProvider.autoDispose.family<{{Singular}}, String>((ref, id) async {
+      final result = await ref.watch({{pluralCamel}}RepositoryProvider).getById(id);
+      return switch (result) {
+        Success(:final value) => value,
+        Failure(:final error) => throw error,
+      };
+    }, retry: (_, _) => null);

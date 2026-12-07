@@ -1,0 +1,25 @@
+/// A {{singularWords}}, stored only on this device. Add the fields you need
+/// (and a migration step for the new columns).
+class {{Singular}} {
+  const {{Singular}}({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String name;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+}
+
+/// The longest name the repository accepts.
+const {{singularCamel}}NameMaxLength = 120;
+
+/// What the form edits.
+class {{Singular}}Draft {
+  const {{Singular}}Draft({required this.name});
+
+  final String name;
+}

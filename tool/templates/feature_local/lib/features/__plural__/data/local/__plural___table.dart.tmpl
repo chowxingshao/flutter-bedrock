@@ -1,0 +1,10 @@
+import 'package:drift/drift.dart';
+
+/// {{pluralSentence}}, stored only on this device and wiped when a session
+/// ends (docs/local-persistence.md).
+class {{Singular}}Records extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}

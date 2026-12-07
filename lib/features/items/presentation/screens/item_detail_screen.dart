@@ -5,11 +5,11 @@ import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/storage/cached.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
-import 'package:flutter_bedrock/features/items/presentation/widgets/saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_loading_indicator.dart';
+import 'package:flutter_bedrock/shared/widgets/feedback/app_saved_data_banner.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/app_snack_bar.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_bedrock/shared/widgets/lists/app_async_view.dart';
@@ -67,7 +67,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
           final item = entry.value;
           return AppListView(
             children: [
-              SavedDataBanner(
+              AppSavedDataBanner(
                 cachedAt: entry.cachedAt,
                 revalidateError: entry.revalidateError,
                 onRetry: () => ref.invalidate(provider),

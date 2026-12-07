@@ -32,6 +32,9 @@ void main() {
           'pluralKebab': 'purchase-orders',
           'pluralWords': 'purchase orders',
           'singularWords': 'purchase order',
+          'singularCamel': 'purchaseOrder',
+          'singularKebab': 'purchase-order',
+          'pluralSentence': 'Purchase orders',
         },
       );
     });

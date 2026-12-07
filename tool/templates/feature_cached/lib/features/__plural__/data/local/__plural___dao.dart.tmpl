@@ -1,0 +1,142 @@
+import 'package:drift/drift.dart';
+import 'package:{{package}}/app/database/app_database.dart';
+import 'package:{{package}}/core/state/paged_list.dart';
+import 'package:{{package}}/core/storage/cached.dart';
+import 'package:{{package}}/core/storage/read_cache.dart';
+import 'package:{{package}}/features/{{plural}}/data/local/{{plural}}_tables.dart';
+import 'package:{{package}}/features/{{plural}}/domain/{{singular}}.dart';
+
+part '{{plural}}_dao.g.dart';
+
+/// Local copies of {{pluralWords}}: the first page of each list query and
+/// every {{singularWords}} the app fetched (docs/local-persistence.md).
+@DriftAccessor(
+  tables: [{{Singular}}Records, {{Singular}}Lists, {{Singular}}ListEntries],
+)
+class {{Plural}}Dao extends DatabaseAccessor<AppDatabase>
+    with _${{Plural}}DaoMixin
+    implements ReadCacheStore<{{Singular}}> {
+  {{Plural}}Dao(super.attachedDatabase);
+
+  /// Cached list queries kept; the oldest is dropped beyond this.
+  static const maxQueries = 20;
+
+  /// Rows no list uses are pruned after this.
+  static const keepFor = Duration(days: 7);
+
+  @override
+  Future<void> saveFirstPage(
+    String queryKey,
+    PageSlice<{{Singular}}> slice,
+    DateTime now,
+  ) => transaction(() async {
+    for (final value in slice.items) {
+      await into({{singularCamel}}Records).insertOnConflictUpdate(_record(value, now));
+    }
+    await into({{singularCamel}}Lists).insertOnConflictUpdate(
+      {{Singular}}ListsCompanion.insert(
+        queryKey: queryKey,
+        total: slice.total,
+        cachedAt: now,
+      ),
+    );
+    await (delete(
+      {{singularCamel}}ListEntries,
+    )..where((e) => e.queryKey.equals(queryKey))).go();
+    await batch(
+      (b) => b.insertAll({{singularCamel}}ListEntries, [
+        for (final (position, value) in slice.items.indexed)
+          {{Singular}}ListEntriesCompanion.insert(
+            queryKey: queryKey,
+            position: position,
+            itemId: value.id,
+          ),
+      ]),
+    );
+    await _evict(now);
+  });
+
+  @override
+  Future<CachedPage<{{Singular}}>?> readFirstPage(String queryKey) async {
+    final list = await (select(
+      {{singularCamel}}Lists,
+    )..where((l) => l.queryKey.equals(queryKey))).getSingleOrNull();
+    if (list == null) return null;
+    final query =
+        select({{singularCamel}}ListEntries).join([
+            innerJoin(
+              {{singularCamel}}Records,
+              {{singularCamel}}Records.id.equalsExp({{singularCamel}}ListEntries.itemId),
+            ),
+          ])
+          ..where({{singularCamel}}ListEntries.queryKey.equals(queryKey))
+          ..orderBy([OrderingTerm.asc({{singularCamel}}ListEntries.position)]);
+    final rows = await query.get();
+    return CachedPage(
+      items: [for (final row in rows) _value(row.readTable({{singularCamel}}Records))],
+      total: list.total,
+      cachedAt: list.cachedAt,
+    );
+  }
+
+  @override
+  Future<StoredRow<{{Singular}}>?> readRow(String id) =>
+      _byId(id).getSingleOrNull().then(_stored);
+
+  @override
+  Stream<StoredRow<{{Singular}}>?> watchRow(String id) =>
+      _byId(id).watchSingleOrNull().map(_stored);
+
+  @override
+  Future<void> saveRow({{Singular}} value, DateTime now) async {
+    await into({{singularCamel}}Records).insertOnConflictUpdate(_record(value, now));
+  }
+
+  @override
+  Future<void> deleteRow(String id) async {
+    await (delete({{singularCamel}}Records)..where((r) => r.id.equals(id))).go();
+  }
+
+  @override
+  Future<void> clearListOrders() async {
+    await delete({{singularCamel}}Lists).go();
+  }
+
+  SimpleSelectStatement<${{Singular}}RecordsTable, {{Singular}}Record> _byId(
+    String id,
+  ) => select({{singularCamel}}Records)..where((r) => r.id.equals(id));
+
+  Future<void> _evict(DateTime now) async {
+    final keys =
+        await (select({{singularCamel}}Lists)
+              ..orderBy([(l) => OrderingTerm.desc(l.cachedAt)]))
+            .map((l) => l.queryKey)
+            .get();
+    if (keys.length > maxQueries) {
+      await (delete(
+        {{singularCamel}}Lists,
+      )..where((l) => l.queryKey.isIn(keys.skip(maxQueries)))).go();
+    }
+    final used = selectOnly({{singularCamel}}ListEntries)
+      ..addColumns([{{singularCamel}}ListEntries.itemId]);
+    await (delete({{singularCamel}}Records)..where(
+          (r) =>
+              r.cachedAt.isSmallerThanValue(now.subtract(keepFor)) &
+              r.id.isNotInQuery(used),
+        ))
+        .go();
+  }
+
+  static StoredRow<{{Singular}}>? _stored({{Singular}}Record? row) =>
+      row == null ? null : (value: _value(row), cachedAt: row.cachedAt);
+
+  static {{Singular}} _value({{Singular}}Record row) =>
+      {{Singular}}(id: row.id, name: row.name);
+
+  static {{Singular}}RecordsCompanion _record({{Singular}} value, DateTime now) =>
+      {{Singular}}RecordsCompanion.insert(
+        id: value.id,
+        name: value.name,
+        cachedAt: now,
+      );
+}
