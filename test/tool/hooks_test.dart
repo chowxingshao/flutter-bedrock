@@ -155,6 +155,128 @@ void main() {
     });
   });
 
+  group('pre-push', () {
+    const a = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const b = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    test('parses git stdin lines', () {
+      final updates = parsePushUpdates(
+        'refs/heads/x $a refs/heads/x $b\n\nrefs/heads/y $zeroSha refs/heads/y $a\n',
+      );
+      expect(updates, hasLength(2));
+      expect(updates.first.localSha, a);
+      expect(updates.first.remoteSha, b);
+      expect(updates.last.localSha, zeroSha);
+    });
+
+    List<String>? docs(String base, String head) => ['docs/x.md'];
+    List<String>? code(String base, String head) => ['lib/a.dart'];
+    String? noBase(String sha) => null;
+    String? mainBase(String sha) => b;
+
+    test('a docs-only push skips the tests', () {
+      expect(
+        prePushNeedsTests(
+          parsePushUpdates('refs/heads/x $a refs/heads/x $b'),
+          newBranchBase: noBase,
+          changedPaths: docs,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a code change runs the tests', () {
+      expect(
+        prePushNeedsTests(
+          parsePushUpdates('refs/heads/x $a refs/heads/x $b'),
+          newBranchBase: noBase,
+          changedPaths: code,
+        ),
+        isTrue,
+      );
+    });
+
+    test('an existing branch diffs from the remote sha', () {
+      final ranges = <String>[];
+      prePushNeedsTests(
+        parsePushUpdates('refs/heads/x $a refs/heads/x $b'),
+        newBranchBase: noBase,
+        changedPaths: (base, head) {
+          ranges.add('$base..$head');
+          return ['docs/x.md'];
+        },
+      );
+      expect(ranges, ['$b..$a']);
+    });
+
+    test('a new branch diffs from its base on main', () {
+      final ranges = <String>[];
+      prePushNeedsTests(
+        parsePushUpdates('refs/heads/x $a refs/heads/x $zeroSha'),
+        newBranchBase: mainBase,
+        changedPaths: (base, head) {
+          ranges.add('$base..$head');
+          return ['docs/x.md'];
+        },
+      );
+      expect(ranges, ['$b..$a']);
+    });
+
+    test('an unresolved base or a git error runs the tests', () {
+      expect(
+        prePushNeedsTests(
+          parsePushUpdates('refs/heads/x $a refs/heads/x $zeroSha'),
+          newBranchBase: noBase,
+          changedPaths: docs,
+        ),
+        isTrue,
+      );
+      expect(
+        prePushNeedsTests(
+          parsePushUpdates('refs/heads/x $a refs/heads/x $b'),
+          newBranchBase: noBase,
+          changedPaths: (base, head) => null,
+        ),
+        isTrue,
+      );
+    });
+
+    test('a branch deletion or an empty push runs nothing', () {
+      expect(
+        prePushNeedsTests(
+          parsePushUpdates('(delete) $zeroSha refs/heads/x $b'),
+          newBranchBase: noBase,
+          changedPaths: code,
+        ),
+        isFalse,
+      );
+      expect(
+        prePushNeedsTests(
+          const [],
+          newBranchBase: noBase,
+          changedPaths: code,
+        ),
+        isFalse,
+      );
+    });
+
+    test('the step is the full test suite', () {
+      expect(prePushStep.executable, 'flutter');
+      expect(prePushStep.arguments, ['test', '--no-pub']);
+    });
+
+    test('git hook variables are not passed to the tests', () {
+      expect(
+        withoutGitVariables({
+          'GIT_DIR': '.git',
+          'GIT_INDEX_FILE': 'x',
+          'PATH': '/bin',
+        }),
+        {'PATH': '/bin'},
+      );
+    });
+  });
+
   group('install_hooks', () {
     late Directory repo;
 
@@ -202,7 +324,7 @@ void main() {
   });
 
   test('committed hook shims call tool/hooks.dart', () {
-    for (final hook in ['pre-commit', 'commit-msg']) {
+    for (final hook in ['pre-commit', 'commit-msg', 'pre-push']) {
       final shim = File('.githooks/$hook').readAsStringSync();
       expect(shim, startsWith('#!/bin/sh\n'));
       expect(shim, contains('dart run tool/hooks.dart $hook'));
@@ -228,7 +350,7 @@ void main() {
     () {
       final index = Process.runSync('git', ['ls-files', '-s', '.githooks']);
       final lines = (index.stdout as String).trim().split('\n');
-      expect(lines, hasLength(2));
+      expect(lines, hasLength(3));
       for (final line in lines) {
         expect(line, startsWith('100755'), reason: line);
       }
