@@ -71,7 +71,7 @@ class StoryState {
 ### Files
 
 - One story per widget: `lib/catalog/stories/<family>/<widget>_story.dart`, exporting one top-level `final <widget>Story = WidgetStory(...)`. `<family>` is the `CatalogSection` name.
-- `lib/catalog/stories/story_registry.dart`: `final List<WidgetStory> catalogStories = [...]`, with two anchors: `// bedrock:anchor catalog-story-imports` on the line after the last import (new imports go above it), and `// bedrock:anchor catalog-stories` as the last line inside the list (new entries go above it).
+- `lib/catalog/stories/story_registry.dart`: `final List<WidgetStory> catalogStories = [...]`, with one anchor, `// bedrock:anchor catalog-stories`, as the last line inside the list (new entries go above it). Imports are added with the generator's existing `addImport`, which inserts and re-sorts the import block, as the feature generator does for the router (amended during planning, 2026-12-07; the design had a second, imports-only anchor).
 - `CatalogSection` stays in `lib/catalog/catalog_registry.dart`.
 
 ### Catalog shell
@@ -90,7 +90,7 @@ class StoryState {
 
 - The test scans `lib/shared/widgets/**/*.dart` (not `*.g.dart`) for public classes that extend `StatelessWidget`, `StatefulWidget`, `ConsumerWidget`, `ConsumerStatefulWidget`, `InheritedWidget`, `InheritedNotifier` or `InheritedModel`. It also counts any public class that extends a shared widget it has already found, transitively.
 - Generic parameters are ignored: `AppDropdownField<T>` is `AppDropdownField`, and a registered `Type` is compared by its name with any `<...>` removed.
-- If a public class with a name starting with `App` extends a base the scan cannot classify, the test fails and names it. The fix is to add the base to the list deliberately; the test never guesses.
+- A base is classifiable when it is a widget base, a known non-widget base (`ThemeExtension`, `DataTableSource`, `ChangeNotifier`), a class declared in `lib/shared/widgets` (for example `AppIconData`), or a generated private base (`_$...`). If a public class with a name starting with `App` extends any other base, the test fails and names it. The fix is to add the base to the right list deliberately; the test never guesses.
 
 ### Covered
 
@@ -120,11 +120,13 @@ The test fails, naming the class and the fix, when:
 
 ### Baseline
 
-Today 21 of 63 widget classes are named nowhere in `lib/catalog`. At the end of this sub-project none are uncovered. Most get a real story. `covers` is for internal parts shown by their parent (likely `AppCardLeading`, `AppDialogLayout`). Exemptions are for widgets that cannot render meaningfully alone or that need app services (likely `RoleGate`, `LoadingOverlay`, `AppDoubleBackToExit`, `AppUnsavedChangesGuard`). The final list is settled during implementation; every reason is reviewed in the PR.
+Measured during planning with the scan above (generic and multi-line declarations included): 69 widget classes, of which 22 are named nowhere in `lib/catalog` (the roadmap's 21 plus `AppAsyncView`). At the end of this sub-project none are uncovered: 58 get their own story, 7 are covered by a related story (`AppRangeSlider`, `AppCardLeading`, `AppSearchAppBarBottom`, `AppDialogLayout`, `AppStateView`, `OnlineStatusScope`, `AppSkeletonizerScope`), and 4 are exempt (`RoleGate`, `LoadingOverlay`, `AppDoubleBackToExit`, `AppUnsavedChangesGuard`). Every reason is reviewed in the PR.
+
+The launch helpers `showAppSnackBar`, `showAppBottomSheet`, `showAppDateRangePicker` and `showAppConfirmDialog` have no widget class of their own. They keep a demo as a named state in the closest story (AppBanner, AppCustomDialog, AppDatePicker and AppConfirmDialog), and that story's note says so.
 
 ### Rulebook
 
-New rule page in `docs/rules/` ("Every shared widget has a story"), with Incorrect/Correct code, pointing at this test, so `test/tool/docs_rulebook_test.dart` stays green.
+A new rule, "Every shared widget has a story", in `docs/rules/widgets.md` (the existing widget rule page, already linked from `docs/README.md`), with Incorrect/Correct code, pointing at this test, so `test/tool/docs_rulebook_test.dart` stays green.
 
 ## 3. Tests driven by stories
 
@@ -162,20 +164,20 @@ A plain test on every OS (in `story_registry_test.dart`): every PNG under `test/
   1. `lib/shared/widgets/<name>/<name>.dart` (unchanged template).
   2. `lib/catalog/stories/<family>/<name>_story.dart`: a `WidgetStory` with a working `Default` state that shows `AppLocalizations.of(context).catalogSample`, commented `Disabled` / `Loading` / `Error` placeholders, and a one-line comment about `golden: true`.
   3. `test/shared/widgets/<name>_test.dart`: pumps the widget with `pumpApp` and finds it.
-- Modifies `lib/catalog/stories/story_registry.dart` at both anchors through `insertAtAnchor`. The anchors join `anchors` in `tool/generator/wiring.dart`, so `test/tool/generator_anchors_test.dart` protects them.
+- Modifies `lib/catalog/stories/story_registry.dart`: the entry through `insertAtAnchor`, the import through `addImport`. The anchor joins `anchors` in `tool/generator/wiring.dart`, so `test/tool/generator_anchors_test.dart` protects it.
 - The next-step text drops "add it to the catalog by hand" and says to fill in the story's states.
 - `tool/verify_generators.dart` needs no new step: it already runs `flutter test` in its copy, so the generated `status_pill` is smoke-tested, counted by the coverage guard, and checked by its starter test.
 
 ### Migration
 
-Family by family, one commit each. Each family's examples move from `catalog_examples.dart` into story files, keeping today's behavior (interactive demos become `StatefulBuilder` states). The 21 uncovered widgets each get a story, a `covers` entry or a reasoned exemption. After the last family, `catalog_examples.dart` is deleted.
+Family by family, one commit each. Each family's examples move from `catalog_examples.dart` into story files, keeping today's behavior (interactive demos become `StatefulBuilder` states). The 22 uncovered widgets each get a story, a `covers` entry or a reasoned exemption. After the last family, `catalog_examples.dart` is deleted.
 
 ### Docs
 
 - `docs/component-catalog.md`: rewritten. Running it, families, stories and states, adding a story, the golden opt-in, `covers`, exemptions, showcases.
 - `docs/generators.md`, "Component": the three files, `--family`, the anchors.
 - `docs/testing.md`: the smoke test, story goldens, the orphan guard.
-- `docs/rules/`: the new coverage rule.
+- `docs/rules/widgets.md`: the new coverage rule.
 - `CLAUDE.md`: the anchor rule also names `lib/catalog/stories/story_registry.dart`.
 - `docs/component-inventory.md`: one line pointing to stories.
 - `CHANGELOG.md`: an entry with Kuala Lumpur date and time.
