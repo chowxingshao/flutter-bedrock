@@ -11,7 +11,7 @@ Native build checks need the real SDK/JDK/Xcode environment. Windows cannot vali
 With an Android device or iOS simulator connected, run:
 
 ```sh
-flutter test integration_test/bedrock_test.dart -d <device-id>
+flutter test integration_test/bedrock_test.dart --flavor dev -d <device-id>
 ```
 
 The native tests cover Items creation, invalid submission, editing and deletion; dark mode and locale changes; and viewer/admin permission flows through the optional demo authentication. They preserve stored appearance preferences after the run. Use a disposable development installation because the test starts the demo application.

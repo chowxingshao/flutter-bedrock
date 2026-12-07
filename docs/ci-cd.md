@@ -35,7 +35,7 @@ Two files, and everything else reads them:
 | File | Holds | Read by |
 | --- | --- | --- |
 | [`.flutter-version`](../.flutter-version) | The Flutter SDK version, alone on one line | CI (`setup-flutter/action.yml`), `tool/doctor.dart`, the docs |
-| [`tool/native_contract.json`](../tool/native_contract.json) | Gradle, AGP, Kotlin, JDK, minSdk, Java target, desugar, iOS deployment target, Swift | `tool/check_native_config.dart` |
+| [`tool/native_contract.json`](../tool/native_contract.json) | Gradle, AGP, Kotlin, JDK, minSdk, Java target, desugar, iOS deployment target, Swift, per-flavor ids, names, icons and deep links | `tool/check_native_config.dart` |
 
 The `.flutter-version` pin is enforced, not advisory: `setup-flutter/action.yml`
 reads the file itself and passes the value to `subosito/flutter-action` via

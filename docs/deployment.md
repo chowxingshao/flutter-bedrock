@@ -45,8 +45,9 @@ too, if any of them drifts from [`tool/native_contract.json`](../tool/native_con
   (`applicationIdSuffix`, `resValue` `app_name`, `manifestPlaceholders`). The
   manifest uses `@string/app_name`, `${deepLinkScheme}` and `${linkHost}`.
 - **iOS:** nine build configurations, `<Debug|Release|Profile>-<flavor>`, each
-  based on `ios/Flutter/<Config>-<flavor>.xcconfig` (`APP_FLAVOR`,
-  `APP_ID_SUFFIX`, `APP_DISPLAY_NAME`, `DEEP_LINK_SCHEME`, `LINK_HOST`), and
+  based on `ios/Flutter/<Config>-<flavor>.xcconfig` (`FLAVOR` (set to
+  `$(APP_FLAVOR)` so Dart's flavor never depends on the last Flutter CLI run),
+  `APP_FLAVOR`, `APP_ID_SUFFIX`, `APP_DISPLAY_NAME`, `DEEP_LINK_SCHEME`, `LINK_HOST`), and
   one shared scheme per flavor. `Info.plist` reads `$(APP_DISPLAY_NAME)` and
   `$(DEEP_LINK_SCHEME)`. The icon set name is set per configuration in
   `project.pbxproj`, because `flutter_launcher_icons` writes it there.
@@ -76,11 +77,15 @@ Each flavor is its own Firebase app (its own id). Push stays opt-in:
 ### Adding a fourth flavor
 
 1. Add it to `flavors` in `tool/native_contract.json`.
-2. Add a `create("<name>")` block to `productFlavors`.
+2. Add a `create("<name>")` block to `productFlavors`, and add the flavor to
+   `flavorIdentity` in `tool/setup_project.dart`, which hard-codes `dev`,
+   `staging` and `prod`; otherwise `setup_project` never renames it.
 3. Add three xcconfig files, three configurations to the project and to each
    target (in Xcode: Project → Info → Configurations, duplicate and rename),
    and a shared scheme named after the flavor.
 4. Add `flutter_launcher_icons-<name>.yaml` and run `dart run flutter_launcher_icons`.
+   For Firebase, add the `ios/config/<name>/` folder and the
+   `android/app/src/<name>/google-services.json` slot.
 5. Add the value to the `Flavor` enum and its `envFileName`, plus an
    `.env.<name>` asset.
 6. Run `dart run tool/check_native_config.dart`.

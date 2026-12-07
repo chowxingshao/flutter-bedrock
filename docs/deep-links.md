@@ -54,7 +54,7 @@ To enable Universal Links:
 2. Set `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements` in all nine Runner build configurations.
 3. Host `https://<host>/.well-known/apple-app-site-association` on each flavor's host for that flavor's bundle id.
 
-`check_native_config` checks the entitlements only when `Runner.entitlements` exists and declares `applinks:`; the value must be `applinks:$(LINK_HOST)`.
+`check_native_config` checks the entitlements only when `Runner.entitlements` exists and declares `applinks:`; a file with other entitlements only (for example push) is fine; the value must be `applinks:$(LINK_HOST)`.
 
 ## What a deep link opens
 
