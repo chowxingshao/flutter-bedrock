@@ -290,7 +290,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "src=\"${PROJECT_DIR}/config/${APP_FLAVOR}/GoogleService-Info.plist\"\nif [ -f \"$src\" ]; then\n  cp \"$src\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/GoogleService-Info.plist\"\nelse\n  echo \"note: no GoogleService-Info.plist for ${APP_FLAVOR}; push stays off for this build.\"\nfi\n";
+			shellScript = "src=\"${PROJECT_DIR}/config/${APP_FLAVOR}/GoogleService-Info.plist\"\nif [ -f \"$src\" ]; then\n  cp \"$src\" \"${TARGET_BUILD_DIR}/${WRAPPER_NAME}/GoogleService-Info.plist\"\nelse\n  echo \"note: no GoogleService-Info.plist for ${APP_FLAVOR}; push stays off for this build.\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

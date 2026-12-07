@@ -3,6 +3,9 @@
 // (docs/deployment.md#flavors).
 #include "Debug.xcconfig"
 
+// Dart reads appFlavor from FLAVOR; set it here so an Xcode-direct build
+// never inherits a stale value from Generated.xcconfig.
+FLAVOR = $(APP_FLAVOR)
 APP_FLAVOR = staging
 APP_ID_SUFFIX = .stg
 APP_DISPLAY_NAME = Bedrock Stg

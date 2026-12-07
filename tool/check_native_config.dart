@@ -282,6 +282,22 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
             '(omit it for an empty suffix), before resValue.',
         count: 1,
       ),
+      // The optional group above reads "no suffix" for a suffix written after
+      // resValue, so an empty suffix is also asserted by absence.
+      if ((v['idSuffix'] as String).isEmpty)
+        NativeCheck(
+          file: gradle,
+          label: '$flavor has no applicationIdSuffix',
+          pattern: RegExp(
+            '${_gradleBlock(flavor)}'
+            r'applicationIdSuffix\s*=\s*"([^"]*)"',
+          ),
+          expected: '',
+          fix:
+              'The $flavor id is the one you publish; remove '
+              'applicationIdSuffix from its block.',
+          count: 0,
+        ),
       NativeCheck(
         file: gradle,
         label: '$flavor app_name',
@@ -409,8 +425,14 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
         NativeCheck(
           file: pbxproj,
           label: '$config-$flavor base xcconfig',
+          // Resolved by file-reference id, not by the /* comment */ Xcode
+          // writes: the lookahead names the file (group 1), group 2 is its
+          // id, and the configuration must point at that id.
           pattern: RegExp(
-            r'baseConfigurationReference = [0-9A-F]{24} /\* (\S+) \*/;'
+            r'(?=[^\r\n]*?\bpath = Flutter/'
+            '(${RegExp.escape('$config-$flavor')}\\.xcconfig);)'
+            r'([0-9A-F]{24}) /\* [^*]+ \*/ = \{isa = PBXFileReference;'
+            r'[\s\S]*?baseConfigurationReference = \2 /\* [^*]+ \*/;'
             r'(?:[^{}]|\{[^{}]*\})*?\bname = '
             '${RegExp.escape('$config-$flavor')};',
           ),
@@ -434,6 +456,9 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
           count: 1,
         ),
         for (final MapEntry(key: setting, value: expected) in {
+          // Dart's appFlavor comes from FLAVOR, which Generated.xcconfig
+          // would otherwise set to whatever the last Flutter CLI run used.
+          'FLAVOR': r'$(APP_FLAVOR)',
           'APP_FLAVOR': flavor,
           'APP_ID_SUFFIX': v['idSuffix'] as String,
           'APP_DISPLAY_NAME': v['displayName'] as String,
@@ -529,6 +554,18 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
       fix:
           "Runner's build phases copy GoogleService-Info.plist from "
           'ios/config/<flavor>/ when present (ios/config/README.md).',
+      count: 1,
+    ),
+    NativeCheck(
+      file: pbxproj,
+      label: 'Copy Firebase config destination',
+      pattern: RegExp(
+        r'cp \\"\$src\\" \\"([^"\\]+)/GoogleService-Info\.plist\\"',
+      ),
+      expected: r'${TARGET_BUILD_DIR}/${WRAPPER_NAME}',
+      fix:
+          'Copy into the built app wrapper; BUILT_PRODUCTS_DIR holds only a '
+          'symlink for archive and install builds.',
       count: 1,
     ),
     NativeCheck(

@@ -11,6 +11,8 @@ void main() {
           as Map<String, dynamic>;
   final checks = nativeChecks(contract);
   final flavors = contract['flavors']! as Map<String, dynamic>;
+  final dev = flavors['dev']! as Map<String, dynamic>;
+  final staging = flavors['staging']! as Map<String, dynamic>;
   final prod = flavors['prod']! as Map<String, dynamic>;
   const pbxproj = 'ios/Runner.xcodeproj/project.pbxproj';
   const gradle = 'android/app/build.gradle.kts';
@@ -40,7 +42,10 @@ void main() {
   test('a drifted flavor deep-link scheme fails with its line', () {
     final report = evaluateNativeChecks(
       checks,
-      read: editing(gradle, (t) => t.replaceFirst('"bedrockdev"', '"other"')),
+      read: editing(
+        gradle,
+        (t) => t.replaceFirst('"${dev['deepLinkScheme']}"', '"other"'),
+      ),
     );
     final failure = report.failures.single;
     expect(failure.check.label, 'dev deep-link scheme');
@@ -59,9 +64,13 @@ void main() {
         ),
       ),
     );
-    final failure = report.failures.single;
+    final failure = report.failures.first;
     expect(failure.check.label, 'prod applicationIdSuffix');
     expect(failure.actual, '.prod');
+    expect(
+      report.failures.map((f) => f.check.label),
+      contains('prod has no applicationIdSuffix'),
+    );
   });
 
   test('a missing flavor block fails', () {
@@ -138,7 +147,7 @@ void main() {
       checks,
       read: editing(
         'ios/Flutter/Release-staging.xcconfig',
-        (t) => t.replaceFirst('Bedrock Stg', 'Other'),
+        (t) => t.replaceFirst('${staging['displayName']}', 'Other'),
       ),
     );
     final failure = report.failures.single;
@@ -163,9 +172,10 @@ void main() {
       checks,
       read: editing(
         pbxproj,
+        // Any base id: the pattern survives setup_project renaming it.
         (t) => t.replaceFirst(
-          r'"com.example.flutterbedrock$(APP_ID_SUFFIX)"',
-          'com.example.flutterbedrock',
+          RegExp(r'"[A-Za-z0-9.\-]+\$\(APP_ID_SUFFIX\)"'),
+          'com.example.app',
         ),
       ),
     );
@@ -177,15 +187,17 @@ void main() {
   test('a configuration based on the wrong xcconfig fails', () {
     final report = evaluateNativeChecks(
       checks,
-      read: editing(
-        pbxproj,
-        (t) => t.replaceFirst(
+      read: editing(pbxproj, (t) {
+        final baseId = RegExp(
+          r'([0-9A-F]{24}) /\* Debug\.xcconfig \*/ = \{isa = PBXFileReference',
+        ).firstMatch(t)!.group(1)!;
+        return t.replaceFirstMapped(
           RegExp(
-            r'(baseConfigurationReference = [0-9A-F]{24} )/\* Debug-dev\.xcconfig \*/;',
+            r'baseConfigurationReference = [0-9A-F]{24}( /\* Debug-dev\.xcconfig \*/;)',
           ),
-          r'$1/* Debug.xcconfig */;',
-        ),
-      ),
+          (m) => 'baseConfigurationReference = $baseId${m[1]}',
+        );
+      }),
     );
     expect(
       report.failures.map((f) => f.check.label),
@@ -324,6 +336,136 @@ void main() {
     expect(report.missingFiles, ['flutter_launcher_icons-staging.yaml']);
   });
 
+  test('prod gaining applicationIdSuffix after resValue also fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        gradle,
+        (t) => t.replaceFirstMapped(
+          RegExp(r'(create\("prod"\)\s*\{[^}]*?resValue\([^\r\n]*\)\r?\n)'),
+          (m) => '${m[1]}            applicationIdSuffix = ".prod"\n',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'prod has no applicationIdSuffix');
+    expect(failure.actual, '1 matches (expected 0)');
+  });
+
+  test('a drifted flavor App Links host in Gradle fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        gradle,
+        (t) => t.replaceFirst('"${dev['linkHost']}"', '"other.example.com"'),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'dev App Links host');
+    expect(failure.actual, 'other.example.com');
+  });
+
+  test('a literal scheme or host in the manifest fails', () {
+    final scheme = evaluateNativeChecks(
+      checks,
+      read: editing(
+        manifest,
+        (t) => t.replaceFirst(
+          r'android:scheme="${deepLinkScheme}"',
+          'android:scheme="${dev['deepLinkScheme']}"',
+        ),
+      ),
+    );
+    expect(scheme.failures.single.check.label, 'Android deep-link scheme');
+    expect(scheme.failures.single.actual, dev['deepLinkScheme']);
+    final host = evaluateNativeChecks(
+      checks,
+      read: editing(
+        manifest,
+        (t) => t.replaceFirst(
+          r'android:host="${linkHost}"',
+          'android:host="${prod['linkHost']}"',
+        ),
+      ),
+    );
+    expect(host.failures.single.check.label, 'Android App Links host');
+    expect(host.failures.single.actual, prod['linkHost']);
+  });
+
+  test('a missing generated icon file is reported', () {
+    const androidIcon =
+        'android/app/src/dev/res/mipmap-anydpi-v26/ic_launcher.xml';
+    final iosIcon =
+        'ios/Runner/Assets.xcassets/${staging['appIcon']}.appiconset/'
+        'Contents.json';
+    final report = evaluateNativeChecks(
+      checks,
+      read: (path) =>
+          path == androidIcon || path == iosIcon ? null : readRepo(path),
+    );
+    expect(report.missingFiles, unorderedEquals([androidIcon, iosIcon]));
+  });
+
+  test('every xcconfig sets FLAVOR from APP_FLAVOR, and drifting fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Flutter/Debug-prod.xcconfig',
+        (t) => t.replaceFirst(
+          RegExp(r'^FLAVOR = .*$', multiLine: true),
+          'FLAVOR = dev',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Debug-prod.xcconfig FLAVOR');
+    expect(failure.actual, 'dev');
+    final missing = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Flutter/Profile-dev.xcconfig',
+        (t) => t.replaceFirst(RegExp(r'^FLAVOR = .*$', multiLine: true), ''),
+      ),
+    );
+    expect(
+      missing.failures.single.check.label,
+      'Profile-dev.xcconfig FLAVOR',
+    );
+  });
+
+  test('a stale comment next to the right file reference still passes', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirstMapped(
+          RegExp(r'(baseConfigurationReference = [0-9A-F]{24}) /\* [^*]+ \*/;'),
+          (m) => '${m[1]} /* Debug.xcconfig */;',
+        ),
+      ),
+    );
+    expect(
+      report.failures.map((f) => f.check.label),
+      isNot(contains(endsWith('base xcconfig'))),
+    );
+  });
+
+  test('the Firebase copy phase targets the built app wrapper', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst(
+          r'${TARGET_BUILD_DIR}/${WRAPPER_NAME}/GoogleService-Info.plist',
+          r'${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/GoogleService-Info.plist',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Copy Firebase config destination');
+    expect(failure.actual, r'${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app');
+  });
+
   group('evaluateNativeChecks', () {
     NativeReport run(NativeCheck check, String text) =>
         evaluateNativeChecks([check], read: (_) => text);
@@ -365,6 +507,46 @@ void main() {
         run(twice, 'nothing').failures.single.actual,
         '0 matches (expected 2)',
       );
+    });
+
+    test('within scopes the pattern to the first block match', () {
+      NativeCheck inBlock(String pattern, {int? count}) => NativeCheck(
+        file: 'fixture',
+        label: 'fixture value',
+        pattern: RegExp(pattern),
+        within: RegExp(r'\[a\][^\]]*\]'),
+        expected: 'x',
+        fix: 'fix it',
+        count: count,
+      );
+      const text = '[a] v=x v=x ]\n[a] v=y ]';
+      expect(run(inBlock(r'v=(\w+)', count: 2), text).failures, isEmpty);
+      final failure = run(inBlock(r'v=(\w+)', count: 1), text).failures.single;
+      expect(failure.actual, '2 matches (expected 1)');
+      expect(failure.line, 1);
+      // A value outside the block is not seen; a missing block counts 0.
+      expect(run(inBlock(r'v=(\w+)'), '[a] v=x ]\nv=y').failures, isEmpty);
+      expect(
+        run(
+          inBlock(r'v=(\w+)', count: 1),
+          'no block v=x',
+        ).failures.single.actual,
+        '0 matches (expected 1)',
+      );
+    });
+
+    test('within reports the line of a match inside a later block', () {
+      final scoped = NativeCheck(
+        file: 'fixture',
+        label: 'fixture value',
+        pattern: RegExp(r'v=(\w+)'),
+        within: RegExp(r'\[b\][^\]]*\]'),
+        expected: 'x',
+        fix: 'fix it',
+      );
+      final failure = run(scoped, 'v=x\n[a] ]\n\n[b] v=z ]').failures.single;
+      expect(failure.actual, 'z');
+      expect(failure.line, 4);
     });
 
     test('count 0 passes with no match and fails on a match', () {

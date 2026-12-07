@@ -350,9 +350,16 @@ jobs:
       - name: Build (unsigned)
         run: flutter build ios --release --no-codesign --flavor prod
 
-      # Runner.xcscheme is shared and its TestAction includes RunnerTests, so
-      # this runs the native test target — a second, independent check that the
-      # Xcode project itself is coherent.
+      # Flutter migrates a scheme for Swift Package Manager only for the flavor
+      # it builds, so the build above migrated prod and left dev untouched, and
+      # Generated.xcconfig still says FLAVOR=prod. A config-only dev build
+      # migrates the dev scheme and rewrites Generated.xcconfig for dev.
+      - name: Prepare the dev scheme
+        run: flutter build ios --config-only --debug --simulator --flavor dev
+
+      # The shared dev scheme's TestAction includes RunnerTests, so this runs
+      # the native test target — a second, independent check that the Xcode
+      # project itself is coherent.
       - name: Run native tests on a simulator
         run: |
           set -o pipefail
