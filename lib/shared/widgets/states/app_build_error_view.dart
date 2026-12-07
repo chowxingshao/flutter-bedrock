@@ -64,37 +64,55 @@ class AppBuildErrorView extends StatelessWidget {
             ),
           );
         }
-        if (l10n != null && themed) {
-          return AppErrorView(title: title, message: message);
-        }
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIcon(AppIcons.error, color: AppColors.light.error),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.light.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.light.textSecondary),
-                ),
-              ],
-            ),
-          ),
+        // Scrolls when the slot is shorter than the content (large text).
+        return _scrollable(
+          constraints,
+          l10n != null && themed
+              ? AppErrorView(title: title, message: message)
+              : _fallbackContent(title, message),
         );
       },
     );
 
     if (Directionality.maybeOf(context) != null) return view;
     return Directionality(textDirection: TextDirection.ltr, child: view);
+  }
+
+  static Widget _scrollable(BoxConstraints constraints, Widget child) =>
+      // An unbounded slot (list row, Column child) shrink-wraps as before.
+      !constraints.hasBoundedHeight
+      ? child
+      : SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: child,
+          ),
+        );
+
+  static Widget _fallbackContent(String title, String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIcon(AppIcons.error, color: AppColors.light.error),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.light.textPrimary),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.light.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   static bool _hasAppTheme(BuildContext context) {

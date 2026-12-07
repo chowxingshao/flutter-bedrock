@@ -314,9 +314,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogReducedMotion => 'Reduce motion';
 
   @override
-  String get catalogDisabled => 'Disabled';
-
-  @override
   String get catalogLoading => 'Loading';
 
   @override

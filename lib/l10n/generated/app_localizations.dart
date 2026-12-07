@@ -604,12 +604,6 @@ abstract class AppLocalizations {
   /// **'Reduce motion'**
   String get catalogReducedMotion;
 
-  /// No description provided for @catalogDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Disabled'**
-  String get catalogDisabled;
-
   /// No description provided for @catalogLoading.
   ///
   /// In en, this message translates to:

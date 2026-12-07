@@ -84,7 +84,15 @@ class AppNavigationDrawer extends StatelessWidget {
         NavigationDrawerDestination(
           icon: item.icon,
           selectedIcon: item.selectedIcon,
-          label: Text(item.label),
+          // Flexible so a long label (or large text) ellipsizes inside the
+          // drawer's tile instead of overflowing its row.
+          label: Flexible(
+            child: Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
     ],
   );

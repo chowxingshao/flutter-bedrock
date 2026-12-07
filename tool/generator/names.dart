@@ -122,11 +122,38 @@ Map<String, String> featurePlaceholders({
   };
 }
 
+/// The catalog families, as `CatalogSection` names in declaration order
+/// (`test/tool/generator_helpers_test.dart` keeps them in step).
+const List<String> catalogFamilies = [
+  'actions',
+  'inputs',
+  'selection',
+  'surfaces',
+  'navigation',
+  'overlays',
+  'feedback',
+  'lists',
+  'motion',
+  'api',
+];
+
 Map<String, String> componentPlaceholders({
   required String package,
   required String name,
+  String family = 'surfaces',
 }) {
   validateName(name);
   _rejectClash(name);
-  return {'package': package, 'name': name, 'Name': pascalCase(name)};
+  if (!catalogFamilies.contains(family)) {
+    throw FormatException(
+      'Unknown family "$family". Use one of: ${catalogFamilies.join(', ')}.',
+    );
+  }
+  return {
+    'package': package,
+    'name': name,
+    'Name': pascalCase(name),
+    'nameCamel': camelCase(name),
+    'family': family,
+  };
 }

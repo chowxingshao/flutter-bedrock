@@ -21,6 +21,7 @@ Directory fakeProject({bool crlf = false}) {
     routerFile,
     routePolicyFile,
     appDatabaseFile,
+    storyRegistryFile,
     ...arbs,
   ]) {
     var content = File(path).readAsStringSync().replaceAll('\r\n', '\n');
@@ -356,23 +357,116 @@ void main() {
     }
   });
 
-  test('component wraps AppCard and edits nothing', () {
+  test('component writes the widget, a registered story and a test', () {
     final plan = generateComponent(
       fakeProject(),
       'bedrock_probe_pill',
       templates: templates,
     );
-    expect(plan.modified, isEmpty);
+    expect(plan.created.keys, {
+      'lib/shared/widgets/bedrock_probe_pill/bedrock_probe_pill.dart',
+      'lib/catalog/stories/surfaces/bedrock_probe_pill_story.dart',
+      'test/shared/widgets/bedrock_probe_pill_test.dart',
+    });
     expect(
       plan.created['lib/shared/widgets/bedrock_probe_pill/bedrock_probe_pill.dart'],
       allOf(
         contains('class BedrockProbePill extends StatelessWidget'),
         contains('AppCard(child: child)'),
-        contains(
-          "import 'package:my_app/shared/widgets/app_card/app_card.dart';",
+      ),
+    );
+    expect(
+      plan.created['lib/catalog/stories/surfaces/bedrock_probe_pill_story.dart'],
+      allOf(
+        contains('final bedrockProbePillStory = WidgetStory('),
+        contains('type: BedrockProbePill,'),
+        contains('family: CatalogSection.surfaces,'),
+        contains("'Default',"),
+      ),
+    );
+    expect(
+      plan.created['test/shared/widgets/bedrock_probe_pill_test.dart'],
+      contains("import '../../support/pump_app.dart';"),
+    );
+    final registry = plan.modified[storyRegistryFile]!;
+    expect(
+      registry,
+      contains(
+        "import 'package:my_app/catalog/stories/surfaces/"
+                " bedrock_probe_pill_story.dart';"
+            .replaceAll('/ ', '/'),
+      ),
+    );
+    expect(
+      registry.indexOf('bedrockProbePillStory,'),
+      lessThan(registry.indexOf(catalogStoriesAnchor)),
+    );
+    expect(plan.modified.keys, [storyRegistryFile]);
+  });
+
+  test('component --family puts the story in that family', () {
+    final plan = generateComponent(
+      fakeProject(),
+      'bedrock_probe_pill',
+      family: 'feedback',
+      templates: templates,
+    );
+    expect(
+      plan.created['lib/catalog/stories/feedback/bedrock_probe_pill_story.dart'],
+      contains('family: CatalogSection.feedback,'),
+    );
+  });
+
+  test('component refuses an unknown family', () {
+    expect(
+      () => generateComponent(
+        fakeProject(),
+        'bedrock_probe_pill',
+        family: 'buttons',
+        templates: templates,
+      ),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('actions, inputs, selection'),
         ),
       ),
     );
+  });
+
+  test('component without the anchor writes nothing', () {
+    final root = fakeProject();
+    editFile(
+      root,
+      storyRegistryFile,
+      (s) => s.replaceAll(catalogStoriesAnchor, ''),
+    );
+    expectRefusal(
+      root,
+      () => generateComponent(root, 'bedrock_probe_pill', templates: templates),
+    );
+  });
+
+  group('parseComponentArgs', () {
+    test('name only defaults to surfaces', () {
+      expect(parseComponentArgs(['status_pill']), (
+        name: 'status_pill',
+        family: 'surfaces',
+      ));
+    });
+    test('--family', () {
+      expect(parseComponentArgs(['status_pill', '--family', 'lists']), (
+        name: 'status_pill',
+        family: 'lists',
+      ));
+    });
+    test('anything else is the usage', () {
+      expect(
+        () => parseComponentArgs(['status_pill', '--cached']),
+        throwsFormatException,
+      );
+    });
   });
 
   test('--cached adds the cache and wires the database', () {

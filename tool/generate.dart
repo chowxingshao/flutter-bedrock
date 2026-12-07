@@ -10,7 +10,7 @@ export 'generator/plan.dart';
 
 const usage =
     'Usage: dart run tool/generate.dart feature <plural> <singular> '
-    '[--cached | --local] | component <name>';
+    '[--cached | --local] | component <name> [--family <family>]';
 
 /// Run after a database mode writes its files (docs/generators.md).
 const databaseCommands = [
@@ -340,27 +340,51 @@ String _dataClassOf(String table) => table.endsWith('Entries')
     ? '${table.substring(0, table.length - 7)}Entry'
     : table.substring(0, table.length - 1);
 
-/// A shared widget wrapping AppCard. Edits no existing file.
+/// `component <name> [--family <family>]`.
+({String name, String family}) parseComponentArgs(List<String> args) =>
+    switch (args) {
+      [final name] => (name: name, family: 'surfaces'),
+      [final name, '--family', final family] => (name: name, family: family),
+      _ => throw const FormatException(usage),
+    };
+
+/// A shared widget wrapping AppCard, its catalog story (registered in
+/// [storyRegistryFile]) and a starter widget test.
 GenerationPlan generateComponent(
   Directory root,
   String name, {
+  String family = 'surfaces',
   Directory? templates,
 }) {
-  final values = componentPlaceholders(package: packageName(root), name: name);
+  final values = componentPlaceholders(
+    package: packageName(root),
+    name: name,
+    family: family,
+  );
   final created = renderTemplates(
     Directory('${_templateRoot(root, templates).path}/component'),
     values,
   );
   checkCreateTargets(root, created.keys);
-  const catalogTip =
-      'If it is reusable, add it to the catalog (lib/catalog) and '
-      'docs/component-inventory.md.';
+  final registry = addImport(
+    insertAtAnchor(
+      _read(root, storyRegistryFile),
+      anchor: catalogStoriesAnchor,
+      file: storyRegistryFile,
+      snippet: '${values['nameCamel']}Story,',
+    ),
+    "import 'package:${values['package']}/catalog/stories/$family/"
+    "${name}_story.dart';",
+  );
+  final storyPath = 'lib/catalog/stories/$family/${name}_story.dart';
+  final testPath = 'test/shared/widgets/${name}_test.dart';
   return GenerationPlan(
     created: created,
-    modified: const {},
+    modified: {storyRegistryFile: registry},
     nextSteps: [
       'Give ${values['Name']} its real API; pass localized content from features.',
-      catalogTip,
+      'Fill in its story states in $storyPath (docs/component-catalog.md).',
+      'Replace the starter test in $testPath with behavior tests.',
     ],
   );
 }
@@ -379,7 +403,10 @@ Future<void> main(List<String> args) async {
           mode: parsed.mode,
         );
       }(),
-      ['component', final name] => generateComponent(root, name),
+      ['component', ...final rest] => () {
+        final parsed = parseComponentArgs(rest);
+        return generateComponent(root, parsed.name, family: parsed.family);
+      }(),
       _ => throw const FormatException(usage),
     };
   } on FormatException catch (error) {

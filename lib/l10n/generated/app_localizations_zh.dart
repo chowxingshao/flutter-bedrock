@@ -307,9 +307,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catalogReducedMotion => '减少动态效果';
 
   @override
-  String get catalogDisabled => '禁用';
-
-  @override
   String get catalogLoading => '加载中';
 
   @override

@@ -1,0 +1,23 @@
+import 'package:flutter/material.dart';
+import 'package:{{package}}/catalog/catalog_registry.dart';
+import 'package:{{package}}/catalog/story.dart';
+import 'package:{{package}}/l10n/generated/app_localizations.dart';
+import 'package:{{package}}/shared/widgets/{{name}}/{{name}}.dart';
+
+/// Catalog story for [{{Name}}]: one named state per look it can take.
+final {{nameCamel}}Story = WidgetStory(
+  type: {{Name}},
+  family: CatalogSection.{{family}},
+  states: [
+    StoryState(
+      'Default',
+      (context) =>
+          {{Name}}(child: Text(AppLocalizations.of(context).catalogSample)),
+    ),
+    // Add one state per look, for example:
+    // StoryState('Disabled', (context) => ...),
+    // StoryState('Loading', (context) => ...),
+    // StoryState('Error', (context) => ...),
+    // Pass golden: true to give a state a Linux golden (docs/testing.md).
+  ],
+);

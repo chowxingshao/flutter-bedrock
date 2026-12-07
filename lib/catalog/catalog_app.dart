@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bedrock/catalog/catalog_examples.dart';
 import 'package:flutter_bedrock/catalog/catalog_registry.dart';
+import 'package:flutter_bedrock/catalog/story_pages.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/brand_config.dart';
@@ -56,18 +56,6 @@ class _CatalogState extends State<CatalogApp> {
         home: Builder(
           builder: (context) {
             final l = AppLocalizations.of(context);
-            final titles = [
-              l.catalogActions,
-              l.catalogInputs,
-              l.catalogSelection,
-              l.catalogSurfaces,
-              l.catalogNavigation,
-              l.catalogOverlays,
-              l.catalogFeedback,
-              l.catalogLists,
-              l.catalogMotion,
-              l.catalogApi,
-            ];
             return AppScaffold(
               title: l.catalogTitle,
               padding: EdgeInsets.zero,
@@ -142,13 +130,13 @@ class _CatalogState extends State<CatalogApp> {
                   ),
                   for (final section in CatalogSection.values)
                     AppListTile(
-                      title: titles[section.index],
+                      title: catalogSectionTitle(l, section),
                       onTap: () => Navigator.push<void>(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => CatalogExamples(
+                          builder: (_) => CatalogFamilyPage(
                             section: section,
-                            title: titles[section.index],
+                            title: catalogSectionTitle(l, section),
                           ),
                         ),
                       ),

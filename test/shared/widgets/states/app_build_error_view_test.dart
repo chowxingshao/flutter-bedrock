@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_build_error_view.dart';
+import 'package:flutter_bedrock/shared/widgets/states/app_error_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Throws extends StatelessWidget {
@@ -34,6 +35,62 @@ Future<void> _withBuilder(
 }
 
 void main() {
+  testWidgets('an unbounded-height slot shrink-wraps without error', (
+    tester,
+  ) async {
+    for (final host in <Widget>[
+      ListView(children: const [AppBuildErrorView()]),
+      const SingleChildScrollView(
+        child: Column(children: [AppBuildErrorView()]),
+      ),
+    ]) {
+      await tester.pumpWidget(_app(host));
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text("This part of the screen couldn't be shown."),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('content is vertically centered in a roomy slot', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const Align(
+          alignment: Alignment.topCenter,
+          // token-ok: a slot taller than the content
+          child: SizedBox(height: 600, child: AppBuildErrorView()),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final content = tester.getRect(find.byType(AppErrorView));
+    final slot = tester.getRect(find.byType(AppBuildErrorView));
+    expect((content.center.dy - slot.center.dy).abs(), lessThan(2));
+  });
+
+  testWidgets('a short slot at 2x text scrolls instead of overflowing', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _app(
+          const Align(
+            alignment: Alignment.topCenter,
+            // token-ok: a slot shorter than the 2x-text content
+            child: SizedBox(height: 260, child: AppBuildErrorView()),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('release: a build error shows the localized friendly view', (
     tester,
   ) async {
