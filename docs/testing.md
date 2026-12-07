@@ -16,13 +16,21 @@ flutter test integration_test/bedrock_test.dart --flavor dev -d <device-id>
 
 The native tests cover Items creation, invalid submission, editing and deletion; dark mode and locale changes; and viewer/admin permission flows through the optional demo authentication. They preserve stored appearance preferences after the run. Use a disposable development installation because the test starts the demo application.
 
+CI runs the same five flows on every pull request and push to `main`, on an Android API 35 emulator (the `integration` job, [CI/CD](ci-cd.md#integration--android-emulator)). Locally, clear a previous install first (`adb shell pm clear com.example.flutterbedrock.dev`): a leftover newer database fails the offline flow. Keep the emulator's screen on during the run.
+
 ## Goldens
 
-`test/goldens/` holds pixel goldens for a few shared widgets in light and dark. They use flutter_test's FlutterTest font, a fixed size and DPR 1, and `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ. CI (Linux, the Flutter version pinned in `ci.yml`) is the reference. Single-line widgets render the same on Windows with an older Flutter. Wrapped text does not: the `AppEmptyState` images, taken from CI, fail on Windows (with both Flutter 3.41.6 and 3.44.6, 0.96 %), so the difference is the OS's text rendering. macOS has not been checked. After an intended visual change, regenerate them with the CI Flutter version:
+Golden tests compare rendered pixels with committed PNGs. They run on **Linux only**, because wrapped text renders differently on Windows (the shared `AppEmptyState` images differ by about 1 %, with Flutter 3.41.6 and 3.44.6 alike). Elsewhere every golden test is reported as skipped with the reason "Goldens are compared on Linux CI only". Linux CI (the Flutter version in `.flutter-version`) is the reference.
 
-    flutter test --no-pub --update-goldens test/goldens
+- Golden tests live in files named `*_golden_test.dart`, carry `@Tags(['golden'])` and wrap their tests in `group(..., skip: goldenSkipReason)` (`test/goldens/golden_harness.dart`). `test/tool/golden_gate_test.dart` fails if one does not.
+- They use flutter_test's FlutterTest font at DPR 1; `test/goldens/flutter_test_config.dart` allows 0.5 % of pixels to differ. Do not raise the tolerance to make a failure pass.
+- `test/goldens/shared_widgets_golden_test.dart`: a few shared widgets, light and dark.
+- `test/goldens/screens/screens_golden_test.dart`: whole screens through the real app, router and mock backend (`pumpScreenGolden`), on a 390 × 844 phone. Eight screens or states (login, Items list, empty and error, new item form, the form with validation errors, item detail, settings), each in `light`, `dark`, `text2x` (text scale 2, light), `ms` and `zh` (light): 40 images in `test/goldens/screens/goldens/`. The FlutterTest font draws every glyph as a box, so the locale variants catch length and overflow, not translations.
+- `test/goldens/screens/screen_cases_test.dart` pumps the same 40 cases without comparing images, so overflow and errors are caught on every OS.
 
-On a CI mismatch, the job uploads a `golden-failures` artifact with the diff images; for a platform-only difference, commit its `*_testImage.png` files as the new goldens. Do not raise the tolerance to make a failure pass. Golden images alone do not prove accessibility.
+To add a screen, add a `ScreenCase` to `test/goldens/screens/screen_cases.dart`, then regenerate.
+
+**Regenerating.** After an intended visual change, regenerate on Linux: add the `update-goldens` label to the pull request (or run the "Update goldens" workflow from the Actions tab). Download its `updated-goldens` artifact, unpack it into `test/goldens/`, and review the changes with `git status` and `git diff` (the artifact contains every golden, unchanged ones too). Then commit the changed images. To run the workflow again on the same pull request, remove the label and add it again. On Linux you can also run `flutter test --no-pub --update-goldens --tags golden`. On a CI mismatch, the `golden-failures` artifact holds the diff images; for a single platform-only difference you may commit its `*_testImage.png` as the new golden. Golden images alone do not prove accessibility.
 
 ## Database tests
 

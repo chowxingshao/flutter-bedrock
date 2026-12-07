@@ -16,16 +16,20 @@ pull_request ─┬─ verify      codegen drift · format · analyze · test ·
               ├─ guards      icons · dead files · native contract · doctor · design tokens
               ├─ generators  generate a feature + component, then analyze & test them
               ├─ changelog   CHANGELOG.md must be touched
+              ├─ commits     every commit is a Conventional Commit
+              ├─ integration five flows on an Android API 35 emulator
               ├─ android     dev debug APK + staging release APK
               ├─ ios         unsigned build + simulator tests (PR only)
 
-push to main ─── the same minus ios, but android builds a release AAB + APK
+push to main ─── the same minus ios, changelog and commits; android builds a release AAB + APK
 
 tag v*       ─┬─ prepare     version from tag · release notes · STRICT readiness
               ├─ android     signed AAB + APK · debug-signature check
               ├─ ios         signed IPA
               ├─ publish     GitHub Release with artifacts attached
               └─ store       Play / TestFlight — inert unless opted in
+
+label update-goldens / manual ── update-goldens: regenerate goldens on Linux, upload them
 ```
 
 ## The toolchain contract
@@ -98,6 +102,18 @@ Runs `dart run tool/verify_generators.dart`: copies the checkout, generates a fe
 Fails a PR whose diff does not touch `CHANGELOG.md`. Hard-fail on purpose: the
 changelog is the first golden rule, and a rule that only sometimes applies
 stops being one.
+
+### `commits` — Conventional Commits
+
+Pull requests only. `dart run tool/check_commits.dart <base> <head>` checks every non-merge commit with the same rules as the `commit-msg` hook, plus one: `fixup!`, `squash!` and `amend!` commits fail, because the merge commit carries them onto `main`. Failing commits are listed in the log and the job summary.
+
+### `integration` — Android emulator
+
+Runs `flutter test integration_test/bedrock_test.dart --flavor dev -d emulator-5554` on an API 35 `google_apis` x86_64 emulator (`reactivecircus/android-emulator-runner`), on every pull request and push to `main`. The AVD snapshot is cached before the app is installed, so each run is a fresh install. On failure, the `integration-logcat` artifact holds the device log. To change the API level, edit `API_LEVEL` in the job; the cache key follows it.
+
+### `update-goldens` (separate workflow)
+
+`.github/workflows/update-goldens.yml` regenerates every golden on Linux and uploads them as `updated-goldens`. It runs when a pull request gets the `update-goldens` label, or from the Actions tab. It has read-only permissions and never commits ([testing](testing.md#goldens)).
 
 ### `android`
 
@@ -263,7 +279,7 @@ error.
 
 ```bash
 dart run tool/doctor.dart                    # is this machine set up?
-dart run tool/install_hooks.dart             # once: pre-commit and commit-msg hooks
+dart run tool/install_hooks.dart             # once: pre-commit, commit-msg and pre-push hooks
 dart run tool/check_native_config.dart       # does the repo match the contract?
 dart run tool/check_material_icons.dart
 dart run tool/check_design_tokens.dart
@@ -279,6 +295,8 @@ dart format --output=none --set-exit-if-changed lib test tool
 flutter analyze --fatal-infos --fatal-warnings
 flutter test --coverage
 dart run tool/check_coverage.dart --min 75
+dart run tool/check_commits.dart origin/main HEAD   # what the commits job checks
+flutter test integration_test/bedrock_test.dart --flavor dev -d <device-id>   # the integration job
 ```
 
 `doctor` checks your *machine* (SDK versions, JDK, whether codegen has run);
