@@ -115,6 +115,21 @@ void main() {
     expect(report.failures, isEmpty);
   });
 
+  test('every flavor has an icon config and generated icon sets', () {
+    final labels = checks.map((c) => c.label).toSet();
+    for (final flavor in ['dev', 'staging', 'prod']) {
+      expect(labels, contains('$flavor launcher icon config'));
+      expect(labels, contains('$flavor Android adaptive icon'));
+      expect(labels, contains('$flavor iOS icon set'));
+    }
+    final report = evaluateNativeChecks(
+      checks,
+      read: (path) =>
+          path == 'flutter_launcher_icons-staging.yaml' ? null : readRepo(path),
+    );
+    expect(report.missingFiles, ['flutter_launcher_icons-staging.yaml']);
+  });
+
   group('evaluateNativeChecks', () {
     NativeReport run(NativeCheck check, String text) =>
         evaluateNativeChecks([check], read: (_) => text);

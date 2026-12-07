@@ -299,6 +299,36 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
         count: 1,
       ),
     ],
+    // --- Launcher icons (flutter_launcher_icons-<flavor>.yaml) --------------
+    for (final MapEntry(key: flavor, value: v) in flavors.entries) ...[
+      NativeCheck(
+        file: 'flutter_launcher_icons-$flavor.yaml',
+        label: '$flavor launcher icon config',
+        pattern: RegExp('^(flutter_launcher_icons):', multiLine: true),
+        expected: 'flutter_launcher_icons',
+        fix:
+            'Each flavor needs its own icon config; run '
+            'dart run flutter_launcher_icons after changing one.',
+      ),
+      NativeCheck(
+        file: 'android/app/src/$flavor/res/mipmap-anydpi-v26/ic_launcher.xml',
+        label: '$flavor Android adaptive icon',
+        pattern: RegExp('<(adaptive-icon)'),
+        expected: 'adaptive-icon',
+        fix: 'Run dart run flutter_launcher_icons.',
+      ),
+      NativeCheck(
+        file:
+            'ios/Runner/Assets.xcassets/${v['appIcon']}.appiconset/'
+            'Contents.json',
+        label: '$flavor iOS icon set',
+        pattern: RegExp('"(images)"'),
+        expected: 'images',
+        fix:
+            'Run dart run flutter_launcher_icons; the set name must match '
+            'the contract appIcon.',
+      ),
+    ],
     NativeCheck(
       file: manifest,
       label: 'Android app label',
