@@ -99,7 +99,15 @@ To remove a shipped generated database feature, do not just delete its files: do
 
 ## Component
 
-`dart run tool/generate.dart component status_pill` creates `lib/shared/widgets/status_pill/status_pill.dart`, a `StatelessWidget` that wraps `AppCard`. It edits nothing else.
+`dart run tool/generate.dart component status_pill [--family <family>]` creates three files:
+
+- `lib/shared/widgets/status_pill/status_pill.dart`, a `StatelessWidget` that wraps `AppCard`;
+- `lib/catalog/stories/<family>/status_pill_story.dart`, a `WidgetStory` with a working `Default` state and commented `Disabled`, `Loading` and `Error` placeholders;
+- `test/shared/widgets/status_pill_test.dart`, a starter test that pumps the widget with `pumpApp` and finds it.
+
+`--family` is a `CatalogSection` name: `actions`, `inputs`, `selection`, `surfaces`, `navigation`, `overlays`, `feedback`, `lists`, `motion` or `api`. The default is `surfaces`. An unknown family is an error that lists the valid names.
+
+It also edits `lib/catalog/stories/story_registry.dart`: the story entry goes above the `// bedrock:anchor catalog-stories` marker, and the import is added and sorted. The next steps ask you to give the widget its real API, fill in the story states ([component catalog](component-catalog.md)) and replace the starter test.
 
 ## Anchors
 
@@ -113,6 +121,7 @@ The generator inserts code directly above these markers:
 | `lib/app/database/app_database.dart` | `// bedrock:anchor database-tables` |
 | `lib/app/database/app_database.dart` | `// bedrock:anchor database-daos` |
 | `lib/app/database/app_database.dart` | `// bedrock:anchor migration-steps` |
+| `lib/catalog/stories/story_registry.dart` | `// bedrock:anchor catalog-stories` |
 
 Do not delete, rename or duplicate them. `test/tool/generator_anchors_test.dart` fails if one is missing, and the generator refuses to run.
 

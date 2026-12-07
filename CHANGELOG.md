@@ -3,6 +3,16 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-07 23:29 — Component stories
+
+- Added: every shared widget has a catalog story, a list of named states (`lib/catalog/stories/`), shown on the phone as family → story → states. The hand-written `lib/catalog/catalog_examples.dart` is replaced by 58 stories; the motion and API demos stay as showcases.
+- Added: `test/catalog/story_coverage_test.dart` fails when a public widget in `lib/shared/widgets` has no story, no `covers` entry and no reasoned exemption.
+- Added: every story state is smoke-tested on every OS in light, dark and 2x text; a state can opt into a Linux golden (`golden: true`), and stale story goldens fail a test.
+- Changed: `dart run tool/generate.dart component <name> [--family <family>]` also writes the story, registers it above the new `// bedrock:anchor catalog-stories`, and writes a starter widget test.
+- Fixed: `AppNavigationDrawer` destination labels now ellipsize instead of overflowing the drawer at large text.
+- Fixed: `AppBuildErrorView`'s full layout scrolls when its slot is too short (for example at large text) and still shrink-wraps in an unbounded slot.
+- Removed: `lib/catalog/catalog_examples.dart` and the unused ARB key `catalogDisabled`.
+
 ## 2026-12-07 08:55 — Test and CI hardening
 
 - Added: CI runs the five integration flows on an Android API 35 emulator on every pull request and push to `main` (`integration` job; logcat artifact on failure).
