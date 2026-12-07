@@ -1,0 +1,49 @@
+# Regenerates the pixel goldens on Linux, the reference platform
+# (docs/testing.md). Goldens skip on Windows and macOS, so this is how a
+# change to them is produced from any machine.
+#
+# Run it from the Actions tab (workflow_dispatch, any branch once this file is
+# on main) or by adding the `update-goldens` label to a pull request. It never
+# commits: download the `updated-goldens` artifact, unpack it into
+# test/goldens/, review the images, and commit them yourself.
+name: Update goldens
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Regenerate goldens
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'update-goldens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # On a pull request, check out the branch head, not the merge commit,
+      # so the images match the code that is committed.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Ensure host SQLite
+        run: |
+          if ! ldconfig -p | grep -q 'libsqlite3.so '; then
+            sudo apt-get update
+            sudo apt-get install -y libsqlite3-dev
+          fi
+
+      - name: Regenerate goldens
+        run: flutter test --no-pub --update-goldens --tags golden
+
+      - name: Upload goldens
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: updated-goldens
+          path: test/goldens/**/goldens/*.png
+          if-no-files-found: error
+          retention-days: 7

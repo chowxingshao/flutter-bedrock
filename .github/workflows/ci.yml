@@ -89,13 +89,14 @@ jobs:
       - name: Test
         run: flutter test --coverage
 
-      # On a golden mismatch flutter_test writes masked/isolated diffs here.
+      # On a golden mismatch flutter_test writes masked/isolated diffs into a
+      # failures/ folder next to each golden test file.
       - name: Upload golden failures
         if: failure()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: golden-failures
-          path: test/goldens/failures/
+          path: test/goldens/**/failures/
           if-no-files-found: ignore
           retention-days: 14
 

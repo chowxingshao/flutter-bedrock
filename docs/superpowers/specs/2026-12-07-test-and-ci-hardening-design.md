@@ -47,7 +47,7 @@ Out of scope: running Build iOS on pushes to `main` (its `if:` exists only to sa
 
 ### New workflow `.github/workflows/update-goldens.yml`
 
-- `on: workflow_dispatch` only; `permissions: contents: read`; `ubuntu-latest`; checks out the branch it is dispatched on.
+- Triggers: `workflow_dispatch`, and `pull_request` `labeled` with the label `update-goldens`. (Amended during planning, 2026-12-07: GitHub offers `workflow_dispatch` only for workflows already on the default branch, so dispatch alone could not produce the first baseline on the feature branch; a `pull_request` event runs the workflow file from the pull request.) `permissions: contents: read`; `ubuntu-latest`; checks out the pull request head, or the dispatched ref.
 - Runs `./.github/actions/setup-flutter`, the host-SQLite step from `verify`, then `flutter test --no-pub --update-goldens --tags golden`.
 - Uploads every `test/goldens/**/goldens/*.png` as the `updated-goldens` artifact (retention 7 days). It never commits or pushes; the developer downloads, reviews and commits.
 
@@ -98,7 +98,7 @@ Delete `test/screenshots/screenshot_util.dart`. Nothing imports it, its comments
 
 ### First baseline
 
-The images must come from Linux. The first set comes from dispatching `update-goldens` on the feature branch, reviewing the artifact, and committing it. That run is also the workflow's end-to-end test.
+The images must come from Linux. The first set comes from adding the `update-goldens` label to the pull request, reviewing the artifact, and committing it. That run is also the workflow's end-to-end test.
 
 ## 3. Hooks and the commit checker
 
