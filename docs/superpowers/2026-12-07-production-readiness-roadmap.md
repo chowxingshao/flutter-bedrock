@@ -1,6 +1,6 @@
 # Flutter Bedrock: production-readiness roadmap
 
-Created 2026-12-07. Status: **sub-projects 1 (native flavors, PR #8) and 2 (test and CI hardening, PR #9) done and merged (2026-12-07). Next: sub-project 8, component stories and catalog generation, then sub-project 3.**
+Created 2026-12-07. Status: **sub-projects 1 (native flavors, PR #8), 2 (test and CI hardening, PR #9) and 8 (component stories, PR #12) done and merged (2026-12-07/08). Next: sub-project 3, app gates.**
 
 This is the continuity document. It replaces [the React gap roadmap](2026-12-01-react-gap-roadmap.md), whose sub-projects 1-7 are all done and merged; read that file only for history and its carry-forward notes. Numbering restarts at 1 here. Each sub-project below gets its own brainstorm, spec, plan and implementation cycle. When one finishes, update the [Status log](#status-log) and the carry-forward notes before starting the next.
 
@@ -215,7 +215,7 @@ From `CLAUDE.md` (re-read it before starting):
 | 5 | Opt-in product services | Not started | | | |
 | 6 | Opt-in security | Not started | | | |
 | 7 | Debug drawer | Not started | | | |
-| 8 | Component stories and catalog generation | Not started | | | |
+| 8 | Component stories and catalog generation | Done (PR #12 merged 2026-12-08; all eight PR checks green) | [spec](specs/2026-12-07-component-stories-design.md) | [plan](plans/2026-12-07-component-stories.md) | 2026-12-08 |
 
 ### Carry-forward notes
 
@@ -237,4 +237,10 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - **CI.** New jobs: `commits` (`tool/check_commits.dart` in strict mode; it rejects `fixup!`, `squash!` and `amend!`, still accepts `Merge ` headers) and `integration` (all five `integration_test` flows, `--flavor dev`, on every PR and push to `main`). The emulator is API 35 `google_apis` x86_64 with `AVD_PROFILE: pixel_6`; without a profile it boots 320×640 and the post-save SnackBar covers the next tap. The job took about 7 minutes on a cold AVD cache. The AVD cache is saved only on a green run, and the job shares its Gradle cache key with `android`.
   - **Hooks.** `pre-push` runs `flutter test --no-pub` only when pushed commits change code (`isCodePath`, now including `pubspec.lock`, `dart_test.yaml`, `build.yaml` and `assets/`); bypass with `--no-verify` or `BEDROCK_SKIP_HOOKS=1`. It pipes stdio, because `inheritStdio` made `flutter.bat` exit 255 on Windows.
   - **Deferred.** Running Build iOS on pushes to `main` (macOS minutes are free now that the repo is public). Flows are not robust to small screens. Minor tool and workflow items from the review: the golden guard uses substring checks; `update-goldens` has no concurrency group; a missing `flutter` gives the pre-push hook a stack trace instead of a hint; `--no-renames` has no test.
+- **Sub-project 8 (2026-12-08, PR #12 merged):**
+  - **For sub-projects 3-7.** Every public widget in `lib/shared/widgets` needs a catalog story, a `covers` entry in a related story, or a reasoned exemption in `test/catalog/story_exemptions.dart`; `test/catalog/story_coverage_test.dart` fails otherwise. `dart run tool/generate.dart component <name> [--family <family>]` writes the widget, its story (registered above `// bedrock:anchor catalog-stories` in `lib/catalog/stories/story_registry.dart`) and a starter test. A hand-written widget needs its story file plus a registry entry. Feature compositions (force-update screen, version line, privacy overlay) stay in features and need no story.
+  - **Stories.** One file per widget in `lib/catalog/stories/<family>/`, a list of named `StoryState`s; interactive states use a `StatefulBuilder`. Labels are English literals; sample content reuses ARB keys (no catalog ARB keys added). `show*` launchers with no widget of their own are a named state in the closest story. Motion and API demos stay as showcases (`lib/catalog/catalog_showcases.dart`).
+  - **Tests.** Every story state is smoke-tested on every OS in light, dark and 2x text (`test/catalog/story_smoke_test.dart`), and so are the showcases. A state opts into a Linux golden with `golden: true` (it must settle and need no providers); 5 do. Stale story goldens and golden file-name clashes fail `test/catalog/story_registry_test.dart`.
+  - **Fixed along the way.** The smoke test found two large-text overflows in shared widgets: `AppNavigationDrawer` labels (now ellipsize) and `AppBuildErrorView` in short slots (now scrolls, still shrink-wraps when unbounded).
+  - **Follow-ups.** `AppStateView` (behind `AppErrorView`/`AppEmptyState`) overflows very short slots, e.g. a landscape phone at 2x text (37px); make it scroll. Interactive story states reset when scrolled off-screen. The integration flow "optional demo auth" failed once on CI right after Sign out (`integration_test/bedrock_test.dart:177`, no "Sign in" yet) and passed on re-run: a timing flake to harden.
 - **Carried over from the React gap roadmap (still deferred, not scheduled here):** `ReadCache.watch` error sanitizing (Ruling 8); a template test for the generated form's save-failure path (Ruling 9); a large-text and reduced-motion device pass on generated `--local` screens; offline writes and an outbox; a detail screen and per-user partitions for generated features; retrofitting a database mode onto an existing feature; proactive token refresh; network breadcrumbs for crash transports; guarding `go()` with `GoRoute.onExit`.
