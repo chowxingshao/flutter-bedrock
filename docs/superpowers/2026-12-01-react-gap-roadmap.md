@@ -2,6 +2,8 @@
 
 Created 2026-12-01. Status: **sub-projects 1-7 done and merged (sub-project 5, token refresh, came from "Optional / later"; PR #7, generator database modes, merged 2026-12-07); no further sub-project is scoped yet (candidates: "Optional / later").**
 
+**Superseded on 2026-12-07 by the [production-readiness roadmap](2026-12-07-production-readiness-roadmap.md), which absorbs the "Optional / later" candidates. Keep this file for history and its carry-forward notes.**
+
 This is the continuity document. Each sub-project below gets its own brainstorm → spec → plan → implementation cycle. When one finishes, update the [Status log](#status-log) and the "Carry-forward" notes before starting the next, so the next session has context without re-auditing.
 
 ## How to resume
