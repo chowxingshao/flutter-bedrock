@@ -105,6 +105,12 @@ Future<void> _submitEmptyForm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// A form field showing a validation message.
+Finder _fieldWithError() => find.byWidgetPredicate(
+  (widget) => widget is InputDecorator && widget.decoration.errorText != null,
+  description: 'a field showing a validation error',
+);
+
 final screenCases = <ScreenCase>[
   ScreenCase(
     name: 'login',
@@ -141,7 +147,7 @@ final screenCases = <ScreenCase>[
   ScreenCase(
     name: 'item_form_invalid',
     location: Routes.itemNew,
-    marker: () => find.byType(ItemFormScreen),
+    marker: _fieldWithError,
     then: _submitEmptyForm,
   ),
   ScreenCase(
