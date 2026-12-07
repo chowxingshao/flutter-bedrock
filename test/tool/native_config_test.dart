@@ -158,6 +158,122 @@ void main() {
     expect(report.failures.single.actual, 'Release-dev');
   });
 
+  test('a Runner id without the suffix variable fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst(
+          r'"com.example.flutterbedrock$(APP_ID_SUFFIX)"',
+          'com.example.flutterbedrock',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Runner bundle identifier suffix');
+    expect(failure.actual, '');
+  });
+
+  test('a configuration based on the wrong xcconfig fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst(
+          RegExp(
+            r'(baseConfigurationReference = [0-9A-F]{24} )/\* Debug-dev\.xcconfig \*/;',
+          ),
+          r'$1/* Debug.xcconfig */;',
+        ),
+      ),
+    );
+    expect(
+      report.failures.map((f) => f.check.label),
+      contains('Debug-dev base xcconfig'),
+    );
+  });
+
+  test('an xcconfig including the wrong base fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Flutter/Release-staging.xcconfig',
+        (t) => t.replaceFirst(
+          '#include "Release.xcconfig"',
+          '#include "Debug.xcconfig"',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Release-staging.xcconfig include');
+    expect(failure.actual, 'Debug.xcconfig');
+  });
+
+  test('a Runner without the Firebase copy phase fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        pbxproj,
+        (t) => t.replaceFirst(
+          RegExp(r'\t+[0-9A-F]{24} /\* Copy Firebase config \*/,\r?\n'),
+          '',
+        ),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Copy Firebase config phase');
+    expect(failure.actual, '0 matches (expected 1)');
+  });
+
+  test('a literal iOS display name fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Runner/Info.plist',
+        (t) => t.replaceFirst(r'$(APP_DISPLAY_NAME)', 'Flutter Bedrock'),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'iOS display name');
+    expect(failure.actual, 'Flutter Bedrock');
+  });
+
+  test('a literal iOS URL scheme fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(
+        'ios/Runner/Info.plist',
+        (t) => t.replaceFirst(r'$(DEEP_LINK_SCHEME)', 'bedrock'),
+      ),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'iOS URL scheme');
+    expect(failure.actual, 'bedrock');
+  });
+
+  test('a configuration list missing an entry fails', () {
+    final report = evaluateNativeChecks(
+      checks,
+      read: editing(pbxproj, (t) {
+        final list = RegExp(
+          r'Build configuration list for PBXNativeTarget "Runner" \*/ = '
+          r'\{[^)]*\)',
+        ).firstMatch(t)!;
+        final entry = RegExp(
+          r'\t+[0-9A-F]{24} /\* Release-staging \*/,\r?\n',
+        ).firstMatch(list.group(0)!)!;
+        return t.replaceRange(
+          list.start + entry.start,
+          list.start + entry.end,
+          '',
+        );
+      }),
+    );
+    final failure = report.failures.single;
+    expect(failure.check.label, 'Runner configuration list');
+    expect(failure.actual, '8 matches (expected 9)');
+  });
+
   test('Universal Links are checked only once Runner.entitlements exists', () {
     expect(
       evaluateNativeChecks(

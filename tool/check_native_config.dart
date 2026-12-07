@@ -63,6 +63,7 @@ class NativeCheck {
     this.optional = false,
     this.allowed,
     this.count,
+    this.within,
   });
 
   /// Repo-relative path of the file to read.
@@ -90,6 +91,11 @@ class NativeCheck {
 
   /// When set, the pattern must match exactly this many times.
   final int? count;
+
+  /// When set, [pattern] runs only on the first match of this expression
+  /// (group 0), so a repeated entry is counted inside one block. Nothing
+  /// matching leaves an empty text, which a [count] reports as 0 matches.
+  final RegExp? within;
 }
 
 /// A mismatch (or a missing setting), ready to print.
@@ -468,6 +474,25 @@ List<NativeCheck> nativeChecks(Map<String, dynamic> contract) {
             'five actions use only $flavor configurations.',
         count: 5,
       ),
+    for (final (label, list) in [
+      ('Project configuration list', 'PBXProject "Runner"'),
+      ('Runner configuration list', 'PBXNativeTarget "Runner"'),
+      ('RunnerTests configuration list', 'PBXNativeTarget "RunnerTests"'),
+    ])
+      NativeCheck(
+        file: pbxproj,
+        label: label,
+        within: RegExp(
+          'Build configuration list for ${RegExp.escape(list)}'
+          r' \*/ = \{[^)]*\)',
+        ),
+        pattern: RegExp(r'[0-9A-F]{24} /\* ([^*]+?) \*/,'),
+        expected: configNames.join(', '),
+        allowed: configNames,
+        fix:
+            'Each configuration list holds exactly the nine <Config>-<flavor>.',
+        count: 9,
+      ),
     NativeCheck(
       file: pbxproj,
       label: 'Runner bundle identifier suffix',
@@ -582,14 +607,17 @@ NativeReport evaluateNativeChecks(
       if (!check.optional) missingFiles.add(check.file);
       continue;
     }
-    final matches = check.pattern.allMatches(text).toList();
+    final scope = check.within?.firstMatch(text);
+    final scoped = check.within == null ? text : scope?.group(0) ?? '';
+    final scopeStart = scope?.start ?? 0;
+    final matches = check.pattern.allMatches(scoped).toList();
     final count = check.count;
     if (count != null && matches.length != count) {
       failures.add(
         NativeFailure(
           check,
           '${matches.length} matches (expected $count)',
-          matches.isEmpty ? 0 : _lineOf(text, matches.first.start),
+          matches.isEmpty ? 0 : _lineOf(text, scopeStart + matches.first.start),
         ),
       );
       continue;
@@ -609,7 +637,9 @@ NativeReport evaluateNativeChecks(
           ? actual == check.expected
           : allowed.contains(actual);
       if (!ok) {
-        failures.add(NativeFailure(check, actual, _lineOf(text, match.start)));
+        failures.add(
+          NativeFailure(check, actual, _lineOf(text, scopeStart + match.start)),
+        );
       }
     }
   }
