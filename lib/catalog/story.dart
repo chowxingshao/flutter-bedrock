@@ -47,7 +47,9 @@ class StoryState {
   /// Builds the state. Return a `StatefulBuilder` for interactive demos.
   final WidgetBuilder builder;
 
-  /// Whether the state also gets a Linux golden (docs/testing.md).
+  /// Whether the state also gets a Linux golden (docs/testing.md). It must
+  /// settle (no endless spinner or shimmer) and need no Riverpod providers:
+  /// goldens are pumped with `pumpGolden`.
   final bool golden;
 }
 

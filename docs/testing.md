@@ -38,6 +38,7 @@ Every state of every catalog story is tested ([component catalog](component-cata
 
 - `test/catalog/story_smoke_test.dart` pumps each state on a 390 x 844 phone in light, dark and light at text scale 2, on every OS, and fails on any exception such as an overflow.
 - A state with `golden: true` also gets a Linux golden, light and dark, from `test/goldens/stories/story_states_golden_test.dart`. Five states opt in. The images live in `test/goldens/stories/goldens/` and are named `<widget>_<state>_<mode>.png`, for example `app_icon_button_disabled_dark.png`. They are regenerated with the `update-goldens` label like the other goldens.
+- A state marked `golden: true` must settle (no endless animation such as a spinner or skeleton shimmer) and must not need Riverpod providers, because story goldens are pumped with `pumpGolden`, not the smoke test's frame.
 - `test/catalog/story_registry_test.dart` fails when a PNG there matches no `golden: true` state, so delete the old image after you rename a state or turn `golden` off.
 
 ## Database tests

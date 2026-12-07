@@ -88,6 +88,29 @@ void main() {
     );
   });
 
+  test('golden file names are unique within each story', () {
+    for (final story in catalogStories) {
+      final byFile = <String, List<String>>{};
+      for (final state in story.states) {
+        byFile
+            .putIfAbsent(
+              storyGoldenFile(story, state, Brightness.light),
+              () => [],
+            )
+            .add(state.name);
+      }
+      for (final entry in byFile.entries) {
+        expect(
+          entry.value,
+          hasLength(1),
+          reason:
+              '${story.name}: states ${entry.value.map((n) => '"$n"').join(' and ')} '
+              'share the golden file name ${entry.key}.',
+        );
+      }
+    }
+  });
+
   test('every story golden belongs to a golden state', () {
     final expected = {
       for (final story in catalogStories)
