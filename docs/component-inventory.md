@@ -1,6 +1,6 @@
 # Component inventory
 
-The reference is React Bedrock's `src/components/ui`. The Flutter equivalents below wrap native controls and share central styling. Screens/catalog consume these wrappers. Layout primitives remain native. Every component listed here has a story in the catalog ([component catalog](component-catalog.md)).
+The reference is React Bedrock's `src/components/ui`. The Flutter equivalents below wrap native controls and share central styling. Screens/catalog consume these wrappers. Layout primitives remain native. Every component listed here has a story in the catalog ([component catalog](component-catalog.md)), or, for a few behavior-only widgets such as AppUnsavedChangesGuard, a reasoned exemption.
 
 | Family | Shared component | Flutter basis / React counterpart |
 | --- | --- | --- |
