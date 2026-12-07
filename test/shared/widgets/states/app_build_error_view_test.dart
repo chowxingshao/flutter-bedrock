@@ -34,6 +34,28 @@ Future<void> _withBuilder(
 }
 
 void main() {
+  testWidgets('a short slot at 2x text scrolls instead of overflowing', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _app(
+          const Align(
+            alignment: Alignment.topCenter,
+            // token-ok: a slot shorter than the 2x-text content
+            child: SizedBox(height: 260, child: AppBuildErrorView()),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('release: a build error shows the localized friendly view', (
     tester,
   ) async {
