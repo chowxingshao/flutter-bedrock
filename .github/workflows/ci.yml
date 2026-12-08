@@ -346,7 +346,7 @@ jobs:
           retention-days: 7
 
   # ---------------------------------------------------------------------------
-  # The seven integration flows (integration_test/bedrock_test.dart) on an
+  # The eight integration flows (integration_test/bedrock_test.dart) on an
   # Android emulator, on every pull request and push to main. Needs no secrets.
   # The AVD snapshot is cached before the app is ever installed, so every run
   # starts with a fresh install and no leftover database.

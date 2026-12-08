@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/app/router/push_tap_router.dart';
+import 'package:flutter_bedrock/app/router/screen_view_tracker.dart';
+import 'package:flutter_bedrock/core/analytics/analytics_user_binding.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
@@ -36,6 +38,8 @@ class App extends ConsumerStatefulWidget {
 class _AppState extends ConsumerState<App> {
   late final AppLifecycleListener _lifecycle;
   PushTapRouter? _pushTaps;
+  ScreenViewTracker? _screenViews;
+  AnalyticsUserBinding? _analyticsUser;
 
   @override
   void initState() {
@@ -53,13 +57,17 @@ class _AppState extends ConsumerState<App> {
         if (ref.read(appGatesEnabledProvider)) {
           unawaited(ref.read(appGateProvider.notifier).onResume());
         }
+        unawaited(ref.read(remoteConfigProvider).onResume());
       },
     );
     // Push starts after the first frame, so its permission prompt shows over
     // the first screen and the router is listening before init() fires the
     // cold-start tap (docs/optional-capabilities.md). Move this call if a
     // project wants an explanation screen before the prompt.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startPush();
+      _startProductServices();
+    });
   }
 
   void _startPush() {
@@ -87,8 +95,32 @@ class _AppState extends ConsumerState<App> {
     }
   }
 
+  /// Analytics and remote config start after the first frame, like push, so
+  /// the router has its first location and startup never waits on a fetch.
+  /// Off services (the disabled implementations) start nothing.
+  void _startProductServices() {
+    if (!mounted) return;
+    final analytics = ref.read(analyticsProvider);
+    if (analytics.isEnabled) {
+      _screenViews = ScreenViewTracker(
+        router: ref.read(goRouterProvider),
+        analytics: analytics,
+      )..start();
+      if (ref.read(authEnabledProvider)) {
+        _analyticsUser = AnalyticsUserBinding(
+          session: ref.read(sessionManagerProvider),
+          analytics: analytics,
+        )..start();
+      }
+    }
+    final config = ref.read(remoteConfigProvider);
+    if (config.isEnabled) unawaited(config.start());
+  }
+
   @override
   void dispose() {
+    _screenViews?.dispose();
+    _analyticsUser?.dispose();
     _pushTaps?.dispose();
     _lifecycle.dispose();
     super.dispose();
@@ -103,6 +135,8 @@ class _AppState extends ConsumerState<App> {
         ? null
         : () {
             backend.gateScenario = GateScenario.normal;
+            backend.resetRemoteConfig();
+            unawaited(ref.read(remoteConfigProvider).refresh(force: true));
             ref.read(mockDioAdapterProvider)?.scenario = MockScenario.normal;
             unawaited(ref.read(reachabilityProvider)?.checkNow());
             unawaited(ref.read(appGateProvider.notifier).retry());

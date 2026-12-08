@@ -466,4 +466,18 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get settingsDevUnreachable =>
       'Dev: simulasi pelayan tidak dapat dicapai';
+
+  @override
+  String get settingsShareUsage => 'Kongsi data penggunaan';
+
+  @override
+  String get settingsShareUsageHint =>
+      'Statistik penggunaan (tidak sekali-kali nama atau e-mel anda) membantu menambah baik aplikasi.';
+
+  @override
+  String get settingsRateApp => 'Nilai aplikasi ini';
+
+  @override
+  String get settingsDevRemoteConfig =>
+      'Dev: konfigurasi jauh sembunyikan Item baharu';
 }

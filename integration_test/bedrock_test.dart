@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/database_composition.dart';
+import 'package:flutter_bedrock/app/composition/product_services.dart';
 import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
@@ -49,6 +50,24 @@ void main() {
     // Start every flow from a clean gate: no stored policy or dismissal.
     await store.remove(PrefKeys.appGatePolicy);
     await store.remove(PrefKeys.appGateDismissed);
+    // Product services start every flow clean too: no consent choice,
+    // cached config or review counts from an earlier flow.
+    for (final key in [
+      PrefKeys.analyticsConsent,
+      PrefKeys.remoteConfigValues,
+      PrefKeys.remoteConfigFetchedAt,
+      PrefKeys.reviewFirstSeen,
+      PrefKeys.reviewSignificantEvents,
+      PrefKeys.reviewLastRequested,
+    ]) {
+      await store.remove(key);
+    }
+    await registerProductServices(
+      env: env,
+      logger: getIt<AppLogger>(),
+      store: store,
+      api: getIt<BaseApi>(),
+    );
     await composeDatabase(
       enabled: env.capabilities.database,
       authEnabled: auth,
@@ -108,6 +127,13 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  /// The [Switch] inside the [AppSwitch] labelled [label]. Tap the Switch
+  /// itself: the centre of an AppSwitch row is its label.
+  Finder switchLabelled(String label) => find.descendant(
+    of: find.widgetWithText(AppSwitch, label),
+    matching: find.byType(Switch),
+  );
 
   /// Pumps until [finder] matches (or [gone]: stops matching); the gate check
   /// is a real async request that pumpAndSettle alone does not wait for.
@@ -330,10 +356,7 @@ void main() {
     await launch(tester);
     await tap(tester, find.text('Settings'));
     const banner = "You're offline. Some things may not load.";
-    final simulate = find.descendant(
-      of: find.byType(AppSwitch),
-      matching: find.byType(Switch),
-    );
+    final simulate = switchLabelled('Dev: simulate unreachable backend');
     expect(find.text(banner), findsNothing);
 
     await tap(tester, simulate);
@@ -344,4 +367,28 @@ void main() {
     await settleOn(tester, find.text(banner), gone: true);
     expect(find.text(banner), findsNothing);
   });
+
+  testWidgets(
+    'remote config hides New item until the dev switch is turned off',
+    (
+      tester,
+    ) async {
+      await launch(tester);
+      await settleOn(tester, find.text('New item'));
+      expect(find.text('New item'), findsOneWidget);
+
+      final hide = switchLabelled('Dev: remote config hides New item');
+      await tap(tester, find.text('Settings'));
+      await tap(tester, hide);
+      await tap(tester, find.text('Items'));
+      await settleOn(tester, find.text('New item'), gone: true);
+      expect(find.text('New item'), findsNothing);
+
+      await tap(tester, find.text('Settings'));
+      await tap(tester, hide);
+      await tap(tester, find.text('Items'));
+      await settleOn(tester, find.text('New item'));
+      expect(find.text('New item'), findsOneWidget);
+    },
+  );
 }

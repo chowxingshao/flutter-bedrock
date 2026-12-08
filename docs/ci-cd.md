@@ -17,7 +17,7 @@ pull_request ─┬─ verify      codegen drift · format · analyze · test ·
               ├─ generators  generate a feature + component, then analyze & test them
               ├─ changelog   CHANGELOG.md must be touched
               ├─ commits     every commit is a Conventional Commit
-              ├─ integration seven flows on an Android API 35 emulator
+              ├─ integration eight flows on an Android API 35 emulator
               ├─ android     dev debug APK + staging release APK
               ├─ ios         unsigned build + simulator tests (PR only)
 

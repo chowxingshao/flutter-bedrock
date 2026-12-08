@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bedrock/core/store/store_launcher.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
 import 'package:flutter_bedrock/features/app_gate/domain/gate_state.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/screens/force_update_screen.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/screens/maintenance_screen.dart';
-import 'package:flutter_bedrock/features/app_gate/presentation/store_launcher.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/widgets/update_prompt.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

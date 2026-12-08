@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/app/screens/settings_screen.dart';
 import 'package:flutter_bedrock/core/config/app_info.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
+import 'package:flutter_bedrock/core/remote_config/config_key.dart';
+import 'package:flutter_bedrock/core/remote_config/remote_config.dart';
+import 'package:flutter_bedrock/core/remote_config/remote_config_source.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
+import 'package:flutter_bedrock/core/store/store_launcher.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
+import 'package:flutter_bedrock/features/items/config/items_config.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
@@ -21,8 +27,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/analytics_fakes.dart';
 import '../../support/app_gate_fakes.dart';
 import '../../support/pump_app.dart';
+import '../../support/pump_router.dart';
+import '../../support/remote_config_fakes.dart';
+import '../../support/review_fakes.dart';
 
 class _MemoryStorage extends SecureStorage {
   final values = <String, String>{};
@@ -33,6 +43,44 @@ class _MemoryStorage extends SecureStorage {
   @override
   Future<void> delete(String key) async => values.remove(key);
 }
+
+class _RecordingRemoteConfig implements RemoteConfig {
+  final calls = <String>[];
+
+  @override
+  bool get isEnabled => true;
+
+  @override
+  T value<T extends Object>(ConfigKey<T> key) => key.defaultValue;
+
+  @override
+  Stream<Set<String>> get changes => const Stream.empty();
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<void> onResume() async {}
+
+  @override
+  Future<void> refresh({bool force = false}) async =>
+      calls.add('refresh force=$force');
+}
+
+/// Reads the demo backend directly, as the mock source does over HTTP.
+class _BackendSource implements RemoteConfigSource {
+  _BackendSource(this.backend);
+
+  final MockBackend backend;
+
+  @override
+  Future<Map<String, Object?>> fetch() async => Map.of(backend.remoteConfig);
+}
+
+Finder _switchLabelled(String label) => find.descendant(
+  of: find.widgetWithText(AppSwitch, label),
+  matching: find.byType(Switch),
+);
 
 void main() {
   const offline =
@@ -238,5 +286,151 @@ void main() {
   ) async {
     await pump(tester, backend: MockBackend());
     expect(find.text('Dev: simulate unreachable backend'), findsNothing);
+  });
+
+  testWidgets('Share usage data shows only with analytics on', (tester) async {
+    await pump(tester);
+    expect(find.text('Share usage data'), findsNothing);
+  });
+
+  testWidgets('Share usage data turns consent off and on', (tester) async {
+    final analytics = RecordingAnalyticsService();
+    await pump(
+      tester,
+      extra: [analyticsProvider.overrideWithValue(analytics)],
+    );
+    expect(find.text('Share usage data'), findsOneWidget);
+    expect(
+      find.text(
+        'Usage statistics (never your name or email) help improve the app.',
+      ),
+      findsOneWidget,
+    );
+    final toggle = _switchLabelled('Share usage data');
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(analytics.consented, isFalse);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+  });
+
+  testWidgets('Rate this app opens the store link, never the prompt', (
+    tester,
+  ) async {
+    final review = RecordingReviewPrompter();
+    final launched = <Uri>[];
+    final url = Uri.parse('https://play.google.com/store/apps/details?id=x');
+    await pump(
+      tester,
+      extra: [
+        reviewPrompterProvider.overrideWithValue(review),
+        appStoreUrlProvider.overrideWithValue(url),
+        storeLauncherProvider.overrideWithValue(
+          (uri) async => launched.add(uri),
+        ),
+      ],
+    );
+    await tester.ensureVisible(find.text('Rate this app'));
+    await tester.tap(find.text('Rate this app'));
+    await tester.pump();
+    expect(launched, [url]);
+    expect(review.calls, isEmpty);
+  });
+
+  testWidgets('Rate this app needs review on and a store link', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      extra: [
+        reviewPrompterProvider.overrideWithValue(RecordingReviewPrompter()),
+      ],
+    );
+    expect(find.text('Rate this app'), findsNothing);
+  });
+
+  testWidgets('Rate this app is hidden with review off', (tester) async {
+    await pump(
+      tester,
+      extra: [
+        appStoreUrlProvider.overrideWithValue(Uri.parse('https://x.test/a')),
+      ],
+    );
+    expect(find.text('Rate this app'), findsNothing);
+  });
+
+  testWidgets('the remote-config dev switch edits the demo and refreshes', (
+    tester,
+  ) async {
+    final backend = MockBackend();
+    final config = _RecordingRemoteConfig();
+    await pump(
+      tester,
+      backend: backend,
+      extra: [remoteConfigProvider.overrideWithValue(config)],
+    );
+    const label = 'Dev: remote config hides New item';
+    final toggle = _switchLabelled(label);
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(backend.remoteConfig[ItemsConfig.createEnabled.name], isFalse);
+    expect(config.calls, ['refresh force=true']);
+
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(backend.remoteConfig[ItemsConfig.createEnabled.name], isTrue);
+  });
+
+  testWidgets('no remote-config dev switch without remote config', (
+    tester,
+  ) async {
+    await pump(tester, backend: MockBackend());
+    expect(find.text('Dev: remote config hides New item'), findsNothing);
+  });
+
+  testWidgets('the dev switch hides New item without a restart', (
+    tester,
+  ) async {
+    final backend = MockBackend();
+    final config = CachedRemoteConfig(
+      store: await storeWithConfig(),
+      logger: quietLogger(),
+      source: _BackendSource(backend),
+    );
+    addTearDown(config.dispose);
+    final router = await pumpRouter(
+      tester,
+      Routes.settings,
+      overrides: [
+        mockBackendProvider.overrideWithValue(backend),
+        remoteConfigProvider.overrideWithValue(config),
+      ],
+    );
+    final toggle = _switchLabelled('Dev: remote config hides New item');
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    router.go(Routes.home);
+    await tester.pumpAndSettle();
+    expect(find.text('New item'), findsNothing);
+  });
+
+  testWidgets('the new rows fit at 2x text', (tester) async {
+    await pump(
+      tester,
+      textScale: 2,
+      backend: MockBackend(),
+      extra: [
+        analyticsProvider.overrideWithValue(RecordingAnalyticsService()),
+        reviewPrompterProvider.overrideWithValue(RecordingReviewPrompter()),
+        appStoreUrlProvider.overrideWithValue(Uri.parse('https://x.test/a')),
+        remoteConfigProvider.overrideWithValue(_RecordingRemoteConfig()),
+      ],
+    );
+    expect(tester.takeException(), isNull);
   });
 }

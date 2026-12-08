@@ -452,4 +452,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDevUnreachable => '开发:模拟无法连接后端';
+
+  @override
+  String get settingsShareUsage => '共享使用数据';
+
+  @override
+  String get settingsShareUsageHint => '使用统计(绝不包含您的姓名或电子邮件)有助于改进应用。';
+
+  @override
+  String get settingsRateApp => '为此应用评分';
+
+  @override
+  String get settingsDevRemoteConfig => '开发:远程配置隐藏新建物品';
 }

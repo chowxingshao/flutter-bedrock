@@ -17,6 +17,11 @@ class Env {
     required this.healthCheckPath,
     this.storeUrlAndroid,
     this.storeUrlIos,
+    this.analyticsConsentDefault = false,
+    this.remoteConfigRefreshInterval = const Duration(minutes: 720),
+    this.reviewMinDays = 3,
+    this.reviewMinEvents = 3,
+    this.reviewCooldownDays = 90,
   });
 
   factory Env.fromMap(Flavor flavor, Map<String, String> values) {
@@ -51,6 +56,16 @@ class Env {
       return raw;
     }
 
+    int count(String key, {required int fallback, required int min}) {
+      final raw = values[key]?.trim() ?? '';
+      if (raw.isEmpty) return fallback;
+      final value = int.tryParse(raw);
+      if (value == null || value < min) {
+        throw FormatException('$key must be a whole number, at least $min');
+      }
+      return value;
+    }
+
     Uri? storeUrl(String key) {
       final raw = values[key]?.trim();
       if (raw == null || raw.isEmpty) return null;
@@ -83,6 +98,16 @@ class Env {
       storeUrlAndroid: storeUrl('STORE_URL_ANDROID'),
       storeUrlIos: storeUrl('STORE_URL_IOS'),
       healthCheckPath: healthCheckPath(),
+      analyticsConsentDefault: flag(
+        'ANALYTICS_CONSENT_DEFAULT',
+        fallback: false,
+      ),
+      remoteConfigRefreshInterval: Duration(
+        minutes: count('REMOTE_CONFIG_REFRESH_MINUTES', fallback: 720, min: 1),
+      ),
+      reviewMinDays: count('REVIEW_MIN_DAYS', fallback: 3, min: 0),
+      reviewMinEvents: count('REVIEW_MIN_EVENTS', fallback: 3, min: 1),
+      reviewCooldownDays: count('REVIEW_COOLDOWN_DAYS', fallback: 90, min: 1),
       capabilities: AppCapabilities(
         auth: flag('ENABLE_AUTH', fallback: false),
         push: flag('ENABLE_PUSH', fallback: false),
@@ -92,6 +117,9 @@ class Env {
         crashReporting: flag('ENABLE_CRASH_REPORTING', fallback: false),
         appGates: flag('ENABLE_APP_GATES', fallback: true),
         reachabilityCheck: flag('ENABLE_REACHABILITY_CHECK', fallback: true),
+        analytics: flag('ENABLE_ANALYTICS', fallback: false),
+        remoteConfig: flag('ENABLE_REMOTE_CONFIG', fallback: false),
+        inAppReview: flag('ENABLE_IN_APP_REVIEW', fallback: false),
       ),
     );
     env.validate();
@@ -118,6 +146,20 @@ class Env {
   /// Path the reachability probe requests on [apiBaseUrl]
   /// (`HEALTH_CHECK_PATH`, default `/`). Any HTTP reply counts as reachable.
   final String healthCheckPath;
+
+  /// Whether analytics may send before the user has chosen in Settings
+  /// (`ANALYTICS_CONSENT_DEFAULT`, default `false`).
+  final bool analyticsConsentDefault;
+
+  /// Minimum time between remote-config fetches on resume
+  /// (`REMOTE_CONFIG_REFRESH_MINUTES`, default 720).
+  final Duration remoteConfigRefreshInterval;
+
+  /// In-app review policy (`REVIEW_MIN_DAYS`, `REVIEW_MIN_EVENTS`,
+  /// `REVIEW_COOLDOWN_DAYS`; docs/product-services.md).
+  final int reviewMinDays;
+  final int reviewMinEvents;
+  final int reviewCooldownDays;
 
   void validate() {
     if (flavor.isProd && apiMode == ApiMode.mock) {

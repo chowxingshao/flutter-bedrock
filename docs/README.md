@@ -25,6 +25,7 @@ Start with [Starting a project](starting-a-project.md).
 - [App gates](app-gates.md)
 - [Security](security.md)
 - [Optional capabilities](optional-capabilities.md)
+- [Product services](product-services.md)
 
 ## UI and localization
 
