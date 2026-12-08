@@ -15,7 +15,7 @@ Two protections ship in the template, each off by default behind its own `AppCap
 | --- | --- |
 | Privacy screen protects | The app-switcher snapshot only. No screenshot or screen-recording block (`FLAG_SECURE` is out of scope). |
 | Privacy screen scope | App-wide: one flag, every screen. No per-route opt-in. |
-| Privacy screen mechanism | Native first. Android 13+ (API 33): `Activity.setRecentsScreenshotEnabled(false)`. iOS: a native cover view added in `SceneDelegate` on resign-active, removed on become-active. Android 24–32, or any channel failure: a Flutter overlay on inactive/hidden/paused, documented as best effort. |
+| Privacy screen mechanism | Native first. Android 13+ (API 33): `Activity.setRecentsScreenshotEnabled(false)`. iOS: a native cover view added when the scene resigns active (`UIScene.willDeactivateNotification`), removed when it becomes active again. Android 24–32, or any channel failure: a Flutter overlay on inactive/hidden/paused, documented as best effort. |
 | What to pin | Leaf SPKI SHA-256 hashes, base64 (OWASP style). Dart's TLS exposes only the leaf certificate, so intermediates and CAs cannot be pinned this way. At least 2 pins per host (current key + an offline backup key). |
 | Pinning coverage | Every dart:io `HttpClient`, through `HttpOverrides.global`: the main Dio, the reachability probe and `NetworkImage`. Only listed hosts are checked; other hosts connect normally. Native SDKs (Firebase), WebViews and platform networking are not covered. |
 | Where the check runs | `HttpClient.connectionFactory`: the factory opens the TLS socket, checks the leaf, and only then hands the socket to `HttpClient`. Dio's `validateCertificate` is rejected because it runs after the request (bearer token, body) has been sent. |
@@ -51,7 +51,7 @@ Two protections ship in the template, each off by default behind its own `AppCap
   - Not `https`, or host not pinned: connect exactly as dart:io does without a factory (`Socket.startConnect` / `SecureSocket.startConnect` with the client's context).
   - Pinned host: `SecureSocket.startConnect(host, port, context: …)`; when the socket completes, hash `socket.peerCertificate`; on a match return the socket; otherwise `destroy()` it and fail the task with `CertificatePinMismatch`. A missing peer certificate is a mismatch.
   - The `context` parameter exists so tests can trust a local test certificate. Production passes none.
-- **First plan task is a spike:** confirm that `HttpClient` accepts an already-secured `SecureSocket` from `connectionFactory` for an `https` URI without a second handshake, and that a failed task surfaces to Dio as a `DioException` whose `error` is the `CertificatePinMismatch`. If either fails, stop and return to the owner with options before writing further code.
+- **Spike (done before planning, passed):** `HttpClient` accepts an already-secured `SecureSocket` from `connectionFactory` for an `https` URI without a second handshake, and a failed task surfaces to Dio as a `DioException` (type `unknown`) whose `error` is the `CertificatePinMismatch`.
 
 ### Error mapping (`lib/core/error/`)
 
@@ -62,8 +62,8 @@ Two protections ship in the template, each off by default behind its own `AppCap
 
 ### Network wiring (`lib/core/network/`)
 
-- `RetryInterceptor`: never retries a pin mismatch (today it retries only 502/503/504 responses, so this is a regression test, not a code change, unless the spike shows otherwise).
-- `isConnectionFailure` (`reachability_interceptor.dart`) returns `false` for a pin mismatch, so `ReachabilityInterceptor` does not mark the app offline.
+- `RetryInterceptor`: never retries a pin mismatch. It already skips `DioExceptionType.unknown` (the type a mismatch arrives as); an explicit `error is CertificatePinMismatch` guard makes that independent of how Dio classifies the failure.
+- `isConnectionFailure` (`reachability_interceptor.dart`) returns `false` for a pin mismatch (an explicit guard; the `unknown` type is already excluded), so `ReachabilityInterceptor` does not mark the app offline.
 - `HttpReachabilityProbe.call` returns `true` when the failure's `error` is a `CertificatePinMismatch` (something answered on that host), so the banner does not claim the device is offline while screens show the security error. The probe gets the pinning automatically through `HttpOverrides.global` (closes sub-project 4's carry-forward note).
 
 ### Privacy screen (`lib/core/security/privacy_screen/`)
@@ -74,8 +74,8 @@ Two protections ship in the template, each off by default behind its own `AppCap
 
 ### Native
 
-- `android/.../MainActivity.kt` — overrides `configureFlutterEngine` and registers the `flutter_bedrock/privacy_screen` channel. `enable`: on API 33+ calls `setRecentsScreenshotEnabled(false)` and returns `true`; below 33 returns `false`. Any other method → `notImplemented()`.
-- `ios/Runner/SceneDelegate.swift` — registers the same channel once the Flutter engine is available. `enable` sets a flag and returns `true`. While the flag is set, `sceneWillResignActive` adds a cover view (the `LaunchScreen` storyboard's initial view, falling back to a `systemBackground` view) over the window, and `sceneDidBecomeActive` removes it. The cover also appears over Control Center, the notification shade and the Face ID prompt; this is intended.
+- `android/.../MainActivity.kt` — overrides `configureFlutterEngine` and registers the `flutter_bedrock/privacy_screen` channel. `enable`: on API 33+ calls `setRecentsScreenshotEnabled(false)`, remembers it for the process (re-applied in `onCreate` if the activity is recreated) and returns `true`; below 33 returns `false`. Any other method → `notImplemented()`.
+- `ios/Runner/AppDelegate.swift` — `didInitializeImplicitFlutterEngine` registers the same channel through the engine's plugin registry, handled by a small `PrivacyScreen` class in the same file (a new Swift file would need hand edits to `project.pbxproj`). `enable` starts observing `UIScene.willDeactivateNotification` and `UIScene.didActivateNotification` and returns `true`. On deactivate it adds a cover view (the `LaunchScreen` storyboard's initial view, falling back to a `systemBackground` view) over the scene's key window; on activate it removes it. `SceneDelegate.swift` is unchanged. The cover also appears over Control Center, the notification shade and the Face ID prompt; this is intended.
 
 ### Composition (`lib/app/`)
 
@@ -131,9 +131,9 @@ A local `HttpServer.bindSecure` on `localhost` with the test certificate; `Pinni
 - Bootstrap composition: pinning off → `HttpOverrides.global` unchanged; pinning on with expired pins → unchanged plus a warning; pinning on → `PinningHttpOverrides` installed. Privacy off → no channel call and no `PrivacyOverlay` listener.
 - `PrivacyOverlay` in `overlay` mode: covered after `inactive`, `hidden` and `paused`, uncovered after `resumed`, child state kept; in `native` and `off` mode nothing changes on lifecycle events.
 
-### Golden (Linux)
+### Cover colour
 
-- The overlay cover, light and dark.
+- A widget test asserts the cover fills the screen with `colorScheme.surface` in light and dark. No golden: a plain fill adds a Linux-only PNG without catching anything the assertion misses.
 
 ### Integration (emulator)
 
@@ -146,7 +146,7 @@ A local `HttpServer.bindSecure` on `localhost` with the test certificate; `Pinni
 
 ## 6. Docs
 
-- New `docs/security.md`: the privacy screen (a platform × mode table, the Android 24–32 caveat, the iOS Face ID note); pinning (what is and isn't covered, the `openssl` one-liner for an SPKI hash, the `CERT_PINS` format, why to keep a backup key pair offline, a step-by-step rotation: ship the backup pin → wait for adoption → rotate the server key → drop the old pin, how to choose `CERT_PINS_EXPIRE`, the failure behavior, "pins are public, not secrets", proxies unsupported, and that the force-update gate is the escape hatch for a bad pin release).
+- `docs/security.md` (exists; replace its "There is no certificate pinning" line) gains sections on the privacy screen (a platform × mode table, the Android 24–32 caveat, the iOS Face ID note); pinning (what is and isn't covered, the `openssl` one-liner for an SPKI hash, the `CERT_PINS` format, why to keep a backup key pair offline, a step-by-step rotation: ship the backup pin → wait for adoption → rotate the server key → drop the old pin, how to choose `CERT_PINS_EXPIRE`, the failure behavior, "pins are public, not secrets", proxies unsupported, and that the force-update gate is the escape hatch for a bad pin release).
 - Updated: `docs/optional-capabilities.md`, `docs/error-handling-and-logging.md` (the new exception and its retry/reachability/session behavior), `.env.example`, `README.md`, `docs/testing.md`, `CHANGELOG.md`, and the roadmap's status log and carry-forward notes.
 
 ## Out of scope
@@ -156,6 +156,13 @@ Screenshot and screen-recording blocking (`FLAG_SECURE`), per-screen privacy, CA
 ## Verification
 
 `dart format`, `flutter analyze --fatal-infos --fatal-warnings`, `flutter test --no-pub`, `dart run tool/check_architecture.dart`, `dart run tool/check_native_config.dart`, `dart run tool/check_design_tokens.dart`, `flutter gen-l10n` drift check, the emulator integration suite with `--flavor dev`, and the CI checks on the PR (including Build iOS).
+
+## Changes after approval (2026-12-08, before planning)
+
+- `docs/security.md` already existed; it is extended, not created.
+- iOS hooks in through `AppDelegate` and scene notifications instead of `SceneDelegate` overrides (no `project.pbxproj` edit, no override signatures that only CI can compile).
+- The overlay golden became a colour assertion.
+- The pinning spike ran before planning and passed: `HttpClient` accepts the already-secured socket from `connectionFactory`; a mismatch reaches Dio as `DioExceptionType.unknown` with `error` set to the mismatch and the server receives zero requests; the DER walker matches `openssl` for RSA and EC certificates. The override must build its client with `super.createHttpClient` (calling `HttpClient()` inside an override recurses).
 
 ## Done when
 
