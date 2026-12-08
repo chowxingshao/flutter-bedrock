@@ -18,6 +18,14 @@ Future<String> _get(Uri uri) async {
   }
 }
 
+class _ProxyEnvOverrides extends PinningHttpOverrides {
+  _ProxyEnvOverrides(super.pins, {super.context});
+
+  @override
+  String findProxyFromEnvironment(Uri url, Map<String, String>? environment) =>
+      'PROXY proxy.invalid:3128';
+}
+
 void main() {
   late TlsTestServer server;
   final mismatches = <CertificatePinMismatch>[];
@@ -118,6 +126,45 @@ void main() {
       ),
     );
     expect(error, isA<HandshakeException>());
+    expect(server.requests, 0);
+  });
+
+  test('an environment proxy is ignored: the request still succeeds', () async {
+    // With a proxy HttpClient would send CONNECT over the already-TLS socket
+    // and the request would fail; pinned clients must go direct.
+    final body = await HttpOverrides.runWithHttpOverrides(
+      () => _get(server.uri('localhost')),
+      _ProxyEnvOverrides(
+        PinSet({
+          'localhost': {otherPin, rsaPin},
+        }),
+        context: clientContextTrusting('rsa'),
+      ),
+    );
+    expect(body, 'ok');
+    expect(server.requests, 1);
+  });
+
+  test('an onMismatch that throws does not mask the mismatch', () async {
+    final error = await HttpOverrides.runWithHttpOverrides(
+      () async {
+        try {
+          await _get(server.uri('localhost'));
+          return null;
+        } on Object catch (e) {
+          return e;
+        }
+      },
+      PinningHttpOverrides(
+        PinSet({
+          'localhost': {otherPin, ecPin},
+        }),
+        context: clientContextTrusting('rsa'),
+        onMismatch: (_) => throw StateError('boom'),
+      ),
+    );
+    expect(error, isA<CertificatePinMismatch>());
+    await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(server.requests, 0);
   });
 }

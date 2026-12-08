@@ -22,8 +22,12 @@ class _FakePrivacyScreen extends PrivacyScreen {
 Env _env(Map<String, String> values) => Env.fromMap(Flavor.dev, values);
 
 void main() {
-  setUp(() => HttpOverrides.global = null);
-  tearDown(() => HttpOverrides.global = null);
+  late HttpOverrides? previous;
+  setUp(() {
+    previous = HttpOverrides.current;
+    HttpOverrides.global = null;
+  });
+  tearDown(() => HttpOverrides.global = previous);
 
   test('pinning off: nothing is installed', () {
     expect(installCertificatePinning(_env(const {})), PinningStatus.off);

@@ -33,6 +33,8 @@ class PinningHttpOverrides extends HttpOverrides {
     final effective = this.context ?? context;
     // super, not HttpClient(): the constructor would call this override again.
     return super.createHttpClient(effective)
+      // Direct only: a proxy would tunnel over the already-TLS socket.
+      ..findProxy = ((_) => 'DIRECT')
       ..connectionFactory = (uri, proxyHost, proxyPort) =>
           _connect(uri, effective);
   }
@@ -55,7 +57,11 @@ class PinningHttpOverrides extends HttpOverrides {
         host: host,
         receivedPin: received,
       );
-      onMismatch?.call(mismatch);
+      try {
+        onMismatch?.call(mismatch);
+      } on Object catch (_) {
+        // A failing callback must never replace the mismatch.
+      }
       throw mismatch;
     });
     return ConnectionTask.fromSocket(checked, task.cancel);

@@ -169,7 +169,8 @@ class _AppState extends ConsumerState<App> {
             systemNavigationBarIconBrightness: iconBrightness,
           ),
           child: PrivacyOverlay(
-            mode: ref.watch(privacyScreenModeProvider),
+            // read: the mode is fixed at startup.
+            mode: ref.read(privacyScreenModeProvider),
             child: Consumer(
               builder: (context, ref, child) => OnlineStatusScope(
                 isOnline: ref.watch(onlineStatusProvider).value ?? true,

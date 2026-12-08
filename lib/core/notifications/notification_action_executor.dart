@@ -101,6 +101,9 @@ Future<bool> _run({
     return false;
   }
 
+  // Not certificate-pinned: HttpOverrides.global is per isolate and this
+  // background isolate never installs PinningHttpOverrides. A project that
+  // wires this up with pinning on must install it here (or not send tokens).
   // Non-throwing client (we inspect status codes ourselves).
   final dio = Dio(BaseOptions(baseUrl: baseUrl, validateStatus: (_) => true));
 

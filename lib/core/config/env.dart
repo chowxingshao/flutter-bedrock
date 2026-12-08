@@ -199,6 +199,11 @@ class Env {
       throw const FormatException('Production API_BASE_URL must use HTTPS.');
     }
     final pins = certPins;
+    if (pins != null && apiMode == ApiMode.remote && uri.scheme != 'https') {
+      throw const FormatException(
+        'API_BASE_URL must use HTTPS while ENABLE_CERT_PINNING is on',
+      );
+    }
     if (pins != null &&
         apiMode == ApiMode.remote &&
         pins.pinsFor(uri.host) == null) {

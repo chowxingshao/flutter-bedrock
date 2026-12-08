@@ -257,6 +257,24 @@ void main() {
       );
     });
 
+    test('remote mode rejects an http API URL while pinning is on', () {
+      expect(
+        () => Env.fromMap(Flavor.staging, {
+          'API_MODE': 'remote',
+          'API_BASE_URL': 'http://api.example.com/v1',
+          'ENABLE_CERT_PINNING': 'true',
+          'CERT_PINS': 'api.example.com:$p1,$p2',
+        }),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('HTTPS'),
+          ),
+        ),
+      );
+    });
+
     test('mock mode does not require the API host to be pinned', () {
       final env = Env.fromMap(Flavor.dev, {
         'ENABLE_CERT_PINNING': 'true',

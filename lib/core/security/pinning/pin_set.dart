@@ -25,12 +25,19 @@ class PinSet {
           'CERT_PINS entries must look like host:pin,pin',
         );
       }
+      final pinList = entry.substring(colon + 1);
+      if (RegExp(r'[*/:\s]').hasMatch(host) || pinList.contains(':')) {
+        throw FormatException(
+          'CERT_PINS: $host must be a bare host name '
+          '(no wildcard, scheme, port or path)',
+        );
+      }
       final key = host.toLowerCase();
       if (byHost.containsKey(key)) {
         throw FormatException('CERT_PINS lists $key twice');
       }
       final hostPins = <String>{};
-      for (final rawPin in entry.substring(colon + 1).split(',')) {
+      for (final rawPin in pinList.split(',')) {
         final pin = rawPin.trim();
         if (pin.isEmpty) continue;
         if (_decodedLength(pin) != 32) {
@@ -80,7 +87,9 @@ class PinSet {
 
   static int _decodedLength(String pin) {
     try {
-      return base64.decode(pin).length;
+      final decoded = base64.decode(pin);
+      // Canonical standard base64 only (no URL-safe or unpadded forms).
+      return base64.encode(decoded) == pin ? decoded.length : -1;
     } on FormatException {
       return -1;
     }

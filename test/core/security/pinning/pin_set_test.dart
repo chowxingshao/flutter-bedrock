@@ -27,6 +27,11 @@ void main() {
     ('not base64', 'api.example.com:$_p1,not*base64'),
     ('wrong length', 'api.example.com:$_p1,AAAAAAAAAAAAAAAAAAAAAA=='),
     ('host twice', 'a.com:$_p1,$_p2;A.com:$_p1,$_p2'),
+    ('wildcard host', '*.example.com:$_p1,$_p2'),
+    ('scheme in host', 'https://a.com:$_p1,$_p2'),
+    ('port in host', 'a.com:443:$_p1,$_p2'),
+    ('inner whitespace in host', 'a b.com:$_p1,$_p2'),
+    ('url-safe pin', "a.com:${_p1.replaceAll('/', '_')},$_p2"),
   ]) {
     test('rejects CERT_PINS: $label', () {
       expect(() => PinSet.parse(raw, ''), throwsFormatException);

@@ -5,7 +5,7 @@ All notable changes to this template are documented here. Dates are in
 
 ## 2026-12-08 21:58 — Opt-in security
 
-- Added: opt-in privacy screen (`ENABLE_PRIVACY_SCREEN`, on in `.env.dev`): app content is hidden in the app switcher on every screen — Android 13+ blanks the Recents card, iOS covers the window with the launch screen, Android 7-12 falls back to a Flutter overlay. Screenshots still work (docs/security.md#privacy-screen).
+- Added: opt-in privacy screen (`ENABLE_PRIVACY_SCREEN`, on in `.env.dev`): app content is hidden in the app switcher on every screen — Android 13+ blanks the Recents card (the stored snapshot; opening Overview straight from the app can still show a live tile), iOS covers the window with the launch screen, Android 7-12 falls back to a Flutter overlay. Screenshots still work (docs/security.md#privacy-screen).
 - Added: opt-in certificate pinning (`ENABLE_CERT_PINNING`, `CERT_PINS`, `CERT_PINS_EXPIRE`): leaf public-key (SPKI) pins per host, checked for every dart:io client before any request bytes are sent; at least 2 pins per host; an optional expiry date after which pins stop being enforced (docs/security.md#certificate-pinning).
 - Added: `CertificatePinningException` with localized copy in `AppErrorView`; a pin failure is not retried, does not show the offline banner and keeps the session.
 - Changed: `crypto` is a regular dependency (it was dev-only).
