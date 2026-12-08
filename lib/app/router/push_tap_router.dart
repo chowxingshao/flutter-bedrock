@@ -46,7 +46,7 @@ class PushTapRouter {
     final location = pushTapLocation(tap.data);
     if (location == null) {
       final raw = tap.data['deepLink'];
-      _logger.info('Push tap ignored: ${raw ?? '(no deepLink)'}');
+      _logger.info('Push tap ignored: ${_forLog(raw)}');
       return;
     }
     if (_router.routerDelegate.currentConfiguration.isEmpty) {
@@ -56,6 +56,20 @@ class PushTapRouter {
     }
     _open(location);
   }
+
+  /// The untrusted [raw] link as a short, single log line: at most
+  /// [_maxLoggedLength] characters (then `…`), with control characters and
+  /// line separators shown as `?` so a payload cannot forge log lines.
+  static String _forLog(Object? raw) {
+    if (raw == null) return '(no deepLink)';
+    final runes = raw.toString().runes;
+    final kept = String.fromCharCodes(runes.take(_maxLoggedLength));
+    final clean = kept.replaceAll(_unprintable, '?');
+    return runes.length > _maxLoggedLength ? '$clean\u2026' : clean;
+  }
+
+  static const _maxLoggedLength = 200;
+  static final _unprintable = RegExp(r'[\x00-\x1F\x7F-\x9F\u2028\u2029]');
 
   void _openQueued() {
     final location = _queued;

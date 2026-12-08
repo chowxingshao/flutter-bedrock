@@ -195,6 +195,29 @@ void main() {
     expect(log, contains('Push tap ignored: (no deepLink)'));
   });
 
+  testWidgets('an ignored link is logged short and on one line', (
+    tester,
+  ) async {
+    final router = await pumpRouter(
+      tester,
+      '/home',
+      overrides: overrides(),
+    );
+    final hostile = '/nowhere\nFORGED ERROR\r\u2028${'x' * 500}';
+    source.tap(hostile);
+    await tester.pumpAndSettle();
+    expect(currentLocation(router), '/home');
+    final message = logger.talker.history
+        .map((e) => e.message ?? '')
+        .singleWhere((m) => m.startsWith('Push tap ignored: '));
+    final logged = message.substring('Push tap ignored: '.length);
+    expect(logged, startsWith('/nowhere?FORGED ERROR??xxx'));
+    expect(logged, hasLength(201));
+    expect(logged, endsWith('x\u2026'));
+    expect(message, isNot(contains('\n')));
+    expect(message, isNot(contains('\r')));
+  });
+
   test('push off: no tap source', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);

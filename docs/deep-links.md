@@ -47,7 +47,7 @@ With `ENABLE_PUSH=true`, tapping a notification opens the page its data payload 
 - **Format:** an app-relative path such as `/items/42`, with an optional query (`/home?q=lamp`). Send the path, not a URL: every absolute URL is ignored, this app's own scheme and link host included.
 - **Navigation:** tabs (`/home`, `/settings`) open with `go`. Any other route is pushed over the page the user is on, so Back returns there and an open form is kept. A cold-start tap opens over Home, once the router has parsed its first route.
 - **Sign-in and permissions:** the route policy applies as for any link. A signed-out user goes to login and comes back to the page after signing in (if the route is `returnable`); a missing permission shows the forbidden page.
-- **Ignored taps:** a missing or malformed `deepLink`, an absolute URL, or a path with no `RoutePolicy` does nothing beyond opening the app. The log shows `Push tap ignored: <deepLink>`.
+- **Ignored taps:** a missing or malformed `deepLink`, an absolute URL, or a path with no `RoutePolicy` does nothing beyond opening the app. The log shows `Push tap ignored: <deepLink>`, with the link cut to 200 characters and control characters shown as `?`.
 - **No `deepLink`:** to open a page from entity ids instead (for example `itemId`), extend `pushTapLocation` in `lib/app/router/push_tap_location.dart`.
 - **Testing:** `test/app/router/push_tap_routing_test.dart` drives taps through a fake `PushTapSource`; `test/app/router/push_tap_router_test.dart` pins the cold-start wait. No flavor ships Firebase files, so real pushes are not tested on an emulator.
 
