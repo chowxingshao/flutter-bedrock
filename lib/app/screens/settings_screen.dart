@@ -134,13 +134,15 @@ class _GateSimulator extends ConsumerStatefulWidget {
 }
 
 class _GateSimulatorState extends ConsumerState<_GateSimulator> {
-  late GateScenario _scenario = widget.backend.gateScenario;
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // The scenario can change elsewhere ("Dev: reset demo" on a gate
+    // screen), so it is read from the backend on every build, and a gate
+    // change triggers one.
+    ref.watch(appGateProvider.select((s) => s.gate));
     return AppDropdownField<GateScenario>(
-      value: _scenario,
+      value: widget.backend.gateScenario,
       label: l.settingsDevGate,
       items: [
         AppDropdownItem(
@@ -162,8 +164,7 @@ class _GateSimulatorState extends ConsumerState<_GateSimulator> {
       ],
       onChanged: (value) {
         if (value == null) return;
-        setState(() => _scenario = value);
-        widget.backend.gateScenario = value;
+        setState(() => widget.backend.gateScenario = value);
         unawaited(ref.read(appGateProvider.notifier).retry());
       },
     );

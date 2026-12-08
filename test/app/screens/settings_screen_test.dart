@@ -157,4 +157,36 @@ void main() {
     expect(backend.gateScenario, GateScenario.maintenance);
     expect(repo.calls, greaterThanOrEqualTo(2));
   });
+
+  testWidgets('the simulator follows a reset made elsewhere', (tester) async {
+    final backend = MockBackend();
+    final repo = FakePolicyRepository(Success(policy()));
+    await pump(
+      tester,
+      backend: backend,
+      extra: gateOverrides(repository: repo),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    container.read(appGateProvider);
+    await tester.pumpAndSettle();
+
+    repo.result = Success(policy(maintenance: true));
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is AppDropdownField<GateScenario>),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Maintenance').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Maintenance'), findsOneWidget);
+
+    // What the maintenance screen's "Dev: reset demo" does.
+    backend.gateScenario = GateScenario.normal;
+    repo.result = Success(policy());
+    await container.read(appGateProvider.notifier).retry();
+    await tester.pumpAndSettle();
+    expect(find.text('Normal'), findsOneWidget);
+    expect(find.text('Maintenance'), findsNothing);
+  });
 }
