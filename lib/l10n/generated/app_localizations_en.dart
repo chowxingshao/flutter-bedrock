@@ -469,4 +469,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDevUnreachable => 'Dev: simulate unreachable backend';
+
+  @override
+  String get settingsShareUsage => 'Share usage data';
+
+  @override
+  String get settingsShareUsageHint =>
+      'Anonymous usage statistics help improve the app.';
+
+  @override
+  String get settingsRateApp => 'Rate this app';
+
+  @override
+  String get settingsDevRemoteConfig => 'Dev: remote config hides New item';
 }

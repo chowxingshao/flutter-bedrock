@@ -180,5 +180,9 @@
   "settingsDevGateUpdateAvailable": "有可用更新",
   "settingsDevGateForceUpdate": "强制更新",
   "settingsDevGateMaintenance": "维护",
-  "settingsDevUnreachable": "开发:模拟无法连接后端"
+  "settingsDevUnreachable": "开发:模拟无法连接后端",
+  "settingsShareUsage": "共享使用数据",
+  "settingsShareUsageHint": "匿名使用统计有助于改进应用。",
+  "settingsRateApp": "为此应用评分",
+  "settingsDevRemoteConfig": "开发:远程配置隐藏新建物品"
 }

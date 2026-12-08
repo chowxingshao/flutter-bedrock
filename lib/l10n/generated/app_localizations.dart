@@ -891,6 +891,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dev: simulate unreachable backend'**
   String get settingsDevUnreachable;
+
+  /// Settings switch for analytics consent. Shown only when analytics is enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage data'**
+  String get settingsShareUsage;
+
+  /// Explanation under the Share usage data switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage statistics help improve the app.'**
+  String get settingsShareUsageHint;
+
+  /// Settings row that opens the app's store listing so the user can leave a rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this app'**
+  String get settingsRateApp;
+
+  /// Mock-only Settings switch that makes the demo remote config hide the Items list's New item button.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev: remote config hides New item'**
+  String get settingsDevRemoteConfig;
 }
 
 class _AppLocalizationsDelegate
