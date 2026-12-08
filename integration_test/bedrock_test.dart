@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/database_composition.dart';
+import 'package:flutter_bedrock/app/composition/product_services.dart';
 import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
@@ -49,6 +50,24 @@ void main() {
     // Start every flow from a clean gate: no stored policy or dismissal.
     await store.remove(PrefKeys.appGatePolicy);
     await store.remove(PrefKeys.appGateDismissed);
+    // Product services start every flow clean too: no consent choice,
+    // cached config or review counts from an earlier flow.
+    for (final key in [
+      PrefKeys.analyticsConsent,
+      PrefKeys.remoteConfigValues,
+      PrefKeys.remoteConfigFetchedAt,
+      PrefKeys.reviewFirstSeen,
+      PrefKeys.reviewSignificantEvents,
+      PrefKeys.reviewLastRequested,
+    ]) {
+      await store.remove(key);
+    }
+    await registerProductServices(
+      env: env,
+      logger: getIt<AppLogger>(),
+      store: store,
+      api: getIt<BaseApi>(),
+    );
     await composeDatabase(
       enabled: env.capabilities.database,
       authEnabled: auth,

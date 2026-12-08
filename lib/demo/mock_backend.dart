@@ -27,6 +27,20 @@ class MockBackend {
   /// Dev action: the app gate state the demo simulates (lib/app/screens/settings_screen.dart).
   GateScenario gateScenario = GateScenario.normal;
 
+  /// What `GET /app/config` answers before any change (the remote-config
+  /// demo, docs/product-services.md).
+  static const Map<String, Object> defaultRemoteConfig = {
+    'items_create_enabled': true,
+  };
+
+  /// What `GET /app/config` answers; Settings' "Dev: remote config hides
+  /// New item" switch edits it.
+  final Map<String, Object> remoteConfig = {...defaultRemoteConfig};
+
+  void resetRemoteConfig() => remoteConfig
+    ..clear()
+    ..addAll(defaultRemoteConfig);
+
   // Demo tokens are self-describing (`<account>.<a|r>.<issuedMillis>.<serial>`)
   // so a session stored on the device survives an app restart even though
   // this backend lives in memory. Never copy this into a real backend.
@@ -105,6 +119,7 @@ class MockBackend {
 
   void reset() {
     gateScenario = GateScenario.normal;
+    resetRemoteConfig();
     _nextId = 4;
     _items.clear();
     for (final entry in ['Desk lamp', 'Notebook', 'Travel mug'].indexed) {
@@ -145,6 +160,9 @@ class MockBackend {
     Map<String, dynamic> headers = const {},
   }) async {
     // Public: answered before any auth check, so a dead token never blocks it.
+    if (path == '/app/config' && method == 'GET') {
+      return MockResponse(200, Map<String, Object>.of(remoteConfig));
+    }
     if (path == '/app/version-policy' && method == 'GET') {
       return MockResponse(200, switch (gateScenario) {
         GateScenario.normal => _policy('0.0.0', '0.0.0'),

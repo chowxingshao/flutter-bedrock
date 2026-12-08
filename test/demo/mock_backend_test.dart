@@ -92,4 +92,15 @@ void main() {
     backend.reset();
     expect(backend.gateScenario, GateScenario.normal);
   });
+
+  test('serves remote config publicly and resets it', () async {
+    final backend = MockBackend(requireAuth: true);
+    final response = await backend.handle(method: 'GET', path: '/app/config');
+    expect(response.statusCode, 200);
+    expect(response.body, MockBackend.defaultRemoteConfig);
+
+    backend.remoteConfig['items_create_enabled'] = false;
+    backend.reset();
+    expect(backend.remoteConfig, MockBackend.defaultRemoteConfig);
+  });
 }

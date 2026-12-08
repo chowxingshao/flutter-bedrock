@@ -1,3 +1,4 @@
+import 'package:flutter_bedrock/core/analytics/analytics_service.dart';
 import 'package:flutter_bedrock/core/config/app_info.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_bedrock/core/network/connectivity/reachability_connectiv
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_bedrock/core/remote_config/remote_config.dart';
+import 'package:flutter_bedrock/core/review/review_prompter.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
@@ -97,4 +99,20 @@ final remoteConfigProvider = Provider<RemoteConfig>(
   (ref) => getIt.isRegistered<RemoteConfig>()
       ? getIt<RemoteConfig>()
       : const DefaultsRemoteConfig(),
+);
+
+/// Analytics when `ENABLE_ANALYTICS` is on (registered by
+/// `registerProductServices`); otherwise a service that does nothing.
+final analyticsProvider = Provider<AnalyticsService>(
+  (ref) => getIt.isRegistered<AnalyticsService>()
+      ? getIt<AnalyticsService>()
+      : const DisabledAnalyticsService(),
+);
+
+/// In-app review when `ENABLE_IN_APP_REVIEW` is on; otherwise a prompter
+/// that never asks.
+final reviewPrompterProvider = Provider<ReviewPrompter>(
+  (ref) => getIt.isRegistered<ReviewPrompter>()
+      ? getIt<ReviewPrompter>()
+      : const DisabledReviewPrompter(),
 );

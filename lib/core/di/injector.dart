@@ -9,6 +9,7 @@ import 'package:flutter_bedrock/core/network/connectivity/http_reachability_prob
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/dio_client.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
+import 'package:flutter_bedrock/core/remote_config/remote_config.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
@@ -104,6 +105,10 @@ Future<void> disposeDependencies() async {
     if (connectivity is ReachabilityConnectivityService) {
       await connectivity.dispose();
     }
+  }
+  if (getIt.isRegistered<RemoteConfig>()) {
+    final config = getIt<RemoteConfig>();
+    if (config is CachedRemoteConfig) await config.dispose();
   }
   await getIt.reset();
 }

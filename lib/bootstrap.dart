@@ -10,6 +10,7 @@ import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/crash_reporting.dart';
 import 'package:flutter_bedrock/app/composition/database_composition.dart';
+import 'package:flutter_bedrock/app/composition/product_services.dart';
 import 'package:flutter_bedrock/app/observers/app_provider_observer.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
@@ -37,6 +38,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///    on). This happens *before* the global handlers below are installed, so
 ///    any handlers an SDK installs during its setup are replaced and every
 ///    error still goes through the redacting logger.
+/// 3b. Register the opt-in product services (only those whose flag is on).
 /// 4. Install global Flutter/platform error handlers (no raw red screens),
 ///    then `installErrorWidgetBuilder` for a calm build-error view.
 /// 5. Compose the database (when enabled) and auth (register the session
@@ -78,6 +80,15 @@ Future<void> bootstrap(Flavor flavor) async {
       // Crash-reporting transports. The factory runs only when
       // ENABLE_CRASH_REPORTING is on, so a disabled SDK never initialises.
       await registerCrashTransports(logger, env);
+
+      // Analytics, remote config and in-app review (docs/product-services.md).
+      // Each factory runs only when its flag is on.
+      await registerProductServices(
+        env: env,
+        logger: logger,
+        store: getIt<KeyValueStore>(),
+        api: getIt<BaseApi>(),
+      );
 
       // Framework errors (build/layout/paint) -> logger instead of red screen.
       FlutterError.onError = (details) {
