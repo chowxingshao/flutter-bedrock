@@ -8,6 +8,7 @@ class AppCapabilities {
     this.media = false,
     this.crashReporting = false,
     this.appGates = false,
+    this.reachabilityCheck = false,
   });
   final bool auth;
   final bool push;
@@ -23,4 +24,10 @@ class AppCapabilities {
   /// (lib/features/app_gate, docs/app-gates.md). `Env` turns it on unless
   /// `ENABLE_APP_GATES=false`; off, nothing is requested or stored.
   final bool appGates;
+
+  /// Confirms the backend answers before reporting online
+  /// (`ReachabilityConnectivityService`, docs/error-handling-and-logging.md).
+  /// `Env` turns it on unless `ENABLE_REACHABILITY_CHECK=false`; off, online
+  /// means "a network interface is up".
+  final bool reachabilityCheck;
 }
