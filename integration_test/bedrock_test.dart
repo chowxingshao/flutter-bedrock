@@ -19,6 +19,7 @@ import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -321,5 +322,26 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('an unreachable backend shows the offline banner', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tap(tester, find.text('Settings'));
+    const banner = "You're offline. Some things may not load.";
+    final simulate = find.descendant(
+      of: find.byType(AppSwitch),
+      matching: find.byType(Switch),
+    );
+    expect(find.text(banner), findsNothing);
+
+    await tap(tester, simulate);
+    await settleOn(tester, find.text(banner));
+    expect(find.text(banner), findsOneWidget);
+
+    await tap(tester, simulate);
+    await settleOn(tester, find.text(banner), gone: true);
+    expect(find.text(banner), findsNothing);
   });
 }

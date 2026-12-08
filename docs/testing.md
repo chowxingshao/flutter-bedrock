@@ -16,7 +16,7 @@ flutter test integration_test/bedrock_test.dart --flavor dev -d <device-id>
 
 The native tests cover Items creation, invalid submission, editing and deletion; dark mode and locale changes; and viewer/admin permission flows through the optional demo authentication. They preserve stored appearance preferences after the run. Use a disposable development installation because the test starts the demo application.
 
-CI runs the same five flows on every pull request and push to `main`, on an Android API 35 emulator with a Pixel 6 screen (the `integration` job, [CI/CD](ci-cd.md#integration--android-emulator)). Locally, clear a previous install first (`adb shell pm clear com.example.flutterbedrock.dev`): a leftover newer database fails the offline flow. Keep the emulator's screen on during the run.
+CI runs the same seven flows on every pull request and push to `main`, on an Android API 35 emulator with a Pixel 6 screen (the `integration` job, [CI/CD](ci-cd.md#integration--android-emulator)). Locally, clear a previous install first (`adb shell pm clear com.example.flutterbedrock.dev`): a leftover newer database fails the offline flow. Keep the emulator's screen on during the run.
 
 ## Goldens
 

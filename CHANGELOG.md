@@ -3,6 +3,10 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-08 07:37 — Offline banner emulator flow
+
+- Added: an emulator flow in `integration_test/bedrock_test.dart` toggles "Dev: simulate unreachable backend" in Settings and checks that the offline banner appears and goes away. The integration job now runs seven flows.
+
 ## 2026-12-08 10:38 — App gates
 
 - Added: force-update and update-available gates driven by `GET /app/version-policy` (`lib/features/app_gate`, docs/app-gates.md), with the last known policy applied offline; on by default, `ENABLE_APP_GATES=false` turns it off.
