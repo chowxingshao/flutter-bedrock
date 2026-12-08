@@ -28,6 +28,7 @@ environment:
 dependencies:
   bedrock_api:
     path: packages/bedrock_api
+  crypto: ^3.0.6
   flutter:
     sdk: flutter
 
@@ -98,8 +99,6 @@ dev_dependencies:
 
   # Static analysis — stricter, widely-adopted rule set (replaces flutter_lints).
   very_good_analysis: 10.2.0
-
-  crypto: ^3.0.6
 
   # Code generation
   build_runner: ^2.4.13
