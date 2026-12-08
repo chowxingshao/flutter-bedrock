@@ -1,6 +1,6 @@
 # Flutter Bedrock: production-readiness roadmap
 
-Created 2026-12-07. Status: **sub-projects 1 (native flavors, PR #8), 2 (test and CI hardening, PR #9) and 8 (component stories, PR #12) done and merged (2026-12-07/08). Next: sub-project 3, app gates.**
+Created 2026-12-07. Status: **sub-projects 1 (native flavors, PR #8), 2 (test and CI hardening, PR #9), 8 (component stories, PR #12) and 3 (app gates, PR #13) done and merged (2026-12-07/08). Next: sub-project 4, closing deferred gaps.**
 
 This is the continuity document. It replaces [the React gap roadmap](2026-12-01-react-gap-roadmap.md), whose sub-projects 1-7 are all done and merged; read that file only for history and its carry-forward notes. Numbering restarts at 1 here. Each sub-project below gets its own brainstorm, spec, plan and implementation cycle. When one finishes, update the [Status log](#status-log) and the carry-forward notes before starting the next.
 
@@ -210,7 +210,7 @@ From `CLAUDE.md` (re-read it before starting):
 | --- | --- | --- | --- | --- | --- |
 | 1 | Native flavors | Done (PR #8 merged 2026-12-07; main CI green) | [spec](specs/2026-12-07-native-flavors-design.md) | [plan](plans/2026-12-07-native-flavors.md) | 2026-12-07 |
 | 2 | Test and CI hardening | Done (PR #9 merged 2026-12-07; all eight PR checks green, emulator job included) | [spec](specs/2026-12-07-test-and-ci-hardening-design.md) | [plan](plans/2026-12-07-test-and-ci-hardening.md) | 2026-12-07 |
-| 3 | App gates | Not started | | | |
+| 3 | App gates | Done (PR #13 merged 2026-12-08; all eight PR checks green) | [spec](specs/2026-12-08-app-gates-design.md) | [plan](plans/2026-12-08-app-gates.md) | 2026-12-08 |
 | 4 | Closing deferred gaps | Not started | | | |
 | 5 | Opt-in product services | Not started | | | |
 | 6 | Opt-in security | Not started | | | |
@@ -242,5 +242,14 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - **Stories.** One file per widget in `lib/catalog/stories/<family>/`, a list of named `StoryState`s; interactive states use a `StatefulBuilder`. Labels are English literals; sample content reuses ARB keys (no catalog ARB keys added). `show*` launchers with no widget of their own are a named state in the closest story. Motion and API demos stay as showcases (`lib/catalog/catalog_showcases.dart`).
   - **Tests.** Every story state is smoke-tested on every OS in light, dark and 2x text (`test/catalog/story_smoke_test.dart`), and so are the showcases. A state opts into a Linux golden with `golden: true` (it must settle and need no providers); 5 do. Stale story goldens and golden file-name clashes fail `test/catalog/story_registry_test.dart`.
   - **Fixed along the way.** The smoke test found two large-text overflows in shared widgets: `AppNavigationDrawer` labels (now ellipsize) and `AppBuildErrorView` in short slots (now scrolls, still shrink-wraps when unbounded).
-  - **Follow-ups.** `AppStateView` (behind `AppErrorView`/`AppEmptyState`) overflows very short slots, e.g. a landscape phone at 2x text (37px); make it scroll. Interactive story states reset when scrolled off-screen. The integration flow "optional demo auth" failed once on CI right after Sign out (`integration_test/bedrock_test.dart:177`, no "Sign in" yet) and passed on re-run: a timing flake to harden.
+  - **Follow-ups.** ~~`AppStateView` overflows very short slots~~ (fixed in sub-project 3). Interactive story states reset when scrolled off-screen. The integration flow "optional demo auth" failed once on CI right after Sign out (`integration_test/bedrock_test.dart:177`, no "Sign in" yet) and passed on re-run: a timing flake to harden.
+- **Sub-project 3 (2026-12-08, PR #13 merged):**
+  - **What exists.** `lib/features/app_gate/`: `GET /app/version-policy?platform=android|ios` (public; `minimumVersion`, `recommendedVersion`, `maintenance`, optional `storeUrl`) behind `VersionPolicyRepository`; `appGateProvider` applies the stored last-known policy at once and checks in the background (resume re-checks, 5-minute throttle while usable, always while blocked); `AppGate` sits in `MaterialApp.router`'s builder above the router, covers it for force update and maintenance (router offstage, state kept) and claims Android back after the first frame through a `ChildBackButtonDispatcher` of `GoRouter.backButtonDispatcher` (the spec's `PopScope` cannot work above the router). Guide: `docs/app-gates.md`.
+  - **Config.** `ENABLE_APP_GATES` (default true; the only capability that defaults on), `STORE_URL_ANDROID` / `STORE_URL_IOS` fallbacks (https, market:, itms-apps: only). `AppInfo` (`package_info_plus` 10.2.2) is registered by `configureDependencies` and exposed as `appInfoProvider`; Settings always shows the version line.
+  - **Demo.** `MockBackend.gateScenario` (`GateScenario`), Settings "Dev: simulate app gate" and "Dev: reset demo" on blocking screens (mock only). The emulator flow "app gates" covers maintenance, reset and the update prompt.
+  - **For sub-project 4.** A push tap that arrives while a gate blocks is routed underneath: the router is mounted offstage, so the target page is there when the gate opens.
+  - **For sub-project 5.** Remote config can implement `VersionPolicyRepository` and override `versionPolicyRepositoryProvider`; no other change needed.
+  - **For sub-project 7.** The debug drawer can surface the current gate state and the demo scenario.
+  - **Closed.** The sub-project 8 follow-up "`AppStateView` overflows very short slots" is fixed (it scrolls). `AppErrorView` shows localized maintenance text for a 503.
+  - **Deferred (minor).** Logging through `ref` after the controller is disposed mid-check can throw at teardown; a superseded check's store write can land after a newer one's (in-memory state stays right, the next check rewrites the store); the store link opening a real listing is untested (placeholders in dev/staging).
 - **Carried over from the React gap roadmap (still deferred, not scheduled here):** `ReadCache.watch` error sanitizing (Ruling 8); a template test for the generated form's save-failure path (Ruling 9); a large-text and reduced-motion device pass on generated `--local` screens; offline writes and an outbox; a detail screen and per-user partitions for generated features; retrofitting a database mode onto an existing feature; proactive token refresh; network breadcrumbs for crash transports; guarding `go()` with `GoRoute.onExit`.
