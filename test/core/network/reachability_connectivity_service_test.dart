@@ -103,6 +103,14 @@ void main() {
       expect(events, [false, true]);
       async.elapse(const Duration(minutes: 10));
       expect(probe.calls, 5, reason: 'no heartbeat while reachable');
+      probe.result = false;
+      unawaited(service.checkNow());
+      async.flushMicrotasks();
+      expect(probe.calls, 6);
+      async.elapse(const Duration(milliseconds: 1999));
+      expect(probe.calls, 6);
+      async.elapse(const Duration(milliseconds: 1));
+      expect(probe.calls, 7, reason: 'the backoff restarts at 2s');
     });
   });
 
@@ -222,6 +230,75 @@ void main() {
       expect(read(async), isFalse);
       unawaited(service.dispose());
       async.flushMicrotasks();
+    });
+  });
+
+  test('a stale probe cannot overwrite reportSuccess', () {
+    fakeAsync((async) {
+      setUpService(async, reachable: false);
+      read(async);
+      probe.hold = Completer<bool>();
+      unawaited(service.checkNow());
+      async.flushMicrotasks();
+      expect(probe.calls, 2);
+      service.reportSuccess();
+      async.flushMicrotasks();
+      probe.hold!.complete(false);
+      async.flushMicrotasks();
+      expect(events, [false, true]);
+      async.elapse(const Duration(minutes: 10));
+      expect(probe.calls, 2, reason: 'no backoff probe is scheduled');
+    });
+  });
+
+  test('interface up starts a fresh probe, not one begun before the drop', () {
+    fakeAsync((async) {
+      setUpService(async);
+      final a = Completer<bool>();
+      probe.hold = a;
+      unawaited(service.isOnline());
+      async.flushMicrotasks();
+      expect(probe.calls, 1);
+      interface.set(false);
+      final b = Completer<bool>();
+      probe.hold = b;
+      interface.set(true);
+      async.flushMicrotasks();
+      expect(probe.calls, 2);
+      a.complete(false);
+      async.flushMicrotasks();
+      expect(events, [false]);
+      b.complete(true);
+      async.flushMicrotasks();
+      expect(events, [false, true]);
+      async.elapse(const Duration(minutes: 10));
+      expect(probe.calls, 2);
+    });
+  });
+
+  test('interface up while paused does not probe until resume', () {
+    fakeAsync((async) {
+      setUpService(async);
+      read(async);
+      expect(probe.calls, 1);
+      service.pause();
+      interface.set(false);
+      interface.set(true);
+      async.flushMicrotasks();
+      expect(probe.calls, 1);
+      service.resume();
+      async.flushMicrotasks();
+      expect(probe.calls, 2);
+    });
+  });
+
+  test('isOnline after dispose is false and does not probe', () {
+    fakeAsync((async) {
+      setUpService(async);
+      unawaited(service.dispose());
+      async.flushMicrotasks();
+      expect(read(async), isFalse);
+      expect(probe.calls, 0);
     });
   });
 

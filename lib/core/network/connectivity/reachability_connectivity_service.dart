@@ -55,6 +55,10 @@ class ReachabilityConnectivityService
   bool _foreground = true;
   bool _disposed = false;
   Future<bool>? _inFlight;
+  int _inFlightEpoch = 0;
+  // Bumped when the interface changes or a request proves the backend is
+  // reachable; a probe that started in an older epoch is stale and dropped.
+  int _epoch = 0;
   Timer? _retry;
   int _step = 0;
 
@@ -66,6 +70,7 @@ class ReachabilityConnectivityService
 
   @override
   Future<bool> isOnline() async {
+    if (_disposed) return false;
     _start();
     if (_interfaceUp == null) {
       final up = await _interfaceOnline();
@@ -84,7 +89,9 @@ class ReachabilityConnectivityService
 
   @override
   void reportSuccess() {
-    if (_disposed || _interfaceUp == false || _reachable == true) return;
+    if (_disposed || _interfaceUp == false) return;
+    _epoch++;
+    if (_reachable == true) return;
     _resetBackoff();
     _reachable = true;
     _emit();
@@ -110,11 +117,14 @@ class ReachabilityConnectivityService
     _disposed = true;
     _retry?.cancel();
     _retry = null;
-    await _interfaceSubscription?.cancel();
-    // Not awaited: close() on a never-listened broadcast controller never
-    // completes, which would skip onDispose.
-    unawaited(_changes.close());
-    _onDispose?.call();
+    try {
+      await _interfaceSubscription?.cancel();
+    } finally {
+      // Not awaited: a listener that is paused would otherwise hold dispose
+      // open.
+      unawaited(_changes.close());
+      _onDispose?.call();
+    }
   }
 
   void _start() {
@@ -135,19 +145,28 @@ class ReachabilityConnectivityService
 
   void _onInterface(bool up) {
     _interfaceUp = up;
+    _epoch++;
     if (!up) {
       _resetBackoff();
       _reachable = null;
       _emit();
       return;
     }
-    unawaited(_runProbe());
+    if (_foreground) unawaited(_runProbe());
   }
 
-  Future<bool> _runProbe() =>
-      _inFlight ??= _probeOnce().whenComplete(() => _inFlight = null);
+  Future<bool> _runProbe() {
+    final running = _inFlight;
+    if (running != null && _inFlightEpoch == _epoch) return running;
+    final epoch = _inFlightEpoch = _epoch;
+    late final Future<bool> started;
+    started = _probeOnce(epoch).whenComplete(() {
+      if (identical(_inFlight, started)) _inFlight = null;
+    });
+    return _inFlight = started;
+  }
 
-  Future<bool> _probeOnce() async {
+  Future<bool> _probeOnce(int epoch) async {
     bool reachable;
     try {
       reachable = await _probe();
@@ -155,6 +174,7 @@ class ReachabilityConnectivityService
       reachable = false;
     }
     if (_disposed || _interfaceUp == false) return false;
+    if (epoch != _epoch) return _reachable ?? false;
     _reachable = reachable;
     if (reachable) {
       _resetBackoff();
