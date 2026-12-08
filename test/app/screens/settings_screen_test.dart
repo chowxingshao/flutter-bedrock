@@ -10,7 +10,9 @@ import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -139,6 +141,13 @@ void main() {
       extra: gateOverrides(repository: repo),
     );
     expect(find.text('Dev: simulate app gate'), findsWidgets);
+    // In the app, AppGate has already created the controller (one check);
+    // Settings alone would only start the retry, which the first check joins.
+    ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    ).read(appGateProvider);
+    await tester.pumpAndSettle();
+    expect(repo.calls, 1);
     await tester.tap(
       find.byWidgetPredicate((w) => w is AppDropdownField<GateScenario>),
     );
