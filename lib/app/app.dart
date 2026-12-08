@@ -39,7 +39,9 @@ class _AppState extends ConsumerState<App> {
     // outside the widget tree (e.g. a background isolate handling a
     // notification action) may have changed it since the app paused.
     _lifecycle = AppLifecycleListener(
+      onPause: () => ref.read(reachabilityProvider)?.pause(),
       onResume: () {
+        ref.read(reachabilityProvider)?.resume();
         if (Env.maybeInstance?.capabilities.auth ?? false) {
           unawaited(ref.read(sessionManagerProvider).reload());
         }

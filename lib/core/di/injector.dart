@@ -5,6 +5,8 @@ import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
+import 'package:flutter_bedrock/core/network/connectivity/http_reachability_probe.dart';
+import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/dio_client.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
@@ -28,12 +30,27 @@ Future<void> configureDependencies(
   HttpClientAdapter? adapter,
   ConnectivityService? connectivity,
 }) async {
+  final interfaceConnectivity =
+      connectivity ?? ConnectivityPlusService(Connectivity());
+  ReachabilityConnectivityService? reachability;
+  if (env.capabilities.reachabilityCheck) {
+    final probe = HttpReachabilityProbe(
+      baseUrl: env.apiBaseUrl,
+      path: env.healthCheckPath,
+      adapter: adapter,
+    );
+    reachability = ReachabilityConnectivityService(
+      interface: interfaceConnectivity,
+      probe: probe.call,
+      onDispose: probe.close,
+    );
+  }
   getIt
     ..registerSingleton<Env>(env)
     ..registerSingleton<AppLogger>(AppLogger())
     ..registerSingleton<SecureStorage>(SecureStorage())
     ..registerSingleton<ConnectivityService>(
-      connectivity ?? ConnectivityPlusService(Connectivity()),
+      reachability ?? interfaceConnectivity,
     );
 
   // Async-initialised singletons.
@@ -62,6 +79,7 @@ Future<void> configureDependencies(
         bridge: refreshBridge,
         logger: getIt<AppLogger>(),
         isOnline: getIt<ConnectivityService>().isOnline,
+        reachability: reachability,
       ),
     )
     ..registerSingleton<BaseApi>(BaseApi(getIt<Dio>()));
@@ -81,5 +99,11 @@ Future<void> configureDependencies(
 Future<void> disposeDependencies() async {
   if (getIt.isRegistered<Dio>()) getIt<Dio>().close(force: true);
   if (getIt.isRegistered<SessionManager>()) getIt<SessionManager>().dispose();
+  if (getIt.isRegistered<ConnectivityService>()) {
+    final connectivity = getIt<ConnectivityService>();
+    if (connectivity is ReachabilityConnectivityService) {
+      await connectivity.dispose();
+    }
+  }
   await getIt.reset();
 }

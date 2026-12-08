@@ -3,6 +3,7 @@ import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
+import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
@@ -45,6 +46,14 @@ final connectivityServiceProvider = Provider<ConnectivityService>(
 final onlineStatusProvider = StreamProvider<bool>(
   (ref) => onlineStatus(ref.watch(connectivityServiceProvider)),
 );
+
+/// The reachability check when `ENABLE_REACHABILITY_CHECK` is on (it is the
+/// registered [ConnectivityService]); otherwise `null`. `App` pauses and
+/// resumes it with the app lifecycle.
+final reachabilityProvider = Provider<ReachabilityConnectivityService?>((ref) {
+  final service = ref.watch(connectivityServiceProvider);
+  return service is ReachabilityConnectivityService ? service : null;
+});
 
 final pushNotificationServiceProvider = Provider<PushNotificationService>(
   (ref) => getIt<PushNotificationService>(),
