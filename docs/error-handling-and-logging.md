@@ -152,7 +152,7 @@ Wi-Fi without internet still reads as online; requests then fail with `NetworkEx
 
 ## Maintenance (503)
 
-`ErrorMapper` maps a 503 to `MaintenanceException`. `AppErrorView` shows it as localized maintenance text. Planned maintenance covers the whole app through the app gate ([app gates](app-gates.md)). A failed gate check logs a warning with the error type only.
+`ErrorMapper` maps a 503 to `MaintenanceException`. `AppErrorView` shows it as localized maintenance text. Planned maintenance covers the whole app through the app gate ([app gates](app-gates.md)). A failed gate check logs a warning with the error type and status only.
 
 ## Retries
 

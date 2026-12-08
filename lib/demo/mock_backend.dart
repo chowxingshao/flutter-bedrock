@@ -1,7 +1,7 @@
-/// The demo API contract is intentionally separate from core infrastructure.
 /// What `/app/version-policy` answers, chosen from Settings in mock mode.
 enum GateScenario { normal, updateAvailable, forceUpdate, maintenance }
 
+/// The demo API contract is intentionally separate from core infrastructure.
 class MockResponse {
   const MockResponse(this.statusCode, [this.body]);
   final int statusCode;

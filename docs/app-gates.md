@@ -51,12 +51,12 @@ Backend duties:
 - **Cold start.** The stored policy applies at once, so there is no wait for the network. A check runs in the background and replaces the state when it answers.
 - **Resume.** While open or update-available, the app checks only if the last check was 5 minutes ago or more. While blocked, it always checks.
 - **Retry.** The maintenance Retry button checks immediately. It shows loading while any check runs.
-- No polling and no timers. One check runs at a time; a newer check discards an older answer.
+- No polling and no timers. A resume (and the startup check) joins a check already running. Retry (and the Settings simulator) starts a new check, whose answer supersedes the older one.
 
 ## Offline and failures
 
 - A failed check keeps the last known policy. With none stored, the user gets in. A blocked build stays blocked offline.
-- A failure logs a warning with the error type only. Store URLs and response bodies are never logged.
+- A failure logs a warning with the error type and status (for a server error) only. A source that throws counts as a failure. A policy that cannot be stored still applies for this run. Store URLs, messages and response bodies are never logged.
 - A stored policy that does not parse is removed and treated as absent.
 - An installed version that cannot be parsed never blocks on version. Maintenance still applies.
 - The gate covers the login screen too. The router stays mounted under a blocking screen, so the user returns to the same route.
@@ -73,7 +73,7 @@ The Update button opens, in order: `storeUrl` from the policy, then `STORE_URL_A
 - Shown at most once per process, on the router's navigator.
 - Later stores the recommended version as dismissed. The prompt returns only when the backend raises `recommendedVersion`. The corner close and back count as Later.
 - Update opens the store link and does not dismiss. The next cold start can show the prompt again.
-- If a blocking state arrives while the prompt is open, the prompt closes.
+- If a blocking state arrives while the prompt is open, the prompt closes without storing a dismissal. Only the prompt is removed, never a page above it.
 
 ## Turning it off
 

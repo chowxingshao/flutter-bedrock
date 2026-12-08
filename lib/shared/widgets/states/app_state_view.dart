@@ -11,6 +11,9 @@ import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 /// A layout-only group (no shared Flutter `*ThemeData`), unlike the other
 /// `shared/widgets/<group>/` folders which share one theme builder at the
 /// parent — a deliberate extension of the group pattern.
+///
+/// Its [LayoutBuilder] means it cannot be measured intrinsically: do not put
+/// it in an `IntrinsicHeight` or an intrinsic-sized dialog.
 class AppStateView extends StatelessWidget {
   const AppStateView({
     required this.title,
