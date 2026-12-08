@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/core/session/auth_status_provider.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
+import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
+import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
@@ -26,6 +32,8 @@ class SettingsScreen extends ConsumerWidget {
     final signedIn = ref.watch(authStatusProvider) == AuthStatus.authenticated;
     final authEnabled = ref.watch(authEnabledProvider);
     final backend = ref.watch(mockBackendProvider);
+    final info = ref.watch(appInfoProvider);
+    final gatesEnabled = ref.watch(appGatesEnabledProvider);
     final mode = ref.watch(themeModeControllerProvider);
     final locale = ref.watch(localeControllerProvider);
     return AppScaffold(
@@ -94,8 +102,70 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ],
+          if (backend != null && gatesEnabled) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _GateSimulator(backend: backend),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            info.isKnown
+                ? l.settingsVersion(info.version, info.buildNumber)
+                : l.settingsVersionUnknown,
+            textAlign: TextAlign.center,
+            style: context.appText.bodySmall.copyWith(
+              color: context.appColors.textSecondary,
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Mock backend only: picks what `/app/version-policy` answers and re-checks
+/// at once, so each gate can be seen without a backend.
+class _GateSimulator extends ConsumerStatefulWidget {
+  const _GateSimulator({required this.backend});
+
+  final MockBackend backend;
+
+  @override
+  ConsumerState<_GateSimulator> createState() => _GateSimulatorState();
+}
+
+class _GateSimulatorState extends ConsumerState<_GateSimulator> {
+  late GateScenario _scenario = widget.backend.gateScenario;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AppDropdownField<GateScenario>(
+      value: _scenario,
+      label: l.settingsDevGate,
+      items: [
+        AppDropdownItem(
+          value: GateScenario.normal,
+          label: l.settingsDevGateNormal,
+        ),
+        AppDropdownItem(
+          value: GateScenario.updateAvailable,
+          label: l.settingsDevGateUpdateAvailable,
+        ),
+        AppDropdownItem(
+          value: GateScenario.forceUpdate,
+          label: l.settingsDevGateForceUpdate,
+        ),
+        AppDropdownItem(
+          value: GateScenario.maintenance,
+          label: l.settingsDevGateMaintenance,
+        ),
+      ],
+      onChanged: (value) {
+        if (value == null) return;
+        setState(() => _scenario = value);
+        widget.backend.gateScenario = value;
+        unawaited(ref.read(appGateProvider.notifier).retry());
+      },
     );
   }
 }
