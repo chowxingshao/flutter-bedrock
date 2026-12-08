@@ -23,7 +23,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockSecureStorage extends Mock implements SecureStorage {}
 
-/// Pumps the real [App] and router, then goes to [location]. Items come from
+/// Pumps the real [App] and router, then goes to [location] (`null` stays on
+/// the router's initial location, `/home`). Items come from
 /// the in-memory mock backend (Desk lamp, Notebook, Travel mug) unless
 /// [items] is given. The session starts signed out unless [session] is given
 /// (for example one already authenticated).
@@ -31,7 +32,7 @@ class _MockSecureStorage extends Mock implements SecureStorage {}
 /// [overrides] are applied last (for example app gate fakes).
 Future<GoRouter> pumpRouter(
   WidgetTester tester,
-  String location, {
+  String? location, {
   ItemRepository? items,
   bool authEnabled = false,
   SessionManager? session,
@@ -63,7 +64,7 @@ Future<GoRouter> pumpRouter(
   final router = ProviderScope.containerOf(
     tester.element(find.byType(App)),
   ).read(goRouterProvider);
-  router.go(location);
+  if (location != null) router.go(location);
   await tester.pumpAndSettle();
   return router;
 }
