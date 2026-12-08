@@ -885,6 +885,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maintenance'**
   String get settingsDevGateMaintenance;
+
+  /// Mock-only Settings switch that makes every request fail as if the backend could not be reached, to show the offline banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev: simulate unreachable backend'**
+  String get settingsDevUnreachable;
 }
 
 class _AppLocalizationsDelegate

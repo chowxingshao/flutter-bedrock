@@ -3,7 +3,9 @@ import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
+import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
+import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
@@ -46,8 +48,24 @@ final onlineStatusProvider = StreamProvider<bool>(
   (ref) => onlineStatus(ref.watch(connectivityServiceProvider)),
 );
 
+/// The reachability check when `ENABLE_REACHABILITY_CHECK` is on (it is the
+/// registered [ConnectivityService]); otherwise `null`. `App` pauses and
+/// resumes it with the app lifecycle.
+final reachabilityProvider = Provider<ReachabilityConnectivityService?>((ref) {
+  final service = ref.watch(connectivityServiceProvider);
+  return service is ReachabilityConnectivityService ? service : null;
+});
+
 final pushNotificationServiceProvider = Provider<PushNotificationService>(
   (ref) => getIt<PushNotificationService>(),
+);
+
+/// Where `App` gets notification taps; `null` when push is off
+/// (`ENABLE_PUSH=false` registers no [PushNotificationService]).
+final pushTapSourceProvider = Provider<PushTapSource?>(
+  (ref) => getIt.isRegistered<PushNotificationService>()
+      ? getIt<PushNotificationService>()
+      : null,
 );
 
 /// Stream of notification taps (foreground/background/cold-start), for the app

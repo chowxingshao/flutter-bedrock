@@ -78,4 +78,39 @@ void main() {
       );
     }
   });
+
+  test('the reachability check is on unless turned off', () {
+    expect(
+      Env.fromMap(Flavor.dev, const {}).capabilities.reachabilityCheck,
+      isTrue,
+    );
+    expect(
+      Env.fromMap(Flavor.dev, const {
+        'ENABLE_REACHABILITY_CHECK': 'false',
+      }).capabilities.reachabilityCheck,
+      isFalse,
+    );
+    expect(const AppCapabilities().reachabilityCheck, isFalse);
+  });
+
+  test('the health-check path defaults to / and must be a path', () {
+    expect(Env.fromMap(Flavor.dev, const {}).healthCheckPath, '/');
+    expect(
+      Env.fromMap(Flavor.dev, const {'HEALTH_CHECK_PATH': ''}).healthCheckPath,
+      '/',
+    );
+    expect(
+      Env.fromMap(Flavor.dev, const {
+        'HEALTH_CHECK_PATH': ' /health ',
+      }).healthCheckPath,
+      '/health',
+    );
+    for (final bad in ['health', 'https://x.example/health', '//x']) {
+      expect(
+        () => Env.fromMap(Flavor.dev, {'HEALTH_CHECK_PATH': bad}),
+        throwsFormatException,
+        reason: bad,
+      );
+    }
+  });
 }

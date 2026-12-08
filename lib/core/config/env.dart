@@ -14,6 +14,7 @@ class Env {
     required this.enableLogging,
     required this.apiMode,
     required this.capabilities,
+    required this.healthCheckPath,
     this.storeUrlAndroid,
     this.storeUrlIos,
   });
@@ -37,6 +38,17 @@ class Env {
         throw FormatException('$key must be positive');
       }
       return value;
+    }
+
+    String healthCheckPath() {
+      final raw = values['HEALTH_CHECK_PATH']?.trim() ?? '';
+      if (raw.isEmpty) return '/';
+      if (!raw.startsWith('/') || raw.startsWith('//')) {
+        throw const FormatException(
+          'HEALTH_CHECK_PATH must be a path starting with a single /',
+        );
+      }
+      return raw;
     }
 
     Uri? storeUrl(String key) {
@@ -70,6 +82,7 @@ class Env {
       apiMode: mode,
       storeUrlAndroid: storeUrl('STORE_URL_ANDROID'),
       storeUrlIos: storeUrl('STORE_URL_IOS'),
+      healthCheckPath: healthCheckPath(),
       capabilities: AppCapabilities(
         auth: flag('ENABLE_AUTH', fallback: false),
         push: flag('ENABLE_PUSH', fallback: false),
@@ -78,6 +91,7 @@ class Env {
         media: flag('ENABLE_MEDIA', fallback: false),
         crashReporting: flag('ENABLE_CRASH_REPORTING', fallback: false),
         appGates: flag('ENABLE_APP_GATES', fallback: true),
+        reachabilityCheck: flag('ENABLE_REACHABILITY_CHECK', fallback: true),
       ),
     );
     env.validate();
@@ -100,6 +114,10 @@ class Env {
   /// response has none (`STORE_URL_ANDROID`, `STORE_URL_IOS`).
   final Uri? storeUrlAndroid;
   final Uri? storeUrlIos;
+
+  /// Path the reachability probe requests on [apiBaseUrl]
+  /// (`HEALTH_CHECK_PATH`, default `/`). Any HTTP reply counts as reachable.
+  final String healthCheckPath;
 
   void validate() {
     if (flavor.isProd && apiMode == ApiMode.mock) {

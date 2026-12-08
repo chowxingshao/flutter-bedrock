@@ -21,7 +21,7 @@ The local React Bedrock source is the reference for completeness, not a requirem
 | Browser storage/CSP | Native preferences, secure storage, native transport policy | 2/10 |
 | Error reporting | Redacting AppLogger with pluggable LogTransport, opt-in via ENABLE_CRASH_REPORTING; Sentry/Crashlytics examples ([guide](error-handling-and-logging.md)) | 2/10, resilience |
 | Error boundary | Release ErrorWidget.builder → AppBuildErrorView | resilience |
-| Offline banner | connectivity_plus → onlineStatusProvider → AppOfflineBanner in AppScaffold | resilience |
+| Offline banner | connectivity_plus + reachability probe → onlineStatusProvider → AppOfflineBanner in AppScaffold | resilience |
 | Query retry | Dio RetryInterceptor for GET/HEAD, opt-in elsewhere | resilience |
 | TanStack Query | `PagedListController` + Riverpod families ([State and navigation](state-and-navigation.md)) | state and navigation |
 | `useUrlState` | `UrlQueryCodec` + go_router query params | state and navigation |

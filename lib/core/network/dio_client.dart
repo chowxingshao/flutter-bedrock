@@ -1,15 +1,19 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/interceptors/auth_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/error_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/logging_interceptor.dart';
+import 'package:flutter_bedrock/core/network/interceptors/reachability_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_bedrock/core/network/interceptors/session_refresh_interceptor.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
 
 /// The app's interceptors, in order:
+/// 0. [ReachabilityInterceptor] (when [reachability] is set) comes first so
+///    it sees raw `DioException`s.
 /// 1. [AuthInterceptor] - injects the bearer token.
 /// 2. [SessionRefreshInterceptor] - on a 401, renews the session once and
 ///    replays the request (needs the raw 401, so before error mapping).
@@ -24,7 +28,9 @@ List<Interceptor> buildInterceptors({
   required AppLogger logger,
   required bool enableLogging,
   Future<bool> Function()? isOnline,
+  ReachabilityReporter? reachability,
 }) => [
+  if (reachability != null) ReachabilityInterceptor(reachability),
   AuthInterceptor(sessionManager: sessionManager),
   SessionRefreshInterceptor(
     dio: dio,
@@ -45,6 +51,7 @@ Dio buildDio({
   required AppLogger logger,
   HttpClientAdapter? adapter,
   Future<bool> Function()? isOnline,
+  ReachabilityReporter? reachability,
 }) {
   final baseOptions = BaseOptions(
     baseUrl: env.apiBaseUrl,
@@ -63,6 +70,7 @@ Dio buildDio({
       logger: logger,
       enableLogging: env.enableLogging,
       isOnline: isOnline,
+      reachability: reachability,
     ),
   );
   return dio;

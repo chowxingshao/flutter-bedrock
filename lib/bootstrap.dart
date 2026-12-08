@@ -67,11 +67,12 @@ Future<void> bootstrap(Flavor flavor) async {
       final mockBackend = env.apiMode == ApiMode.mock
           ? MockBackend(requireAuth: env.capabilities.auth)
           : null;
-      await configureDependencies(
-        env,
-        adapter: mockBackend == null ? null : MockDioAdapter(mockBackend),
-      );
+      final mockAdapter = mockBackend == null
+          ? null
+          : MockDioAdapter(mockBackend);
+      await configureDependencies(env, adapter: mockAdapter);
       if (mockBackend != null) getIt.registerSingleton(mockBackend);
+      if (mockAdapter != null) getIt.registerSingleton(mockAdapter);
 
       final logger = getIt<AppLogger>();
       // Crash-reporting transports. The factory runs only when

@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
+import 'package:flutter_bedrock/app/router/push_tap_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
+import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
@@ -31,6 +35,7 @@ class App extends ConsumerStatefulWidget {
 
 class _AppState extends ConsumerState<App> {
   late final AppLifecycleListener _lifecycle;
+  PushTapRouter? _pushTaps;
 
   @override
   void initState() {
@@ -39,7 +44,9 @@ class _AppState extends ConsumerState<App> {
     // outside the widget tree (e.g. a background isolate handling a
     // notification action) may have changed it since the app paused.
     _lifecycle = AppLifecycleListener(
+      onPause: () => ref.read(reachabilityProvider)?.pause(),
       onResume: () {
+        ref.read(reachabilityProvider)?.resume();
         if (Env.maybeInstance?.capabilities.auth ?? false) {
           unawaited(ref.read(sessionManagerProvider).reload());
         }
@@ -48,10 +55,41 @@ class _AppState extends ConsumerState<App> {
         }
       },
     );
+    // Push starts after the first frame, so its permission prompt shows over
+    // the first screen and the router is listening before init() fires the
+    // cold-start tap (docs/optional-capabilities.md). Move this call if a
+    // project wants an explanation screen before the prompt.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
+  }
+
+  void _startPush() {
+    if (!mounted) return;
+    final source = ref.read(pushTapSourceProvider);
+    if (source == null) return;
+    final logger = ref.read(loggerProvider);
+    _pushTaps = PushTapRouter(
+      source: source,
+      router: ref.read(goRouterProvider),
+      logger: logger,
+    )..start();
+    unawaited(_initPush(source, logger));
+  }
+
+  Future<void> _initPush(PushTapSource source, AppLogger logger) async {
+    try {
+      await source.init();
+    } on Object catch (error, stack) {
+      logger.handle(
+        error,
+        stack,
+        message: 'Push notifications failed to start',
+      );
+    }
   }
 
   @override
   void dispose() {
+    _pushTaps?.dispose();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -65,6 +103,8 @@ class _AppState extends ConsumerState<App> {
         ? null
         : () {
             backend.gateScenario = GateScenario.normal;
+            ref.read(mockDioAdapterProvider)?.scenario = MockScenario.normal;
+            unawaited(ref.read(reachabilityProvider)?.checkNow());
             unawaited(ref.read(appGateProvider.notifier).retry());
           };
     final locale = ref.watch(localeControllerProvider);

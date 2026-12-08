@@ -3,6 +3,15 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-08 15:41 — Notification taps and reachability
+
+- Added: tapping a notification opens the page in its `deepLink` (an app-relative path), through the route policy: sign-in then return, the forbidden page for a missing permission; a link the app can't open is ignored and logged (docs/deep-links.md#notification-taps).
+- Fixed: push never started with `ENABLE_PUSH=true`; `App` now calls `init()` after the first frame, and a cold-start tap is no longer lost.
+- Changed: the offline banner shows when the backend can't be reached, not only when no network interface is up (`ENABLE_REACHABILITY_CHECK`, default on; `HEALTH_CHECK_PATH`, default `/`).
+- Added: in mock mode, Settings' "Dev: simulate unreachable backend" switch, and an emulator flow in `integration_test/bedrock_test.dart` that toggles it and checks the offline banner appears and goes away. The integration job now runs seven flows.
+- Fixed: on an Android cold start the first reachability read no longer reports offline while the backend is up (the interface's initial event joined the first probe instead of discarding it); returning from the notification shade or a system dialog no longer probes.
+- Changed: an ignored notification link is logged cut to 200 characters, with control characters shown as `?`.
+
 ## 2026-12-08 10:38 — App gates
 
 - Added: force-update and update-available gates driven by `GET /app/version-policy` (`lib/features/app_gate`, docs/app-gates.md), with the last known policy applied offline; on by default, `ENABLE_APP_GATES=false` turns it off.

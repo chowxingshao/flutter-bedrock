@@ -15,6 +15,7 @@ import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/notifications/notification_action_catalog.dart';
 import 'package:flutter_bedrock/core/notifications/notification_action_executor.dart';
 import 'package:flutter_bedrock/core/notifications/push_action.dart';
+import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -42,13 +43,6 @@ enum PushPlatform {
 PushPlatform currentPushPlatform() {
   if (kIsWeb) return PushPlatform.web;
   return Platform.isIOS ? PushPlatform.ios : PushPlatform.android;
-}
-
-/// A notification the user tapped, carrying the message `data` payload so the
-/// app can deep-link (via `deepLink`, falling back to entity ids).
-class PushTap {
-  const PushTap(this.data);
-  final Map<String, dynamic> data;
 }
 
 /// A `notification.resolved` control message: the actionable notification for
@@ -276,13 +270,13 @@ Future<BigPictureStyleInformation?> _androidBigPicture(
 /// [getToken] exposes the FCM registration token; **register it with your
 /// backend** once you have a device-registration endpoint (there is none in
 /// this template).
-class PushNotificationService {
+class PushNotificationService implements PushTapSource {
   PushNotificationService(this._logger);
 
   final AppLogger _logger;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
-  final StreamController<PushTap> _taps = StreamController<PushTap>.broadcast();
+  final PendingTapStream _taps = PendingTapStream();
   final StreamController<PushResolved> _resolved =
       StreamController<PushResolved>.broadcast();
 
@@ -291,7 +285,12 @@ class PushNotificationService {
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
   /// Stream of notification taps, for the app to deep-link on.
+  @override
   Stream<PushTap> get onNotificationTap => _taps.stream;
+
+  /// The tap that fired before anything listened (cold start), once.
+  @override
+  PushTap? takePendingTap() => _taps.takePending();
 
   /// Stream of `notification.resolved` messages, for the app to clear buttons.
   Stream<PushResolved> get onNotificationResolved => _resolved.stream;
@@ -304,6 +303,7 @@ class PushNotificationService {
   PushPlatform get platform => currentPushPlatform();
 
   /// One-time setup: permissions, the Android channel, and message handlers.
+  @override
   Future<void> init() async {
     if (_initialised) return;
     _initialised = true;

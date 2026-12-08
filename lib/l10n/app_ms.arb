@@ -179,5 +179,6 @@
   "settingsDevGateNormal": "Biasa",
   "settingsDevGateUpdateAvailable": "Kemas kini tersedia",
   "settingsDevGateForceUpdate": "Kemas kini wajib",
-  "settingsDevGateMaintenance": "Penyelenggaraan"
+  "settingsDevGateMaintenance": "Penyelenggaraan",
+  "settingsDevUnreachable": "Dev: simulasi pelayan tidak dapat dicapai"
 }

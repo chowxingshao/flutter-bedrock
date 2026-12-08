@@ -3,6 +3,8 @@ import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/app/screens/settings_screen.dart';
 import 'package:flutter_bedrock/core/config/app_info.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
+import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
@@ -10,8 +12,10 @@ import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -188,5 +192,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Normal'), findsOneWidget);
     expect(find.text('Maintenance'), findsNothing);
+  });
+
+  testWidgets('the dev switch makes the mock backend unreachable', (
+    tester,
+  ) async {
+    final adapter = MockDioAdapter(MockBackend());
+    var probes = 0;
+    final reachability = ReachabilityConnectivityService(
+      interface: const AssumeOnlineConnectivityService(),
+      probe: () async {
+        probes++;
+        return true;
+      },
+    );
+    addTearDown(reachability.dispose);
+    await pump(
+      tester,
+      backend: MockBackend(),
+      extra: [
+        mockDioAdapterProvider.overrideWithValue(adapter),
+        reachabilityProvider.overrideWithValue(reachability),
+      ],
+    );
+    expect(find.text('Dev: simulate unreachable backend'), findsOneWidget);
+    // Tap the Switch itself: the centre of the whole AppSwitch row is its label.
+    final toggle = find.descendant(
+      of: find.byType(AppSwitch),
+      matching: find.byType(Switch),
+    );
+
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(adapter.scenario, MockScenario.offline);
+    expect(probes, 1);
+
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(adapter.scenario, MockScenario.normal);
+  });
+
+  testWidgets('no unreachable switch without the mock adapter', (
+    tester,
+  ) async {
+    await pump(tester, backend: MockBackend());
+    expect(find.text('Dev: simulate unreachable backend'), findsNothing);
   });
 }

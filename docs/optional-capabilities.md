@@ -14,4 +14,6 @@ Flags are parsed strictly in Env before bootstrap. Every optional capability def
 
 ENABLE_PUSH, ENABLE_BIOMETRICS and ENABLE_DATABASE guard actual registrations. ENABLE_MEDIA is a project intent flag: shared picker utilities are caller-triggered and do not auto-prompt. Screens must not expose media actions unless the project has configured them. Keep platform denial/cancellation behavior explicit.
 
-When enabling push, initialization errors surface instead of silently disabling a broken configuration. Default app/catalog do not initialize Firebase or prompt for permissions. Do not add real keys/secrets to committed files.
+When enabling push, a `Firebase.initializeApp()` failure in `lib/bootstrap.dart` stops startup, so a broken Firebase configuration surfaces instead of silently disabling push. Default app/catalog do not initialize Firebase or prompt for permissions. Do not add real keys/secrets to committed files.
+
+With push on, `App` calls `PushNotificationService.init()` once after the first frame, so the notification permission prompt appears over the first screen; a failure there (permission request or notification handlers) is logged at error level, so it reaches the crash transports, and the app keeps running without push. To show an explanation screen before the prompt, move the `_startPush` call in `lib/app/app.dart` to where that screen finishes. Taps open the page in the payload's `deepLink` ([Deep links](deep-links.md#notification-taps)).
