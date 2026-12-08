@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/interceptors/reachability_interceptor.dart';
+import 'package:flutter_bedrock/core/security/pinning/certificate_pin_mismatch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Reporter implements ReachabilityReporter {
@@ -91,5 +92,24 @@ void main() {
     );
     expect(reporter.checks, 0);
     expect(reporter.successes, 0);
+  });
+
+  test('a pin mismatch is not a connection failure', () {
+    for (final type in [
+      DioExceptionType.unknown,
+      DioExceptionType.connectionError,
+    ]) {
+      expect(
+        isConnectionFailure(
+          DioException(
+            requestOptions: RequestOptions(path: '/'),
+            type: type,
+            error: const CertificatePinMismatch(host: 'h', receivedPin: null),
+          ),
+        ),
+        isFalse,
+        reason: '$type',
+      );
+    }
   });
 }

@@ -57,12 +57,18 @@ class AppErrorView extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.appColors;
     final resolvedTone = tone.resolve(colors);
-    // A 503 gets localized maintenance copy instead of the mapper's English
-    // message (docs/app-gates.md); an explicit title/message still wins.
+    // A 503 gets localized maintenance copy and a certificate pin failure
+    // gets localized security copy instead of the mapper's English message
+    // (docs/app-gates.md, docs/security.md); an explicit message still wins.
     final maintenance = exception is MaintenanceException;
+    final insecure = exception is CertificatePinningException;
     final text =
         message ??
-        (maintenance ? l10n.errorMaintenanceMessage : exception?.message) ??
+        (maintenance
+            ? l10n.errorMaintenanceMessage
+            : insecure
+            ? l10n.errorInsecureConnection
+            : exception?.message) ??
         l10n.errorGeneric;
 
     return AppStateView(

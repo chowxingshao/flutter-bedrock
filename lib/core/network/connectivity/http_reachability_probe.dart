@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/core/security/pinning/certificate_pin_mismatch.dart';
 
 /// Asks the backend for [path] and reports whether **any** HTTP reply came
 /// back. A 404 or a 500 still proves the backend is reachable; only a
-/// connection error, a timeout or a TLS failure does not.
+/// connection error, a timeout or a TLS failure does not. A certificate pin
+/// mismatch counts as reachable.
 ///
 /// Uses its own [Dio] with no interceptors (no auth, retry or logging) and a
 /// short timeout. Pass the main Dio's adapter so mock mode probes the mock.
@@ -36,6 +38,10 @@ class HttpReachabilityProbe {
     try {
       await _dio.get<String>(_path);
       return true;
+    } on DioException catch (e) {
+      // A pin mismatch means something answered on that host; reporting
+      // "offline" would hide the security error the screens show.
+      return e.error is CertificatePinMismatch;
     } on Object {
       return false;
     }

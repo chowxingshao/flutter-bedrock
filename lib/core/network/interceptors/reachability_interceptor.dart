@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
+import 'package:flutter_bedrock/core/security/pinning/certificate_pin_mismatch.dart';
 
-/// Failures that say nothing answered: the request never got a reply.
-bool isConnectionFailure(DioException error) => switch (error.type) {
-  DioExceptionType.connectionError ||
-  DioExceptionType.connectionTimeout ||
-  DioExceptionType.sendTimeout ||
-  DioExceptionType.receiveTimeout => true,
-  _ => false,
-};
+/// Failures that say nothing answered: the request never got a reply. A
+/// certificate pin mismatch is not one: something answered on that host.
+bool isConnectionFailure(DioException error) =>
+    error.error is! CertificatePinMismatch &&
+    switch (error.type) {
+      DioExceptionType.connectionError ||
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => true,
+      _ => false,
+    };
 
 /// Tells the reachability check what real requests saw: any reply (even an
 /// error status) means reachable; a connection failure asks for a probe.

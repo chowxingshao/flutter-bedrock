@@ -92,4 +92,11 @@ void main() {
       );
     });
   });
+
+  test('a pin failure during refresh is transient, so the session stays', () {
+    expect(
+      isTransientFailure(const CertificatePinningException('x')),
+      isTrue,
+    );
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/security/pinning/certificate_pin_mismatch.dart';
 
 /// Translates low-level [DioException]s into the app's typed [AppException]
 /// hierarchy. This is the single place that knows about HTTP/transport
@@ -13,6 +14,16 @@ import 'package:flutter_bedrock/core/error/app_exception.dart';
 /// [_extractMessage]/[_extractCode]/[_extractValidationErrors] to match your
 /// backend's actual error contract.
 AppException mapDioException(DioException e) {
+  // Checked before the type: Dio reports a rejected connection as `unknown`
+  // (or `connectionError`), and the pin mismatch is the precise cause.
+  if (e.error is CertificatePinMismatch) {
+    return CertificatePinningException(
+      'A secure connection to the server could not be verified.',
+      cause: e,
+      stackTrace: e.stackTrace,
+    );
+  }
+
   final response = e.response;
   final stackTrace = e.stackTrace;
 

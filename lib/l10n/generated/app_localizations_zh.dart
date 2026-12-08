@@ -428,6 +428,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorMaintenanceMessage => '服务正在更新,请稍后再试。';
 
   @override
+  String get errorInsecureConnection => '无法建立安全连接。如果您正在使用公共或公司 Wi-Fi,请尝试其他网络。';
+
+  @override
   String settingsVersion(String version, String build) {
     return '版本 $version ($build)';
   }

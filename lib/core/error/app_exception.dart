@@ -35,6 +35,18 @@ final class NetworkException extends AppException {
   });
 }
 
+/// A pinned host's certificate did not match its pins
+/// (docs/security.md#certificate-pinning). The request was never sent. Not
+/// retried, not treated as offline, and does not end the session.
+final class CertificatePinningException extends AppException {
+  const CertificatePinningException(
+    super.message, {
+    super.code,
+    super.cause,
+    super.stackTrace,
+  });
+}
+
 /// The request exceeded the configured connect/receive timeout.
 final class TimeoutException extends AppException {
   const TimeoutException(

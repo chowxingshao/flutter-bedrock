@@ -844,6 +844,12 @@ abstract class AppLocalizations {
   /// **'The service is updating. Please try again in a moment.'**
   String get errorMaintenanceMessage;
 
+  /// Error view text when a pinned server's certificate does not match (possible interception).
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t connect securely. If you\'re on public or work Wi-Fi, try another network.'**
+  String get errorInsecureConnection;
+
   /// The installed app version and build number in Settings.
   ///
   /// In en, this message translates to:
