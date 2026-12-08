@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/error/app_exception.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
 import 'package:flutter_bedrock/features/app_gate/domain/app_version.dart';
@@ -93,21 +95,47 @@ class AppGateController extends Notifier<AppGateStatus> {
   }
 
   Future<void> _fetch(int id) async {
-    final result = await ref.read(versionPolicyRepositoryProvider).fetch();
-    if (!ref.mounted || id != _latest) return;
-    switch (result) {
-      case Success(:final value):
-        _policy = value;
-        await ref.read(versionPolicyStoreProvider).writePolicy(value);
-        if (!ref.mounted || id != _latest) return;
-      case Failure(:final error):
-        ref
-            .read(loggerProvider)
-            .warning(
-              'App gate check failed; keeping the last known policy',
+    try {
+      final Result<VersionPolicy> result;
+      try {
+        result = await ref.read(versionPolicyRepositoryProvider).fetch();
+      } on Object catch (error) {
+        // A source that throws instead of returning a Failure (for example a
+        // remote-config SDK) counts as a failed check.
+        _warnFailed(error);
+        return;
+      }
+      if (!ref.mounted || id != _latest) return;
+      switch (result) {
+        case Success(:final value):
+          _policy = value;
+          try {
+            await ref.read(versionPolicyStoreProvider).writePolicy(value);
+          } on Object catch (error) {
+            // Best effort: the new policy still applies to this process.
+            _log.warning(
+              'Could not store the app gate policy',
               context: {'error': error.runtimeType.toString()},
             );
+          }
+        case Failure(:final error):
+          _warnFailed(error);
+      }
+    } finally {
+      // Always settle the latest check, so `checking` never sticks.
+      if (ref.mounted && id == _latest) state = AppGateStatus(_evaluate());
     }
-    state = AppGateStatus(_evaluate());
   }
+
+  AppLogger get _log => ref.read(loggerProvider);
+
+  /// Type and status only: never the message, body or URL.
+  void _warnFailed(Object error) => _log.warning(
+    'App gate check failed; keeping the last known policy',
+    context: {
+      'error': error.runtimeType.toString(),
+      if (error is ServerException && error.statusCode != null)
+        'status': '${error.statusCode}',
+    },
+  );
 }
