@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/navigation.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/storage/cached.dart';
+import 'package:flutter_bedrock/features/items/analytics/items_events.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
@@ -99,6 +103,15 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
+        if (widget.item == null) {
+          ref.read(analyticsProvider).log(ItemsEvents.created(status: _status));
+          final review = ref.read(reviewPrompterProvider);
+          unawaited(
+            review.recordSignificantEvent().then(
+              (_) => review.maybeRequestReview(),
+            ),
+          );
+        }
         ref.invalidate(itemsListProvider);
         final item = widget.item;
         if (item != null) ref.invalidate(itemProvider(item.id));

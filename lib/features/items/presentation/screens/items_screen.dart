@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/navigation/url_query.dart';
+import 'package:flutter_bedrock/core/remote_config/config_value_provider.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
+import 'package:flutter_bedrock/features/items/config/items_config.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
@@ -50,11 +52,13 @@ class ItemsScreen extends ConsumerWidget {
         child: AppListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            AppButton(
-              label: l.itemsNew,
-              onPressed: () => context.pushNamed(Routes.itemNewName),
-            ),
-            const SizedBox(height: AppSpacing.md),
+            if (ref.watchConfig(ItemsConfig.createEnabled)) ...[
+              AppButton(
+                label: l.itemsNew,
+                onPressed: () => context.pushNamed(Routes.itemNewName),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
             AppSearchBar(
               hintText: l.itemsSearch,
               initialValue: query.search,
