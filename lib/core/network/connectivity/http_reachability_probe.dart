@@ -13,6 +13,7 @@ class HttpReachabilityProbe {
     HttpClientAdapter? adapter,
     Duration timeout = const Duration(seconds: 5),
   }) : _path = path,
+       _ownsAdapter = adapter == null,
        _dio = Dio(
          BaseOptions(
            baseUrl: baseUrl,
@@ -27,6 +28,9 @@ class HttpReachabilityProbe {
 
   final Dio _dio;
   final String _path;
+  // An injected adapter belongs to the main Dio; closing it here would close
+  // the main client's adapter too.
+  final bool _ownsAdapter;
 
   Future<bool> call() async {
     try {
@@ -37,5 +41,9 @@ class HttpReachabilityProbe {
     }
   }
 
-  void close() => _dio.close();
+  /// Closes the probe's own Dio. With an injected adapter the Dio holds no
+  /// resources of its own, so nothing is closed.
+  void close() {
+    if (_ownsAdapter) _dio.close();
+  }
 }

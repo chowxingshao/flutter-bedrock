@@ -8,6 +8,7 @@ class _Adapter implements HttpClientAdapter {
   _Adapter(this.reply);
   final Future<ResponseBody> Function(RequestOptions options) reply;
   RequestOptions? last;
+  int closes = 0;
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -19,7 +20,7 @@ class _Adapter implements HttpClientAdapter {
   }
 
   @override
-  void close({bool force = false}) {}
+  void close({bool force = false}) => closes++;
 }
 
 void main() {
@@ -54,5 +55,17 @@ void main() {
       );
       expect(await probe.call(), isFalse);
     }
+  });
+
+  test('closing a probe leaves an injected adapter open', () async {
+    final adapter = _Adapter((_) async => ResponseBody.fromString('', 200));
+    final probe = HttpReachabilityProbe(
+      baseUrl: 'https://api.example.test',
+      path: '/',
+      adapter: adapter,
+    );
+    expect(await probe.call(), isTrue);
+    probe.close();
+    expect(adapter.closes, 0);
   });
 }
