@@ -150,6 +150,10 @@ Wi-Fi without internet still reads as online; requests then fail with `NetworkEx
 
 `SessionRefreshInterceptor` logs three lines (see [authentication](authentication.md#session-refresh)): a debug line when it replays a request after a refresh, a warning when a refresh fails (the error type or code only), and a warning when a replayed request is still unauthorised. A refresher that throws something other than an `AppException` is logged as an error with the error type only, and a failed session expiry as a warning. Tokens, request bodies and query strings are never logged. `ErrorInterceptor` keeps an `AppException` already attached to the error rather than mapping it again.
 
+## Maintenance (503)
+
+`ErrorMapper` maps a 503 to `MaintenanceException`. `AppErrorView` shows it as localized maintenance text. Planned maintenance covers the whole app through the app gate ([app gates](app-gates.md)). A failed gate check logs a warning with the error type only.
+
 ## Retries
 
 `RetryInterceptor` retries a request at most twice when it fails with a connection error, a timeout, or a 502/503/504 response. The wait is 400 ms × 2ⁿ (capped at 4 s) with jitter; a `Retry-After` header of 4 s or less is honoured and a longer one stops retrying. Requests are not retried while offline or after they are cancelled. If a retry itself fails, that failure is passed back once rather than mapped and logged again. A retry re-runs `AuthInterceptor`, which is replay-safe: flags in `RequestOptions.extra` keep a `skipAuth` request unauthenticated on retries and drop a token it attached if the session ended in the meantime.

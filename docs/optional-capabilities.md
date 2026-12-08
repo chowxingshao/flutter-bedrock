@@ -1,6 +1,6 @@
 # Optional capabilities
 
-Flags are parsed strictly in Env before bootstrap. Every optional capability defaults off. They prevent service initialization; compiled plugin dependencies remain until removed.
+Flags are parsed strictly in Env before bootstrap. Every optional capability defaults off, except app gates, which are core and default on. They prevent service initialization; compiled plugin dependencies remain until removed.
 
 | Capability | Enable only after | To remove |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ Flags are parsed strictly in Env before bootstrap. Every optional capability def
 | Biometrics | Credential design and platform permission descriptions | local_auth, BiometricService/provider, native setup |
 | Database | Decide which features keep data offline; add tables, DAOs and migrations ([guide](local-persistence.md#database-drift)) | drift, drift_flutter and drift_dev; `lib/app/database/`, `lib/app/composition/database_composition.dart` and its bootstrap call; feature `data/local/` folders and their cached repositories; `build.yaml`, `drift_schemas/`, `test/drift/`. Turning the database off later leaves the old `app_cache` file on devices: delete or wipe it in the release that turns it off |
 | Crash reporting | Pick an SDK, add it pinned, return its transport from buildCrashTransports ([guide](error-handling-and-logging.md#crash-reporting)) | The SDK package, its native setup and the transport |
+| App gates | On by default (core); turn off with ENABLE_APP_GATES=false when your backend has no version-policy route ([guide](app-gates.md)) | lib/features/app_gate, its AppGate wrapper in lib/app/app.dart, the Settings version line/simulator, package_info_plus (if nothing else uses it) |
 | Media | Product upload/storage contract and permission messages | picker/share/file packages and associated shared utilities/widgets/native permission declarations |
 
 ENABLE_PUSH, ENABLE_BIOMETRICS and ENABLE_DATABASE guard actual registrations. ENABLE_MEDIA is a project intent flag: shared picker utilities are caller-triggered and do not auto-prompt. Screens must not expose media actions unless the project has configured them. Keep platform denial/cancellation behavior explicit.

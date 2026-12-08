@@ -22,6 +22,7 @@ Start with [Starting a project](starting-a-project.md).
 - [OpenAPI generation](openapi-generation.md)
 - [Local persistence](local-persistence.md)
 - [Authentication](authentication.md)
+- [App gates](app-gates.md)
 - [Security](security.md)
 - [Optional capabilities](optional-capabilities.md)
 

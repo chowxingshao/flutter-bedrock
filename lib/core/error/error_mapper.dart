@@ -109,9 +109,9 @@ AppException _mapStatus(Response<dynamic>? response, DioException e) {
     );
   }
   if (status == 503) {
-    // Treated as a maintenance window by default. The template does not ship
-    // a maintenance-monitor/poller (see docs) — swap this mapping out if your
-    // backend never returns 503 for maintenance.
+    // Treated as a maintenance window by default. Planned maintenance
+    // is announced by the version policy instead (docs/app-gates.md). Swap this
+    // mapping out if your backend never returns 503 for maintenance.
     return MaintenanceException(
       'The service is updating. Please try again in a moment.',
       code: serverCode,
