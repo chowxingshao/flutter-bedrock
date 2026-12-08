@@ -6,6 +6,11 @@ import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
+import 'package:flutter_bedrock/demo/mock_backend.dart';
+import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
+import 'package:flutter_bedrock/features/app_gate/presentation/app_gate.dart';
+import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_user_loader.dart';
 import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
@@ -38,6 +43,9 @@ class _AppState extends ConsumerState<App> {
         if (Env.maybeInstance?.capabilities.auth ?? false) {
           unawaited(ref.read(sessionManagerProvider).reload());
         }
+        if (ref.read(appGatesEnabledProvider)) {
+          unawaited(ref.read(appGateProvider.notifier).onResume());
+        }
       },
     );
   }
@@ -52,6 +60,13 @@ class _AppState extends ConsumerState<App> {
   Widget build(BuildContext context) {
     if (ref.watch(authEnabledProvider)) ref.watch(authUserLoaderProvider);
     final router = ref.watch(goRouterProvider);
+    final backend = ref.watch(mockBackendProvider);
+    final resetDemo = backend == null
+        ? null
+        : () {
+            backend.gateScenario = GateScenario.normal;
+            unawaited(ref.read(appGateProvider.notifier).retry());
+          };
     final locale = ref.watch(localeControllerProvider);
     final mode = ref.watch(themeModeControllerProvider);
 
@@ -83,9 +98,14 @@ class _AppState extends ConsumerState<App> {
               isOnline: ref.watch(onlineStatusProvider).value ?? true,
               child: child!,
             ),
-            child: LoadingOverlay(
-              child: AppSkeletonizerScope(
-                child: child ?? const SizedBox.shrink(),
+            child: AppGate(
+              navigatorKey: router.routerDelegate.navigatorKey,
+              backButtonDispatcher: router.backButtonDispatcher,
+              onResetDemo: resetDemo,
+              child: LoadingOverlay(
+                child: AppSkeletonizerScope(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

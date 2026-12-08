@@ -15,6 +15,7 @@ import 'package:flutter_bedrock/features/items/data/item_repository_impl.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,6 +28,7 @@ class _MockSecureStorage extends Mock implements SecureStorage {}
 /// [items] is given. The session starts signed out unless [session] is given
 /// (for example one already authenticated).
 /// [preferences] seeds the stored preferences the app reads at startup (theme mode, locale).
+/// [overrides] are applied last (for example app gate fakes).
 Future<GoRouter> pumpRouter(
   WidgetTester tester,
   String location, {
@@ -34,6 +36,7 @@ Future<GoRouter> pumpRouter(
   bool authEnabled = false,
   SessionManager? session,
   Map<String, Object> preferences = const {},
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   final store = await KeyValueStore.create();
@@ -52,6 +55,7 @@ Future<GoRouter> pumpRouter(
         itemsRepositoryProvider.overrideWithValue(
           items ?? ItemRepositoryImpl(BaseApi(dio)),
         ),
+        ...overrides,
       ],
       child: const App(),
     ),
