@@ -15,12 +15,17 @@ import '../../support/pump_router.dart';
 class _FakeTapSource implements PushTapSource {
   final _taps = PendingTapStream();
   int initCalls = 0;
+  bool failInit = false;
 
   void tap(String? deepLink) =>
       _taps.add(PushTap({'type': 'x', 'deepLink': ?deepLink}));
 
   @override
-  Future<void> init() async => initCalls++;
+  Future<void> init() async {
+    initCalls++;
+    if (failInit) throw StateError('no push');
+  }
+
   @override
   PushTap? takePendingTap() => _taps.takePending();
   @override
@@ -54,6 +59,20 @@ void main() {
   testWidgets('push starts once after the first frame', (tester) async {
     await pumpRouter(tester, '/home', overrides: overrides());
     expect(source.initCalls, 1);
+  });
+
+  testWidgets('an init failure is logged and the app keeps routing', (
+    tester,
+  ) async {
+    source.failInit = true;
+    final router = await pumpRouter(tester, '/home', overrides: overrides());
+    final log = logger.talker.history
+        .map((e) => e.generateTextMessage())
+        .join('\n');
+    expect(log, contains('Push notifications failed to start'));
+    source.tap('/items/2');
+    await tester.pumpAndSettle();
+    expect(currentLocation(router), '/items/2');
   });
 
   testWidgets('a warm tap pushes over the current page; Back returns', (
