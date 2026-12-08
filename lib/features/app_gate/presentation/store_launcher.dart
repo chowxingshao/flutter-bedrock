@@ -7,7 +7,12 @@ final storeLauncherProvider = Provider<Future<void> Function(Uri)>((ref) {
   final logger = ref.watch(loggerProvider);
   return (uri) async {
     try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      // Never the URL itself.
+      if (!opened) logger.warning('No app could open the store link');
     } on Object catch (error) {
       logger.warning(
         'Could not open the store link',
