@@ -128,6 +128,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The [Switch] inside the [AppSwitch] labelled [label]. Tap the Switch
+  /// itself: the centre of an AppSwitch row is its label.
+  Finder switchLabelled(String label) => find.descendant(
+    of: find.widgetWithText(AppSwitch, label),
+    matching: find.byType(Switch),
+  );
+
   /// Pumps until [finder] matches (or [gone]: stops matching); the gate check
   /// is a real async request that pumpAndSettle alone does not wait for.
   Future<void> settleOn(
@@ -349,10 +356,7 @@ void main() {
     await launch(tester);
     await tap(tester, find.text('Settings'));
     const banner = "You're offline. Some things may not load.";
-    final simulate = find.descendant(
-      of: find.byType(AppSwitch),
-      matching: find.byType(Switch),
-    );
+    final simulate = switchLabelled('Dev: simulate unreachable backend');
     expect(find.text(banner), findsNothing);
 
     await tap(tester, simulate);
@@ -363,4 +367,28 @@ void main() {
     await settleOn(tester, find.text(banner), gone: true);
     expect(find.text(banner), findsNothing);
   });
+
+  testWidgets(
+    'remote config hides New item until the dev switch is turned off',
+    (
+      tester,
+    ) async {
+      await launch(tester);
+      await settleOn(tester, find.text('New item'));
+      expect(find.text('New item'), findsOneWidget);
+
+      final hide = switchLabelled('Dev: remote config hides New item');
+      await tap(tester, find.text('Settings'));
+      await tap(tester, hide);
+      await tap(tester, find.text('Items'));
+      await settleOn(tester, find.text('New item'), gone: true);
+      expect(find.text('New item'), findsNothing);
+
+      await tap(tester, find.text('Settings'));
+      await tap(tester, hide);
+      await tap(tester, find.text('Items'));
+      await settleOn(tester, find.text('New item'));
+      expect(find.text('New item'), findsOneWidget);
+    },
+  );
 }
