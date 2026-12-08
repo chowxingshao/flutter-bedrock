@@ -332,13 +332,16 @@ void main() {
   testWidgets('Reset demo sets the scenario back to normal and re-checks', (
     tester,
   ) async {
-    final backend = MockBackend()..gateScenario = GateScenario.maintenance;
+    final backend = MockBackend()
+      ..gateScenario = GateScenario.maintenance
+      ..remoteConfig['items_create_enabled'] = false;
     final repo = FakePolicyRepository(Success(policy(maintenance: true)));
     await pumpGate(tester, repo, backend: backend);
     repo.result = Success(policy());
     await tester.tap(find.text('Dev: reset demo'));
     await tester.pumpAndSettle();
     expect(backend.gateScenario, GateScenario.normal);
+    expect(backend.remoteConfig, MockBackend.defaultRemoteConfig);
     expect(find.byType(MaintenanceScreen), findsNothing);
   });
 
