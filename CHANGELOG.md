@@ -3,6 +3,15 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-08 19:31 — Product services
+
+- Added: opt-in analytics (`ENABLE_ANALYTICS`): typed `AnalyticsEvent`s per feature, automatic screen views by route pattern, a privacy pass that drops personal-looking keys and values, a Settings "Share usage data" switch (`ANALYTICS_CONSENT_DEFAULT`), the opaque user id with auth on, and a factory slot for your backend; dev and staging log events (docs/product-services.md).
+- Added: opt-in remote config (`ENABLE_REMOTE_CONFIG`): typed `ConfigKey`s read with `ref.watchConfig`, cached values at startup, a background fetch, refresh on resume after `REMOTE_CONFIG_REFRESH_MINUTES`; the demo backend serves `GET /app/config`, and Settings' "Dev: remote config hides New item" shows a live change.
+- Added: opt-in in-app review (`ENABLE_IN_APP_REVIEW`, `in_app_review` 2.0.12) with a local policy (`REVIEW_MIN_DAYS`, `REVIEW_MIN_EVENTS`, `REVIEW_COOLDOWN_DAYS`) and a Settings "Rate this app" row that opens the store listing.
+- Changed: Items logs `item_created` and may ask for a review after a new item is saved; its New item button follows `items_create_enabled`. `.env.dev` turns all three services on.
+- Changed: `storeLauncherProvider` moved to `lib/core/store/store_launcher.dart`.
+- Added: an eighth emulator flow for the remote-config demo.
+
 ## 2026-12-08 15:41 — Notification taps and reachability
 
 - Added: tapping a notification opens the page in its `deepLink` (an app-relative path), through the route policy: sign-in then return, the forbidden page for a missing permission; a link the app can't open is ignored and logged (docs/deep-links.md#notification-taps).

@@ -27,7 +27,7 @@ The local React Bedrock source is the reference for completeness, not a requirem
 | `useUrlState` | `UrlQueryCodec` + go_router query params | state and navigation |
 | `useUnsavedChangesWarning` | `AppUnsavedChangesGuard` | state and navigation |
 | Route guards | `lib/app/router/route_policy.dart` | state and navigation |
-| Feature flags | Explicit typed capabilities; business flags owned by consumers | 2 |
+| Feature flags | Build-time `AppCapabilities`; typed remote config (`ConfigKey`, opt-in `ENABLE_REMOTE_CONFIG`) for feature values ([guide](product-services.md#remote-config)) | 2, product services |
 | CI/dependency updates/PR templates | Retain and adapt existing GitHub workflows and Dependabot | 10 |
 | Delivery | Android/iOS build/signing, no web/desktop | 10 |
 | Starting a project/upstream updates | Dedicated guide and removal rehearsal | 10 |
