@@ -449,4 +449,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDevGateMaintenance => '维护';
+
+  @override
+  String get settingsDevUnreachable => '开发:模拟无法连接后端';
 }

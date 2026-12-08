@@ -8,6 +8,7 @@ import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
@@ -67,6 +68,8 @@ class _AppState extends ConsumerState<App> {
         ? null
         : () {
             backend.gateScenario = GateScenario.normal;
+            ref.read(mockDioAdapterProvider)?.scenario = MockScenario.normal;
+            unawaited(ref.read(reachabilityProvider)?.checkNow());
             unawaited(ref.read(appGateProvider.notifier).retry());
           };
     final locale = ref.watch(localeControllerProvider);

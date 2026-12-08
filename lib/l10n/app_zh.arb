@@ -179,5 +179,6 @@
   "settingsDevGateNormal": "正常",
   "settingsDevGateUpdateAvailable": "有可用更新",
   "settingsDevGateForceUpdate": "强制更新",
-  "settingsDevGateMaintenance": "维护"
+  "settingsDevGateMaintenance": "维护",
+  "settingsDevUnreachable": "开发:模拟无法连接后端"
 }

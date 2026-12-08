@@ -39,11 +39,11 @@ void main() {
       overrides: {'ENABLE_AUTH': '$auth', 'ENABLE_DATABASE': '$database'},
     );
     final backend = MockBackend(requireAuth: auth);
-    await configureDependencies(
-      env,
-      adapter: MockDioAdapter(backend, scenario: scenario),
-    );
-    getIt.registerSingleton(backend);
+    final adapter = MockDioAdapter(backend, scenario: scenario);
+    await configureDependencies(env, adapter: adapter);
+    getIt
+      ..registerSingleton(backend)
+      ..registerSingleton(adapter);
     final store = getIt<KeyValueStore>();
     // Start every flow from a clean gate: no stored policy or dismissal.
     await store.remove(PrefKeys.appGatePolicy);

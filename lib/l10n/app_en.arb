@@ -194,5 +194,9 @@
   "settingsDevGateNormal": "Normal",
   "settingsDevGateUpdateAvailable": "Update available",
   "settingsDevGateForceUpdate": "Force update",
-  "settingsDevGateMaintenance": "Maintenance"
+  "settingsDevGateMaintenance": "Maintenance",
+  "settingsDevUnreachable": "Dev: simulate unreachable backend",
+  "@settingsDevUnreachable": {
+    "description": "Mock-only Settings switch that makes every request fail as if the backend could not be reached, to show the offline banner."
+  }
 }

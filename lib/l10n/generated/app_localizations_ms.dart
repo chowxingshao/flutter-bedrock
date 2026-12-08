@@ -462,4 +462,8 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsDevGateMaintenance => 'Penyelenggaraan';
+
+  @override
+  String get settingsDevUnreachable =>
+      'Dev: simulasi pelayan tidak dapat dicapai';
 }

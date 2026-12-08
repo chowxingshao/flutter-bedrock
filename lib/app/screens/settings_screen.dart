@@ -10,6 +10,7 @@ import 'package:flutter_bedrock/core/session/current_user.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
+import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_switch.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +34,8 @@ class SettingsScreen extends ConsumerWidget {
     final signedIn = ref.watch(authStatusProvider) == AuthStatus.authenticated;
     final authEnabled = ref.watch(authEnabledProvider);
     final backend = ref.watch(mockBackendProvider);
+    final adapter = ref.watch(mockDioAdapterProvider);
+    final reachability = ref.watch(reachabilityProvider);
     final info = ref.watch(appInfoProvider);
     final gatesEnabled = ref.watch(appGatesEnabledProvider);
     final mode = ref.watch(themeModeControllerProvider);
@@ -106,6 +110,10 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             _GateSimulator(backend: backend),
           ],
+          if (adapter != null && reachability != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _ReachabilitySimulator(adapter: adapter),
+          ],
           const SizedBox(height: AppSpacing.xl),
           Text(
             info.isKnown
@@ -166,6 +174,38 @@ class _GateSimulatorState extends ConsumerState<_GateSimulator> {
         if (value == null) return;
         setState(() => widget.backend.gateScenario = value);
         unawaited(ref.read(appGateProvider.notifier).retry());
+      },
+    );
+  }
+}
+
+/// Mock backend only: makes every request (and the reachability probe) fail
+/// with a connection error, then re-checks at once so the offline banner
+/// follows without waiting for the next backoff probe.
+class _ReachabilitySimulator extends ConsumerStatefulWidget {
+  const _ReachabilitySimulator({required this.adapter});
+
+  final MockDioAdapter adapter;
+
+  @override
+  ConsumerState<_ReachabilitySimulator> createState() =>
+      _ReachabilitySimulatorState();
+}
+
+class _ReachabilitySimulatorState
+    extends ConsumerState<_ReachabilitySimulator> {
+  @override
+  Widget build(BuildContext context) {
+    return AppSwitch(
+      label: context.l10n.settingsDevUnreachable,
+      value: widget.adapter.scenario == MockScenario.offline,
+      onChanged: (unreachable) {
+        setState(
+          () => widget.adapter.scenario = unreachable
+              ? MockScenario.offline
+              : MockScenario.normal,
+        );
+        unawaited(ref.read(reachabilityProvider)?.checkNow());
       },
     );
   }

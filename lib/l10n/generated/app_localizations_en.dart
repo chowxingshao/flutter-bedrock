@@ -466,4 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDevGateMaintenance => 'Maintenance';
+
+  @override
+  String get settingsDevUnreachable => 'Dev: simulate unreachable backend';
 }
