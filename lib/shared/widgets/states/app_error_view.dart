@@ -13,6 +13,7 @@ import 'package:flutter_bedrock/shared/widgets/states/app_state_view.dart';
 /// [AppStateView]'s shared layout.
 ///
 /// Pass either a raw [message] or an [exception] (its `.message` is shown).
+/// A `MaintenanceException` shows localized maintenance text.
 /// Use this as the failure branch when rendering a `Result`/`AsyncValue`.
 class AppErrorView extends StatelessWidget {
   const AppErrorView({
@@ -56,10 +57,18 @@ class AppErrorView extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.appColors;
     final resolvedTone = tone.resolve(colors);
-    final text = message ?? exception?.message ?? l10n.errorGeneric;
+    // A 503 gets localized maintenance copy instead of the mapper's English
+    // message (docs/app-gates.md); an explicit title/message still wins.
+    final maintenance = exception is MaintenanceException;
+    final text =
+        message ??
+        (maintenance ? l10n.errorMaintenanceMessage : exception?.message) ??
+        l10n.errorGeneric;
 
     return AppStateView(
-      title: title ?? l10n.errorTitle,
+      title:
+          title ??
+          (maintenance ? l10n.appGateMaintenanceTitle : l10n.errorTitle),
       message: text,
       graphic: AppIconWithContainer(
         icon: AppIcon(

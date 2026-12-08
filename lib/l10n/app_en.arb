@@ -168,5 +168,31 @@
   "commonDismiss": "Dismiss",
   "settingsSignedInOffline": "Signed in. Your account details will load when you're back online.",
   "settingsDevExpireAccess": "Dev: expire access token",
-  "settingsDevExpireSession": "Dev: expire whole session"
+  "settingsDevExpireSession": "Dev: expire whole session",
+  "appGateUpdateRequiredTitle": "Update required",
+  "appGateUpdateRequiredMessage": "This version is no longer supported. Update to keep using the app.",
+  "appGateUpdateRequiredNoStore": "This version is no longer supported. Update from your app store to keep using the app.",
+  "appGateUpdateAvailableTitle": "Update available",
+  "appGateUpdateAvailableMessage": "A newer version is ready with the latest fixes and improvements.",
+  "appGateUpdateAvailableNoStore": "A newer version is ready. Update from your app store.",
+  "appGateUpdate": "Update",
+  "appGateLater": "Later",
+  "appGateMaintenanceTitle": "Under maintenance",
+  "appGateMaintenanceMessage": "We're doing some work. Please try again shortly.",
+  "appGateResetDemo": "Dev: reset demo",
+  "errorMaintenanceMessage": "The service is updating. Please try again in a moment.",
+  "settingsVersion": "Version {version} ({build})",
+  "@settingsVersion": {
+    "description": "The installed app version and build number in Settings.",
+    "placeholders": {
+      "version": {"type": "String"},
+      "build": {"type": "String"}
+    }
+  },
+  "settingsVersionUnknown": "Version unavailable",
+  "settingsDevGate": "Dev: simulate app gate",
+  "settingsDevGateNormal": "Normal",
+  "settingsDevGateUpdateAvailable": "Update available",
+  "settingsDevGateForceUpdate": "Force update",
+  "settingsDevGateMaintenance": "Maintenance"
 }

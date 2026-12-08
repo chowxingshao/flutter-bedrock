@@ -30,7 +30,7 @@ class AppStateView extends StatelessWidget {
     final colors = context.appColors;
     final text = context.appText;
 
-    return Center(
+    final content = Center(
       child: Padding(
         // Figma spec: 32px padding.
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -57,6 +57,18 @@ class AppStateView extends StatelessWidget {
           ],
         ),
       ),
+    );
+    return LayoutBuilder(
+      // Scrolls when the slot is shorter than the content (large text, a
+      // landscape phone); an unbounded slot (list row) shrink-wraps as before.
+      builder: (context, constraints) => !constraints.hasBoundedHeight
+          ? content
+          : SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: content,
+              ),
+            ),
     );
   }
 }
