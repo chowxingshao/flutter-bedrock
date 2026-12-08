@@ -3,9 +3,12 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
-## 2026-12-08 07:37 — Offline banner emulator flow
+## 2026-12-08 15:41 — Notification taps and reachability
 
-- Added: an emulator flow in `integration_test/bedrock_test.dart` toggles "Dev: simulate unreachable backend" in Settings and checks that the offline banner appears and goes away. The integration job now runs seven flows.
+- Added: tapping a notification opens the page in its `deepLink` (an app-relative path), through the route policy: sign-in then return, the forbidden page for a missing permission; a link the app can't open is ignored and logged (docs/deep-links.md#notification-taps).
+- Fixed: push never started with `ENABLE_PUSH=true`; `App` now calls `init()` after the first frame, and a cold-start tap is no longer lost.
+- Changed: the offline banner shows when the backend can't be reached, not only when no network interface is up (`ENABLE_REACHABILITY_CHECK`, default on; `HEALTH_CHECK_PATH`, default `/`).
+- Added: in mock mode, Settings' "Dev: simulate unreachable backend" switch, and an emulator flow in `integration_test/bedrock_test.dart` that toggles it and checks the offline banner appears and goes away. The integration job now runs seven flows.
 
 ## 2026-12-08 10:38 — App gates
 
