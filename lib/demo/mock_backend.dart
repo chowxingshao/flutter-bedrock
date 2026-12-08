@@ -1,4 +1,7 @@
 /// The demo API contract is intentionally separate from core infrastructure.
+/// What `/app/version-policy` answers, chosen from Settings in mock mode.
+enum GateScenario { normal, updateAvailable, forceUpdate, maintenance }
+
 class MockResponse {
   const MockResponse(this.statusCode, [this.body]);
   final int statusCode;
@@ -20,6 +23,9 @@ class MockBackend {
   final Duration refreshTokenLifetime;
   final Map<String, Map<String, dynamic>> _items = {};
   int _nextId = 4;
+
+  /// Dev action: the app gate state the demo simulates (lib/app/screens/settings_screen.dart).
+  GateScenario gateScenario = GateScenario.normal;
 
   // Demo tokens are self-describing (`<account>.<a|r>.<issuedMillis>.<serial>`)
   // so a session stored on the device survives an app restart even though
@@ -98,6 +104,7 @@ class MockBackend {
   };
 
   void reset() {
+    gateScenario = GateScenario.normal;
     _nextId = 4;
     _items.clear();
     for (final entry in ['Desk lamp', 'Notebook', 'Travel mug'].indexed) {
@@ -113,6 +120,16 @@ class MockBackend {
     }
   }
 
+  Map<String, dynamic> _policy(
+    String minimum,
+    String recommended, {
+    bool maintenance = false,
+  }) => {
+    'minimumVersion': minimum,
+    'recommendedVersion': recommended,
+    'maintenance': maintenance,
+  };
+
   MockResponse _error(int status, String code, {Map<String, String>? fields}) =>
       MockResponse(status, {
         'code': code,
@@ -127,6 +144,19 @@ class MockBackend {
     Object? body,
     Map<String, dynamic> headers = const {},
   }) async {
+    // Public: answered before any auth check, so a dead token never blocks it.
+    if (path == '/app/version-policy' && method == 'GET') {
+      return MockResponse(200, switch (gateScenario) {
+        GateScenario.normal => _policy('0.0.0', '0.0.0'),
+        GateScenario.updateAvailable => _policy('0.0.0', '999.0.0'),
+        GateScenario.forceUpdate => _policy('999.0.0', '999.0.0'),
+        GateScenario.maintenance => _policy(
+          '0.0.0',
+          '0.0.0',
+          maintenance: true,
+        ),
+      });
+    }
     final token = headers['Authorization']?.toString().replaceFirst(
       'Bearer ',
       '',
