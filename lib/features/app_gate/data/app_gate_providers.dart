@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/store/store_launcher.dart';
 import 'package:flutter_bedrock/features/app_gate/data/version_policy_repository_impl.dart';
 import 'package:flutter_bedrock/features/app_gate/data/version_policy_store.dart';
 import 'package:flutter_bedrock/features/app_gate/domain/version_policy_repository.dart';
@@ -26,11 +27,9 @@ final versionPolicyStoreProvider = Provider<VersionPolicyStore>(
 );
 
 /// `STORE_URL_IOS` or `STORE_URL_ANDROID` for this platform, if set.
-final fallbackStoreUrlProvider = Provider<Uri?>((ref) {
-  final env = Env.maybeInstance;
-  if (env == null) return null;
-  return _isIos ? env.storeUrlIos : env.storeUrlAndroid;
-});
+final fallbackStoreUrlProvider = Provider<Uri?>(
+  (ref) => ref.watch(appStoreUrlProvider),
+);
 
 /// The gate's clock (resume throttling); replaced in tests.
 final appGateClockProvider = Provider<DateTime Function()>(

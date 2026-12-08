@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bedrock/core/store/store_launcher.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/screens/gate_layout.dart';
-import 'package:flutter_bedrock/features/app_gate/presentation/store_launcher.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/enums/app_tone.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';

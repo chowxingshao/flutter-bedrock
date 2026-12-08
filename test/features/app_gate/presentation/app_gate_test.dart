@@ -7,6 +7,7 @@ import 'package:flutter_bedrock/app/router/routes.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/core/store/store_launcher.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
@@ -15,7 +16,6 @@ import 'package:flutter_bedrock/features/app_gate/domain/version_policy_reposito
 import 'package:flutter_bedrock/features/app_gate/presentation/app_gate_controller.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/screens/force_update_screen.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/screens/maintenance_screen.dart';
-import 'package:flutter_bedrock/features/app_gate/presentation/store_launcher.dart';
 import 'package:flutter_bedrock/features/app_gate/presentation/widgets/update_prompt.dart';
 import 'package:flutter_bedrock/features/items/presentation/screens/item_detail_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
