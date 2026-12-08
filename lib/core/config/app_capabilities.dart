@@ -12,6 +12,8 @@ class AppCapabilities {
     this.analytics = false,
     this.remoteConfig = false,
     this.inAppReview = false,
+    this.privacyScreen = false,
+    this.certPinning = false,
   });
   final bool auth;
   final bool push;
@@ -45,4 +47,14 @@ class AppCapabilities {
   /// `ReviewPrompter` (lib/core/review). Off: no review plugin call, no
   /// stored counts, and Settings hides "Rate this app".
   final bool inAppReview;
+
+  /// Hides app content in the app switcher (lib/core/security/privacy_screen,
+  /// docs/security.md#privacy-screen). Off: no platform channel call and no
+  /// overlay in the widget tree.
+  final bool privacyScreen;
+
+  /// Checks pinned hosts' leaf public keys before any request bytes are sent
+  /// (lib/core/security/pinning, docs/security.md#certificate-pinning).
+  /// Off: `CERT_PINS` is not parsed and `HttpOverrides.global` is untouched.
+  final bool certPinning;
 }

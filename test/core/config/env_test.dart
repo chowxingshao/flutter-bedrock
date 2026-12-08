@@ -171,4 +171,112 @@ void main() {
       expect(env.reviewMinDays, 3);
     });
   });
+
+  group('opt-in security', () {
+    const p1 = 'hDNM8RXZ7xilMRfAZ34r1/WxY2uzAifxPUdrARDnEoc=';
+    const p2 = 'r2H+ZgB7eC4qvLPOCJe1Mi5pHS6jFkrmTm3Az9wK4Jw=';
+    Map<String, String> remote(Map<String, String> extra) => {
+      'API_MODE': 'remote',
+      'API_BASE_URL': 'https://api.example.com/v1',
+      ...extra,
+    };
+
+    test('both flags are off by default and pins are not parsed', () {
+      final env = Env.fromMap(Flavor.dev, const {
+        'CERT_PINS': 'junk',
+        'CERT_PINS_EXPIRE': 'junk',
+      });
+      expect(env.capabilities.privacyScreen, isFalse);
+      expect(env.capabilities.certPinning, isFalse);
+      expect(env.certPins, isNull);
+    });
+
+    test('ENABLE_PRIVACY_SCREEN is parsed strictly', () {
+      expect(
+        Env.fromMap(Flavor.dev, const {
+          'ENABLE_PRIVACY_SCREEN': 'true',
+        }).capabilities.privacyScreen,
+        isTrue,
+      );
+      expect(
+        () => Env.fromMap(Flavor.dev, const {'ENABLE_PRIVACY_SCREEN': 'yes'}),
+        throwsFormatException,
+      );
+    });
+
+    test('pinning on exposes the parsed pins', () {
+      final env = Env.fromMap(
+        Flavor.staging,
+        remote({
+          'ENABLE_CERT_PINNING': 'true',
+          'CERT_PINS': 'api.example.com:$p1,$p2',
+          'CERT_PINS_EXPIRE': '2027-06-30',
+        }),
+      );
+      expect(env.capabilities.certPinning, isTrue);
+      expect(env.certPins!.pinsFor('api.example.com'), {p1, p2});
+      expect(env.certPins!.expiresOn, DateTime.utc(2027, 6, 30));
+    });
+
+    test('pinning on rejects bad pins', () {
+      expect(
+        () => Env.fromMap(
+          Flavor.staging,
+          remote({
+            'ENABLE_CERT_PINNING': 'true',
+            'CERT_PINS': 'api.example.com:$p1',
+          }),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => Env.fromMap(
+          Flavor.staging,
+          remote({'ENABLE_CERT_PINNING': 'true'}),
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('remote mode requires the API host to be pinned', () {
+      expect(
+        () => Env.fromMap(
+          Flavor.staging,
+          remote({
+            'ENABLE_CERT_PINNING': 'true',
+            'CERT_PINS': 'cdn.example.com:$p1,$p2',
+          }),
+        ),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('api.example.com'),
+          ),
+        ),
+      );
+    });
+
+    test('mock mode does not require the API host to be pinned', () {
+      final env = Env.fromMap(Flavor.dev, {
+        'ENABLE_CERT_PINNING': 'true',
+        'CERT_PINS': 'cdn.example.com:$p1,$p2',
+      });
+      expect(env.certPins!.pinsFor('cdn.example.com'), isNotNull);
+    });
+
+    test('pinning on rejects a bad expiry date', () {
+      expect(
+        () => Env.fromMap(
+          Flavor.staging,
+          remote({
+            'ENABLE_CERT_PINNING': 'true',
+            'CERT_PINS': 'api.example.com:$p1,$p2',
+            'CERT_PINS_EXPIRE': '2027-13-01',
+          }),
+        ),
+        throwsFormatException,
+      );
+    });
+  });
 }
