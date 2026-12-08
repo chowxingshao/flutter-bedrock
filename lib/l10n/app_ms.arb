@@ -173,6 +173,7 @@
   "appGateMaintenanceMessage": "Kami sedang membuat sedikit kerja. Sila cuba lagi sebentar lagi.",
   "appGateResetDemo": "Dev: tetapkan semula demo",
   "errorMaintenanceMessage": "Perkhidmatan sedang dikemas kini. Sila cuba lagi sebentar lagi.",
+  "errorInsecureConnection": "Tidak dapat menyambung dengan selamat. Jika anda menggunakan Wi-Fi awam atau pejabat, cuba rangkaian lain.",
   "settingsVersion": "Versi {version} ({build})",
   "settingsVersionUnknown": "Versi tidak tersedia",
   "settingsDevGate": "Dev: simulasi get aplikasi",

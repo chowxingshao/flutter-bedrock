@@ -1,5 +1,6 @@
 import 'package:flutter_bedrock/core/config/app_capabilities.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
+import 'package:flutter_bedrock/core/security/pinning/pin_set.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 enum ApiMode { mock, remote }
@@ -22,6 +23,7 @@ class Env {
     this.reviewMinDays = 3,
     this.reviewMinEvents = 3,
     this.reviewCooldownDays = 90,
+    this.certPins,
   });
 
   factory Env.fromMap(Flavor flavor, Map<String, String> values) {
@@ -86,6 +88,14 @@ class Env {
       'remote' => ApiMode.remote,
       _ => throw const FormatException('API_MODE must be mock or remote'),
     };
+    final certPinning = flag('ENABLE_CERT_PINNING', fallback: false);
+    // Parsed only while pinning is on, so a placeholder never blocks startup.
+    final certPins = certPinning
+        ? PinSet.parse(
+            values['CERT_PINS'] ?? '',
+            values['CERT_PINS_EXPIRE'] ?? '',
+          )
+        : null;
     final env = Env._(
       flavor: flavor,
       apiBaseUrl:
@@ -108,6 +118,7 @@ class Env {
       reviewMinDays: count('REVIEW_MIN_DAYS', fallback: 3, min: 0),
       reviewMinEvents: count('REVIEW_MIN_EVENTS', fallback: 3, min: 1),
       reviewCooldownDays: count('REVIEW_COOLDOWN_DAYS', fallback: 90, min: 1),
+      certPins: certPins,
       capabilities: AppCapabilities(
         auth: flag('ENABLE_AUTH', fallback: false),
         push: flag('ENABLE_PUSH', fallback: false),
@@ -120,6 +131,8 @@ class Env {
         analytics: flag('ENABLE_ANALYTICS', fallback: false),
         remoteConfig: flag('ENABLE_REMOTE_CONFIG', fallback: false),
         inAppReview: flag('ENABLE_IN_APP_REVIEW', fallback: false),
+        privacyScreen: flag('ENABLE_PRIVACY_SCREEN', fallback: false),
+        certPinning: certPinning,
       ),
     );
     env.validate();
@@ -161,6 +174,10 @@ class Env {
   final int reviewMinEvents;
   final int reviewCooldownDays;
 
+  /// Certificate pins (`CERT_PINS`, `CERT_PINS_EXPIRE`); `null` unless
+  /// `ENABLE_CERT_PINNING` is on (docs/security.md#certificate-pinning).
+  final PinSet? certPins;
+
   void validate() {
     if (flavor.isProd && apiMode == ApiMode.mock) {
       throw const FormatException('Production cannot use mock transport.');
@@ -180,6 +197,20 @@ class Env {
     }
     if (flavor.isProd && uri.scheme != 'https') {
       throw const FormatException('Production API_BASE_URL must use HTTPS.');
+    }
+    final pins = certPins;
+    if (pins != null && apiMode == ApiMode.remote && uri.scheme != 'https') {
+      throw const FormatException(
+        'API_BASE_URL must use HTTPS while ENABLE_CERT_PINNING is on',
+      );
+    }
+    if (pins != null &&
+        apiMode == ApiMode.remote &&
+        pins.pinsFor(uri.host) == null) {
+      throw FormatException(
+        'CERT_PINS must include the API_BASE_URL host (${uri.host}) '
+        'while ENABLE_CERT_PINNING is on',
+      );
     }
   }
 

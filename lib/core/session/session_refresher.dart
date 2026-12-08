@@ -40,9 +40,11 @@ class SessionRefreshBridge {
 /// connection dropped before any response, a timeout, a cancellation, a
 /// server fault, or a 408/429 ("try again later"). A refresh that fails this
 /// way keeps the session; any other failure (the server answered with another
-/// 4xx, or something unrecognised) expires it.
+/// 4xx, or something unrecognised) expires it. A certificate pin failure also
+/// keeps the session: the network, not the account, is the problem.
 bool isTransientFailure(AppException error) {
   if (error is NetworkException ||
+      error is CertificatePinningException ||
       error is TimeoutException ||
       error is CancelledException ||
       error is ServerException ||

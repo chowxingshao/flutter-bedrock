@@ -2,6 +2,7 @@ import 'dart:io' show HttpDate, HttpException;
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/core/security/pinning/certificate_pin_mismatch.dart';
 
 /// When and how long the [RetryInterceptor] waits.
 class RetryPolicy {
@@ -124,16 +125,18 @@ class RetryInterceptor extends Interceptor {
     return _policy.defaultMethods.contains(options.method.toUpperCase());
   }
 
-  bool _isRetryableFailure(DioException err) => switch (err.type) {
-    DioExceptionType.connectionError ||
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout => true,
-    DioExceptionType.badResponse => _policy.retryStatuses.contains(
-      err.response?.statusCode,
-    ),
-    _ => false,
-  };
+  bool _isRetryableFailure(DioException err) =>
+      err.error is! CertificatePinMismatch &&
+      switch (err.type) {
+        DioExceptionType.connectionError ||
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.sendTimeout ||
+        DioExceptionType.receiveTimeout => true,
+        DioExceptionType.badResponse => _policy.retryStatuses.contains(
+          err.response?.statusCode,
+        ),
+        _ => false,
+      };
 
   /// The wait before the next attempt, or `null` to stop retrying.
   Duration? _waitFor(DioException err, int attempt) {

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/error/error_mapper.dart';
+import 'package:flutter_bedrock/core/security/pinning/certificate_pin_mismatch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -104,5 +105,26 @@ void main() {
         expect(result.message, 'boom');
       },
     );
+  });
+
+  test('a pin mismatch maps to CertificatePinningException', () {
+    final options = RequestOptions(path: '/x');
+    for (final type in [
+      DioExceptionType.unknown,
+      DioExceptionType.connectionError,
+    ]) {
+      final error = mapDioException(
+        DioException(
+          requestOptions: options,
+          type: type,
+          error: const CertificatePinMismatch(
+            host: 'api.example.com',
+            receivedPin: 'abc=',
+          ),
+        ),
+      );
+      expect(error, isA<CertificatePinningException>(), reason: '$type');
+      expect(error.message, isNot(contains('abc=')));
+    }
   });
 }

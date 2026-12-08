@@ -10,6 +10,7 @@ import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_bedrock/core/remote_config/remote_config.dart';
 import 'package:flutter_bedrock/core/review/review_prompter.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
+import 'package:flutter_bedrock/core/security/privacy_screen/privacy_screen.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
 import 'package:flutter_bedrock/core/storage/secure_storage.dart';
@@ -115,4 +116,11 @@ final reviewPrompterProvider = Provider<ReviewPrompter>(
   (ref) => getIt.isRegistered<ReviewPrompter>()
       ? getIt<ReviewPrompter>()
       : const DisabledReviewPrompter(),
+);
+
+/// How the app hides content in the app switcher. `bootstrap` overrides it
+/// with the mode `enablePrivacyScreen` returned; `off` everywhere else
+/// (docs/security.md#privacy-screen).
+final privacyScreenModeProvider = Provider<PrivacyScreenMode>(
+  (ref) => PrivacyScreenMode.off,
 );

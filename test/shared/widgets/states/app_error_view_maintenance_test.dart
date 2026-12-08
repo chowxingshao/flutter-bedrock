@@ -41,4 +41,21 @@ void main() {
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(find.text('No connection'), findsOneWidget);
   });
+
+  testWidgets('a pin failure shows localized insecure-connection text', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      const AppErrorView(exception: CertificatePinningException('english')),
+    );
+    expect(
+      find.text(
+        "Can't connect securely. If you're on public or work Wi-Fi, try "
+        'another network.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('english'), findsNothing);
+  });
 }

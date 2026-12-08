@@ -441,6 +441,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Perkhidmatan sedang dikemas kini. Sila cuba lagi sebentar lagi.';
 
   @override
+  String get errorInsecureConnection =>
+      'Tidak dapat menyambung dengan selamat. Jika anda menggunakan Wi-Fi awam atau pejabat, cuba rangkaian lain.';
+
+  @override
   String settingsVersion(String version, String build) {
     return 'Versi $version ($build)';
   }

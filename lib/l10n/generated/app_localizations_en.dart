@@ -445,6 +445,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The service is updating. Please try again in a moment.';
 
   @override
+  String get errorInsecureConnection =>
+      'Can\'t connect securely. If you\'re on public or work Wi-Fi, try another network.';
+
+  @override
   String settingsVersion(String version, String build) {
     return 'Version $version ($build)';
   }

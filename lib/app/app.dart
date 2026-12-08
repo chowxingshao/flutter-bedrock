@@ -11,6 +11,7 @@ import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
+import 'package:flutter_bedrock/core/security/privacy_screen/privacy_overlay.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
@@ -167,18 +168,22 @@ class _AppState extends ConsumerState<App> {
             systemNavigationBarColor: Colors.transparent,
             systemNavigationBarIconBrightness: iconBrightness,
           ),
-          child: Consumer(
-            builder: (context, ref, child) => OnlineStatusScope(
-              isOnline: ref.watch(onlineStatusProvider).value ?? true,
-              child: child!,
-            ),
-            child: AppGate(
-              navigatorKey: router.routerDelegate.navigatorKey,
-              backButtonDispatcher: router.backButtonDispatcher,
-              onResetDemo: resetDemo,
-              child: LoadingOverlay(
-                child: AppSkeletonizerScope(
-                  child: child ?? const SizedBox.shrink(),
+          child: PrivacyOverlay(
+            // read: the mode is fixed at startup.
+            mode: ref.read(privacyScreenModeProvider),
+            child: Consumer(
+              builder: (context, ref, child) => OnlineStatusScope(
+                isOnline: ref.watch(onlineStatusProvider).value ?? true,
+                child: child!,
+              ),
+              child: AppGate(
+                navigatorKey: router.routerDelegate.navigatorKey,
+                backButtonDispatcher: router.backButtonDispatcher,
+                onResetDemo: resetDemo,
+                child: LoadingOverlay(
+                  child: AppSkeletonizerScope(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
