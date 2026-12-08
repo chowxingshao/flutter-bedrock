@@ -28,7 +28,8 @@ class ReachabilityConnectivityService
     required Future<bool> Function() probe,
     List<Duration> backoff = defaultBackoff,
     void Function()? onDispose,
-  }) : _interface = interface,
+  }) : assert(backoff.isNotEmpty, 'backoff needs at least one delay'),
+       _interface = interface,
        _probe = probe,
        _backoff = backoff,
        _onDispose = onDispose;
@@ -104,10 +105,13 @@ class ReachabilityConnectivityService
     _retry = null;
   }
 
-  /// The app came back: probe again if anything is listening.
+  /// The app came back from [pause]: probe again if anything is listening.
+  /// A resume without a pause (the notification shade or a system dialog
+  /// only made the app inactive) does nothing.
   void resume() {
+    final wasPaused = !_foreground;
     _foreground = true;
-    if (_disposed || _interfaceSubscription == null) return;
+    if (!wasPaused || _disposed || _interfaceSubscription == null) return;
     if (_interfaceUp == false) return;
     unawaited(_runProbe());
   }
@@ -144,6 +148,13 @@ class ReachabilityConnectivityService
   }
 
   void _onInterface(bool up) {
+    if (up == _interfaceUp) {
+      // No change, e.g. connectivity_plus's initial event on Android, which
+      // arrives after the first read started a probe: join it, do not
+      // invalidate it.
+      if (up && _reachable != true && _foreground) unawaited(_runProbe());
+      return;
+    }
     _interfaceUp = up;
     _epoch++;
     if (!up) {
@@ -174,7 +185,10 @@ class ReachabilityConnectivityService
       reachable = false;
     }
     if (_disposed || _interfaceUp == false) return false;
-    if (epoch != _epoch) return _reachable ?? false;
+    // Stale: answer with what a newer probe or reportSuccess found, or wait
+    // for the probe of the current epoch. Each wait follows a real interface
+    // change, so this cannot loop on its own.
+    if (epoch != _epoch) return _reachable ?? await _runProbe();
     _reachable = reachable;
     if (reachable) {
       _resetBackoff();

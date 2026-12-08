@@ -292,6 +292,99 @@ void main() {
     });
   });
 
+  test('a repeated interface-up event joins the probe already running', () {
+    // connectivity_plus on Android sends its current state on listen, after
+    // the first read has already started a probe.
+    fakeAsync((async) {
+      interface = _FakeInterface();
+      final probes = <Completer<bool>>[];
+      service = ReachabilityConnectivityService(
+        interface: interface,
+        probe: () {
+          final c = Completer<bool>();
+          probes.add(c);
+          return c.future;
+        },
+      );
+      events = [];
+      service.onlineChanges.listen(events.add);
+      bool? first;
+      unawaited(service.isOnline().then((v) => first = v));
+      async.flushMicrotasks();
+      expect(probes, hasLength(1));
+      interface.set(true);
+      async.flushMicrotasks();
+      expect(probes, hasLength(1), reason: 'no second probe');
+      probes.single.complete(true);
+      async.flushMicrotasks();
+      expect(first, isTrue);
+      expect(events, [true]);
+      async.elapse(const Duration(minutes: 10));
+      expect(probes, hasLength(1));
+    });
+  });
+
+  test('a caller of a probe made stale by a flap gets the fresh answer', () {
+    fakeAsync((async) {
+      interface = _FakeInterface();
+      final probes = <Completer<bool>>[];
+      service = ReachabilityConnectivityService(
+        interface: interface,
+        probe: () {
+          final c = Completer<bool>();
+          probes.add(c);
+          return c.future;
+        },
+      );
+      events = [];
+      service.onlineChanges.listen(events.add);
+      bool? result;
+      unawaited(service.isOnline().then((v) => result = v));
+      async.flushMicrotasks();
+      expect(probes, hasLength(1));
+      interface
+        ..set(false)
+        ..set(true);
+      async.flushMicrotasks();
+      expect(probes, hasLength(2));
+      probes.first.complete(false);
+      async.flushMicrotasks();
+      expect(result, isNull, reason: 'it waits for the fresh probe');
+      probes.last.complete(true);
+      async.flushMicrotasks();
+      expect(result, isTrue);
+      expect(probes, hasLength(2));
+      expect(events, [false, true]);
+    });
+  });
+
+  test('resume without a pause does not probe', () {
+    fakeAsync((async) {
+      setUpService(async);
+      read(async);
+      expect(probe.calls, 1);
+      service.resume();
+      async.flushMicrotasks();
+      expect(probe.calls, 1, reason: 'inactive -> resumed is not a return');
+      service
+        ..pause()
+        ..resume();
+      async.flushMicrotasks();
+      expect(probe.calls, 2);
+    });
+  });
+
+  test('an empty backoff is rejected', () {
+    expect(
+      () => ReachabilityConnectivityService(
+        interface: _FakeInterface(),
+        probe: () async => true,
+        backoff: const [],
+      ),
+      throwsAssertionError,
+    );
+  });
+
   test('isOnline after dispose is false and does not probe', () {
     fakeAsync((async) {
       setUpService(async);
