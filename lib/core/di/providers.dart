@@ -5,6 +5,7 @@ import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
+import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
@@ -57,6 +58,14 @@ final reachabilityProvider = Provider<ReachabilityConnectivityService?>((ref) {
 
 final pushNotificationServiceProvider = Provider<PushNotificationService>(
   (ref) => getIt<PushNotificationService>(),
+);
+
+/// Where `App` gets notification taps; `null` when push is off
+/// (`ENABLE_PUSH=false` registers no [PushNotificationService]).
+final pushTapSourceProvider = Provider<PushTapSource?>(
+  (ref) => getIt.isRegistered<PushNotificationService>()
+      ? getIt<PushNotificationService>()
+      : null,
 );
 
 /// Stream of notification taps (foreground/background/cold-start), for the app
