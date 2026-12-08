@@ -121,8 +121,12 @@ class SinkAnalyticsService implements AnalyticsService {
     if (value == _consented) return;
     _consented = value;
     _each((sink) => sink.setCollectionEnabled(enabled: value));
-    final id = _userId;
-    if (value && id != null) _each((sink) => sink.setUserId(id));
+    // Re-sync identity on a grant, including a sign-out that happened while
+    // consent was off (the null was not forwarded then).
+    if (value) {
+      final id = _userId;
+      _each((sink) => sink.setUserId(id));
+    }
   }
 
   void _each(Future<void> Function(AnalyticsSink sink) call) {

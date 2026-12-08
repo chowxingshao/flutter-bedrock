@@ -130,6 +130,28 @@ void main() {
     expect(sink.calls, ['collection true', 'user u1', 'user null']);
   });
 
+  test(
+    'a sign-out while consent is off is re-sent on the next grant',
+    () async {
+      final sink = RecordingAnalyticsSink();
+      final analytics = service([sink]);
+      await _flush();
+
+      analytics.setUserId('u1');
+      await analytics.setConsent(value: false);
+      analytics.setUserId(null);
+      await analytics.setConsent(value: true);
+      await _flush();
+
+      expect(sink.calls, [
+        'user u1',
+        'collection false',
+        'collection true',
+        'user null',
+      ]);
+    },
+  );
+
   test('screen views pass the pattern; empty patterns are ignored', () async {
     final sink = RecordingAnalyticsSink();
     service([sink])
