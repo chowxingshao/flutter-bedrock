@@ -58,16 +58,18 @@ abstract final class AnalyticsScrubber {
   static ScrubResult scrub(AnalyticsEvent event) {
     final name = event.name;
     if (!isValidName(name)) {
-      return ScrubResult.rejected('invalid event name "$name"');
+      return ScrubResult.rejected('invalid event name "${_safe(name)}"');
     }
     if (event.params.length > maxParams) {
       return ScrubResult.rejected(
-        '$name has ${event.params.length} params; at most $maxParams',
+        '${_safe(name)} has ${event.params.length} params; at most $maxParams',
       );
     }
     for (final MapEntry(:key, :value) in event.params.entries) {
       if (!isValidName(key)) {
-        return ScrubResult.rejected('$name has an invalid param name "$key"');
+        return ScrubResult.rejected(
+          '$name has an invalid param name "${_safe(key)}"',
+        );
       }
       if (value is! String && value is! num && value is! bool) {
         return ScrubResult.rejected(
@@ -100,6 +102,15 @@ abstract final class AnalyticsScrubber {
       List.unmodifiable(changed),
     );
   }
+
+  static final RegExp _unsafe = RegExp('[^a-z0-9_]');
+
+  /// A name safe to log: cut to 40 characters, odd characters shown as `?`.
+  static String _safe(String text) =>
+      (text.length > 40 ? text.substring(0, 40) : text).replaceAll(
+        _unsafe,
+        '?',
+      );
 
   static bool _isPersonalKey(String key) {
     final normalised = key.replaceAll('_', '');

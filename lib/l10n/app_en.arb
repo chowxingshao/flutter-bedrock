@@ -203,7 +203,7 @@
   "@settingsShareUsage": {
     "description": "Settings switch for analytics consent. Shown only when analytics is enabled."
   },
-  "settingsShareUsageHint": "Anonymous usage statistics help improve the app.",
+  "settingsShareUsageHint": "Usage statistics (never your name or email) help improve the app.",
   "@settingsShareUsageHint": {
     "description": "Explanation under the Share usage data switch."
   },

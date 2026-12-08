@@ -30,7 +30,12 @@ void main() {
     test('a bad event name rejects the event', () {
       final result = AnalyticsScrubber.scrub(const AnalyticsEvent('Bad'));
       expect(result.event, isNull);
-      expect(result.rejected, contains('Bad'));
+      expect(result.rejected, contains('?ad'));
+    });
+
+    test('an over-long name is cut to 40 characters in the message', () {
+      final result = AnalyticsScrubber.scrub(AnalyticsEvent('A' * 60));
+      expect(result.rejected, contains('"${'?' * 40}"'));
     });
 
     test('a bad param key rejects the event', () {
@@ -38,7 +43,7 @@ void main() {
         const AnalyticsEvent('ok', {'Bad-Key': 1}),
       );
       expect(result.event, isNull);
-      expect(result.rejected, contains('Bad-Key'));
+      expect(result.rejected, contains('?ad??ey'));
     });
 
     test('more than 25 params rejects the event', () {

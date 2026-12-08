@@ -472,7 +472,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsShareUsageHint =>
-      'Statistik penggunaan tanpa nama membantu menambah baik aplikasi.';
+      'Statistik penggunaan (tidak sekali-kali nama atau e-mel anda) membantu menambah baik aplikasi.';
 
   @override
   String get settingsRateApp => 'Nilai aplikasi ini';

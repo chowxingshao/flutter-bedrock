@@ -301,7 +301,9 @@ void main() {
     );
     expect(find.text('Share usage data'), findsOneWidget);
     expect(
-      find.text('Anonymous usage statistics help improve the app.'),
+      find.text(
+        'Usage statistics (never your name or email) help improve the app.',
+      ),
       findsOneWidget,
     );
     final toggle = _switchLabelled('Share usage data');

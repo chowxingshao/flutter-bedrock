@@ -47,7 +47,7 @@ What it cannot catch: personal data under an innocent key (`{'label': 'Aisyah bi
 
 ### Consent and the user id
 
-Settings shows "Share usage data" while analytics is on. Before the user chooses, `ANALYTICS_CONSENT_DEFAULT` decides (default `false`: users opt in). While consent is off, nothing reaches a sink, and each sink gets `setCollectionEnabled(enabled: false)`.
+Settings shows "Share usage data" while analytics is on. Before the user chooses, `ANALYTICS_CONSENT_DEFAULT` decides (default `false`: users opt in). Each sink is told the starting consent once at startup with `setCollectionEnabled`, and again on every change. While consent is off, nothing reaches a sink. `.env.dev` sets `ANALYTICS_CONSENT_DEFAULT=true` so the demo logs events without an opt-in.
 
 With auth on, `AnalyticsUserBinding` sets the opaque `CurrentUser.id` on sign-in and clears it on sign-out. It never sends the email or display name, and it sends nothing while consent is off. When consent is granted, `SinkAnalyticsService.setConsent` re-sends the current user id (null included) to every sink, so a sign-out that happened while consent was off is not lost.
 
@@ -84,11 +84,15 @@ Future<List<AnalyticsSink>> buildAnalyticsSinks(Env env) async {
 }
 ```
 
+Set Firebase's native collection default to off, so nothing is collected before the sink applies the user's consent: on Android add `<meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />` to AndroidManifest.xml, and on iOS set `FIREBASE_ANALYTICS_COLLECTION_ENABLED` to `NO` in Info.plist. Also turn off Firebase's automatic screen reporting (`google_analytics_automatic_screen_reporting_enabled` = `false` on Android, `FirebaseAutomaticScreenReportingEnabled` = `NO` on iOS), because `ScreenViewTracker` already reports route patterns.
+
 In dev and staging a `DebugAnalyticsSink` also writes each event to the app log, so you can see what would be sent.
 
 ## Remote config
 
 ### Reading a value
+
+Key names must be unique across the app: the value provider is keyed by name.
 
 Declare keys in the feature that owns them, with a local default:
 
@@ -156,6 +160,8 @@ RemoteConfigSource? buildRemoteConfigSource(Env env, BaseApi api) =>
         ? MockRemoteConfigSource(api)
         : FirebaseRemoteConfigSource(FirebaseRemoteConfig.instance);
 ```
+
+`_typed` turns numeric strings into numbers, so a `ConfigKey<String>` whose value looks like a number should be read through `asString()` per key instead.
 
 ### App gates from remote config
 

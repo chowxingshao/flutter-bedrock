@@ -457,7 +457,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsShareUsage => '共享使用数据';
 
   @override
-  String get settingsShareUsageHint => '匿名使用统计有助于改进应用。';
+  String get settingsShareUsageHint => '使用统计(绝不包含您的姓名或电子邮件)有助于改进应用。';
 
   @override
   String get settingsRateApp => '为此应用评分';

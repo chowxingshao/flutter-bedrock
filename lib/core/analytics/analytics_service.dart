@@ -66,9 +66,7 @@ class SinkAnalyticsService implements AnalyticsService {
        _store = store,
        _logger = logger,
        _consented = store.getBool(PrefKeys.analyticsConsent) ?? consentDefault {
-    if (!_consented) {
-      _each((sink) => sink.setCollectionEnabled(enabled: false));
-    }
+    _each((sink) => sink.setCollectionEnabled(enabled: _consented));
   }
 
   final List<AnalyticsSink> _sinks;
@@ -117,15 +115,23 @@ class SinkAnalyticsService implements AnalyticsService {
 
   @override
   Future<void> setConsent({required bool value}) async {
-    await _store.setBool(PrefKeys.analyticsConsent, value: value);
-    if (value == _consented) return;
-    _consented = value;
-    _each((sink) => sink.setCollectionEnabled(enabled: value));
-    // Re-sync identity on a grant, including a sign-out that happened while
-    // consent was off (the null was not forwarded then).
-    if (value) {
-      final id = _userId;
-      _each((sink) => sink.setUserId(id));
+    if (value != _consented) {
+      _consented = value;
+      _each((sink) => sink.setCollectionEnabled(enabled: value));
+      // Re-sync identity on a grant, including a sign-out that happened while
+      // consent was off (the null was not forwarded then).
+      if (value) {
+        final id = _userId;
+        _each((sink) => sink.setUserId(id));
+      }
+    }
+    try {
+      await _store.setBool(PrefKeys.analyticsConsent, value: value);
+    } on Object catch (error) {
+      _logger.warning(
+        'Could not store analytics consent',
+        context: {'error': error.runtimeType},
+      );
     }
   }
 

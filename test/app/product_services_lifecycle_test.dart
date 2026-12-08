@@ -18,10 +18,13 @@ import '../support/fakes.dart';
 import '../support/pump_router.dart';
 
 class _RecordingRemoteConfig implements RemoteConfig {
+  _RecordingRemoteConfig({this.enabled = true});
+
   final calls = <String>[];
+  final bool enabled;
 
   @override
-  bool get isEnabled => true;
+  bool get isEnabled => enabled;
 
   @override
   T value<T extends Object>(ConfigKey<T> key) => key.defaultValue;
@@ -37,6 +40,11 @@ class _RecordingRemoteConfig implements RemoteConfig {
 
   @override
   Future<void> refresh({bool force = false}) async => calls.add('refresh');
+}
+
+class _OffAnalytics extends RecordingAnalyticsService {
+  @override
+  bool get isEnabled => false;
 }
 
 class _MemoryStorage extends SecureStorage {
@@ -129,5 +137,23 @@ void main() {
     ].forEach(tester.binding.handleAppLifecycleStateChanged);
     await tester.pump();
     expect(config.calls, ['start', 'resume']);
+  });
+
+  testWidgets('everything off: App starts and reports nothing', (tester) async {
+    final analytics = _OffAnalytics();
+    final config = _RecordingRemoteConfig(enabled: false);
+    final router = await pumpRouter(
+      tester,
+      null,
+      overrides: [
+        analyticsProvider.overrideWithValue(analytics),
+        remoteConfigProvider.overrideWithValue(config),
+      ],
+    );
+    router.go('/settings');
+    await tester.pumpAndSettle();
+    expect(config.calls, isEmpty);
+    expect(analytics.screens, isEmpty);
+    expect(analytics.userIds, isEmpty);
   });
 }

@@ -95,17 +95,25 @@ Future<void> registerProductServices({
   }
 
   if (capabilities.inAppReview) {
-    getIt.registerSingleton<ReviewPrompter>(
-      PolicyReviewPrompter(
-        policy: ReviewPolicy(
-          minDaysInstalled: env.reviewMinDays,
-          minSignificantEvents: env.reviewMinEvents,
-          cooldownDays: env.reviewCooldownDays,
+    try {
+      getIt.registerSingleton<ReviewPrompter>(
+        PolicyReviewPrompter(
+          policy: ReviewPolicy(
+            minDaysInstalled: env.reviewMinDays,
+            minSignificantEvents: env.reviewMinEvents,
+            cooldownDays: env.reviewCooldownDays,
+          ),
+          platform: reviewPlatform,
+          store: store,
+          logger: logger,
         ),
-        platform: reviewPlatform,
-        store: store,
-        logger: logger,
-      ),
-    );
+      );
+    } on Object catch (error, stack) {
+      logger.handle(
+        error,
+        stack,
+        message: 'In-app review setup failed; continuing without it',
+      );
+    }
   }
 }

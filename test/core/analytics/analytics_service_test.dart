@@ -8,6 +8,16 @@ import '../../support/analytics_fakes.dart';
 
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
+class _ThrowingStore extends KeyValueStore {
+  // The base field is private, so a super parameter cannot be named.
+  // ignore: use_super_parameters
+  _ThrowingStore(SharedPreferences prefs) : super(prefs);
+
+  @override
+  Future<void> setBool(String key, {required bool value}) =>
+      throw StateError('disk full');
+}
+
 void main() {
   late KeyValueStore store;
 
@@ -45,7 +55,10 @@ void main() {
       const AnalyticsEvent('item_created', {'status': 'active', 'email': 'x'}),
     );
     await _flush();
-    expect(a.calls, ['event item_created {status: active}']);
+    expect(a.calls, [
+      'collection true',
+      'event item_created {status: active}',
+    ]);
     expect(b.calls, a.calls);
   });
 
@@ -59,7 +72,7 @@ void main() {
       consentDefault: true,
     ).log(const AnalyticsEvent('Bad Name'));
     await _flush();
-    expect(sink.calls, isEmpty);
+    expect(sink.calls, ['collection true']);
     expect(logText(logger), contains('Analytics event dropped'));
   });
 
@@ -90,6 +103,13 @@ void main() {
     expect(sink.calls, ['collection false']);
   });
 
+  test('consent default true tells sinks exactly once at startup', () async {
+    final sink = RecordingAnalyticsSink();
+    service([sink]);
+    await _flush();
+    expect(sink.calls, ['collection true']);
+  });
+
   test('stored consent wins over the env default', () async {
     await store.setBool(PrefKeys.analyticsConsent, value: false);
     expect(service([RecordingAnalyticsSink()]).consented, isFalse);
@@ -98,6 +118,8 @@ void main() {
   test('setConsent persists and tells sinks only on a change', () async {
     final sink = RecordingAnalyticsSink();
     final analytics = service([sink]);
+    await _flush();
+    sink.calls.clear();
     await analytics.setConsent(value: true);
     await _flush();
     expect(sink.calls, isEmpty);
@@ -136,6 +158,7 @@ void main() {
       final sink = RecordingAnalyticsSink();
       final analytics = service([sink]);
       await _flush();
+      sink.calls.clear();
 
       analytics.setUserId('u1');
       await analytics.setConsent(value: false);
@@ -152,13 +175,31 @@ void main() {
     },
   );
 
+  test('a failing store write still flips consent and tells sinks', () async {
+    final sink = RecordingAnalyticsSink();
+    final logger = quietLogger();
+    final analytics = SinkAnalyticsService(
+      sinks: [sink],
+      store: _ThrowingStore(await SharedPreferences.getInstance()),
+      logger: logger,
+      consentDefault: true,
+    );
+    await _flush();
+    sink.calls.clear();
+    await analytics.setConsent(value: false);
+    await _flush();
+    expect(analytics.consented, isFalse);
+    expect(sink.calls, ['collection false']);
+    expect(logText(logger), contains('Could not store analytics consent'));
+  });
+
   test('screen views pass the pattern; empty patterns are ignored', () async {
     final sink = RecordingAnalyticsSink();
     service([sink])
       ..screenView('/items/:id')
       ..screenView('');
     await _flush();
-    expect(sink.calls, ['screen /items/:id']);
+    expect(sink.calls, ['collection true', 'screen /items/:id']);
   });
 
   test('a throwing sink is logged once and does not stop others', () async {
@@ -174,8 +215,8 @@ void main() {
       ..log(const AnalyticsEvent('a'))
       ..log(const AnalyticsEvent('b'));
     await _flush();
-    expect(bad.calls, 2);
-    expect(good.calls, ['event a {}', 'event b {}']);
+    expect(bad.calls, 3);
+    expect(good.calls, ['collection true', 'event a {}', 'event b {}']);
     expect(
       RegExp('Analytics sink').allMatches(logText(logger)),
       hasLength(1),

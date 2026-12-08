@@ -93,7 +93,7 @@ void main() {
       );
       getIt<AnalyticsService>().log(const AnalyticsEvent('demo_event'));
       await Future<void>.delayed(Duration.zero);
-      expect(sink.calls, ['event demo_event {}']);
+      expect(sink.calls, ['collection true', 'event demo_event {}']);
       expect(logText(logger), contains('analytics: demo_event'));
     },
   );

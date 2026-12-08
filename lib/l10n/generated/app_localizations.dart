@@ -901,7 +901,7 @@ abstract class AppLocalizations {
   /// Explanation under the Share usage data switch.
   ///
   /// In en, this message translates to:
-  /// **'Anonymous usage statistics help improve the app.'**
+  /// **'Usage statistics (never your name or email) help improve the app.'**
   String get settingsShareUsageHint;
 
   /// Settings row that opens the app's store listing so the user can leave a rating.

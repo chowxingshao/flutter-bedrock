@@ -182,7 +182,7 @@
   "settingsDevGateMaintenance": "Penyelenggaraan",
   "settingsDevUnreachable": "Dev: simulasi pelayan tidak dapat dicapai",
   "settingsShareUsage": "Kongsi data penggunaan",
-  "settingsShareUsageHint": "Statistik penggunaan tanpa nama membantu menambah baik aplikasi.",
+  "settingsShareUsageHint": "Statistik penggunaan (tidak sekali-kali nama atau e-mel anda) membantu menambah baik aplikasi.",
   "settingsRateApp": "Nilai aplikasi ini",
   "settingsDevRemoteConfig": "Dev: konfigurasi jauh sembunyikan Item baharu"
 }

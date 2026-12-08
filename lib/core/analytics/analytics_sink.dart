@@ -13,6 +13,7 @@ abstract interface class AnalyticsSink {
   /// An opaque backend id, or `null` after sign-out. Never an email or name.
   Future<void> setUserId(String? id);
 
-  /// Mirrors the user's consent; also sent once at startup when it is off.
+  /// Mirrors the user's consent; sent once at startup with the starting
+  /// state, then on every change.
   Future<void> setCollectionEnabled({required bool enabled});
 }

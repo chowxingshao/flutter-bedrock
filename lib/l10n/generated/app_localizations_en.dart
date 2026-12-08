@@ -475,7 +475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShareUsageHint =>
-      'Anonymous usage statistics help improve the app.';
+      'Usage statistics (never your name or email) help improve the app.';
 
   @override
   String get settingsRateApp => 'Rate this app';
