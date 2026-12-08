@@ -6,6 +6,7 @@ import 'package:flutter_bedrock/l10n/generated/app_localizations.dart';
 import 'package:flutter_bedrock/shared/theme/app_theme.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/pump_router.dart';
@@ -63,6 +64,7 @@ Future<void> pumpScreenGolden(
   double textScale = 1,
   bool authEnabled = false,
   ItemRepository? items,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -74,6 +76,7 @@ Future<void> pumpScreenGolden(
     tester,
     location,
     items: items,
+    overrides: overrides,
     authEnabled: authEnabled,
     preferences: {
       ThemeModeController.preferenceKey: brightness == Brightness.dark

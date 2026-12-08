@@ -5,6 +5,8 @@ import 'package:flutter_bedrock/core/error/app_exception.dart';
 import 'package:flutter_bedrock/core/result/result.dart';
 import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/core/utils/typedefs.dart';
+import 'package:flutter_bedrock/features/app_gate/presentation/screens/force_update_screen.dart';
+import 'package:flutter_bedrock/features/app_gate/presentation/screens/maintenance_screen.dart';
 import 'package:flutter_bedrock/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/screens/item_detail_screen.dart';
@@ -12,8 +14,10 @@ import 'package:flutter_bedrock/features/items/presentation/screens/item_form_sc
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_empty_state.dart';
 import 'package:flutter_bedrock/shared/widgets/states/app_error_view.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/app_gate_fakes.dart';
 import '../golden_harness.dart';
 
 /// How one screen is captured. Locale and text-scale variants are light only.
@@ -39,6 +43,7 @@ class ScreenCase {
     required this.marker,
     this.authEnabled = false,
     this.items,
+    this.overrides,
     this.then,
   });
 
@@ -52,6 +57,9 @@ class ScreenCase {
 
   /// Replaces the Items repository; null keeps the mock backend's items.
   final ItemRepository Function()? items;
+
+  /// Extra provider overrides (for example app gate fakes).
+  final List<Override> Function()? overrides;
 
   /// Runs after the pump, before the capture (for example a submit).
   final Future<void> Function(WidgetTester tester)? then;
@@ -71,6 +79,7 @@ Future<void> pumpCase(
     textScale: variant.textScale,
     authEnabled: screen.authEnabled,
     items: screen.items?.call(),
+    overrides: screen.overrides?.call() ?? const [],
   );
   await screen.then?.call(tester);
 }
@@ -159,5 +168,23 @@ final screenCases = <ScreenCase>[
     name: 'settings',
     location: Routes.settings,
     marker: () => find.byType(SettingsScreen),
+  ),
+  ScreenCase(
+    name: 'gate_force_update',
+    location: Routes.home,
+    overrides: () => gateOverrides(
+      repository: FakePolicyRepository(
+        Success(policy(min: '2.0.0', store: 'https://example.com/store')),
+      ),
+    ),
+    marker: () => find.byType(ForceUpdateScreen),
+  ),
+  ScreenCase(
+    name: 'gate_maintenance',
+    location: Routes.home,
+    overrides: () => gateOverrides(
+      repository: FakePolicyRepository(Success(policy(maintenance: true))),
+    ),
+    marker: () => find.byType(MaintenanceScreen),
   ),
 ];

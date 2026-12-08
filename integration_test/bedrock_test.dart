@@ -45,6 +45,9 @@ void main() {
     );
     getIt.registerSingleton(backend);
     final store = getIt<KeyValueStore>();
+    // Start every flow from a clean gate: no stored policy or dismissal.
+    await store.remove(PrefKeys.appGatePolicy);
+    await store.remove(PrefKeys.appGateDismissed);
     await composeDatabase(
       enabled: env.capabilities.database,
       authEnabled: auth,
@@ -102,6 +105,20 @@ void main() {
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
     await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  /// Pumps until [finder] matches (or [gone]: stops matching); the gate check
+  /// is a real async request that pumpAndSettle alone does not wait for.
+  Future<void> settleOn(
+    WidgetTester tester,
+    Finder finder, {
+    bool gone = false,
+  }) async {
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (finder.evaluate().isEmpty == gone) break;
+    }
     await tester.pumpAndSettle();
   }
 
@@ -268,5 +285,41 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.textContaining('Showing saved data from'), findsOneWidget);
+  });
+
+  testWidgets('app gates: maintenance covers the app; Later dismisses', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tap(tester, find.text('Settings'));
+    final simulator = find.byWidgetPredicate(
+      (widget) => widget is AppDropdownField<GateScenario>,
+    );
+    await tap(tester, simulator);
+    await tap(tester, find.text('Maintenance').last);
+    await settleOn(tester, find.text('Under maintenance'));
+    expect(find.text('Under maintenance'), findsOneWidget);
+
+    await tap(tester, find.text('Dev: reset demo'));
+    await settleOn(tester, find.text('Under maintenance'), gone: true);
+    expect(find.text('Under maintenance'), findsNothing);
+    expect(find.text('Dev: simulate app gate'), findsWidgets);
+
+    await tap(tester, simulator);
+    await tap(tester, find.text('Update available').last);
+    await settleOn(tester, find.text('Later'));
+    expect(
+      find.text(
+        'A newer version is ready with the latest fixes and improvements.',
+      ),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Later'));
+    expect(
+      find.text(
+        'A newer version is ready with the latest fixes and improvements.',
+      ),
+      findsNothing,
+    );
   });
 }
