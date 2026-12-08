@@ -7,7 +7,7 @@ This is the continuity document. It replaces [the React gap roadmap](2026-12-01-
 ## How to resume
 
 1. Read this file, then `CLAUDE.md` and the Status log.
-2. Pick the first sub-project not marked Done, in the run order under [Sub-projects](#sub-projects) (1, 2, 8, 3, 4, 5, 6, 7), not by number. Run the brainstorming skill for it only; do not mix sub-projects.
+2. Pick the first sub-project not marked Done, in the run order under [Sub-projects](#sub-projects) (1, 2, 8, 3, 4, 5, 6, 7, 9), not by number. Run the brainstorming skill for it only; do not mix sub-projects.
 3. Specs go to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, plans to `docs/superpowers/plans/`.
 4. Before finishing a sub-project, follow "Constraints every sub-project must respect" and fill in its Status log entry.
 
@@ -44,6 +44,7 @@ After the React gap work, the owner listed 15 features that most production Flut
 | 14 | Whole-screen goldens | Developer experience | Sub-project 2 |
 | 15 | Commit-message lint on CI, pre-push hook | Developer experience | Sub-project 2 |
 | 16 | Component stories and catalog generation | Developer experience | Sub-project 8. Added by the owner on 2026-12-07 after React Bedrock's `pnpm gen component` (Plop writes a component, a test and a starter `.stories.tsx`). |
+| 17 | Common motion library | Shared UI and developer experience | Sub-project 9. Added by the owner on 2026-12-08: more of the common motions real apps end up needing (shake, pulse, pop, flip, count-up and others), so features stop hand-rolling animations. Unlike the "Developer experience" group, shared widgets ship in production builds. |
 
 ### Out of scope
 
@@ -51,13 +52,14 @@ Heavy state-sync frameworks, GraphQL, and web or desktop support. The template i
 
 ## Sub-projects
 
-Order matters. **Run order: 1, 2, 8, 3, 4, 5, 6, 7.** Numbers are identifiers and do not change; follow the run order, not the numbers.
+Order matters. **Run order: 1, 2, 8, 3, 4, 5, 6, 7, 9.** Numbers are identifiers and do not change; follow the run order, not the numbers.
 
 - 1 comes first because it changes every build and run command, CI and the docs; anything built earlier would be rewritten.
 - 2 comes next so that integration tests and screen goldens guard everything after it.
 - 8 comes third (moved by the owner on 2026-12-07; it was last only because it was added later). After 2, because its open question of stories driving goldens should reuse the golden setup 2 settles for Linux CI, its guard joins the CI pipeline 2 reworks, and 2's flows and goldens catch regressions from the catalog rework. Before 3-7, because they add UI (force-update, maintenance and update-prompt screens, the version line, the privacy overlay, the debug drawer): any shared widget they add then gets a generated story and must pass the guard, instead of growing the catalog gap.
 - 3-6 are independent of each other but are ordered core before opt-in.
 - 7 comes after 1 and 5 because it surfaces what they add.
+- 9 (added 2026-12-08) is last only because it was added last. It is UI and developer experience and depends on none of the others; the owner may move it. Wherever it runs, any shared widget it adds must pass sub-project 8's story-coverage guard.
 
 ### 1. Native flavors (core)
 
@@ -190,6 +192,73 @@ Generating a shared component also gives the developer a starter "story" to fill
 
 **Done when (to be firmed up in the spec):** generating a component produces a registered story or catalog entry that compiles and passes its test; `verify_generators` covers it; any guard runs in CI and the tree passes it; `docs/generators.md` and `docs/component-catalog.md` explain the workflow.
 
+### 9. Common motion library (UI and developer experience)
+
+Runs last for now (see the run order above); it is independent and the owner may move it.
+
+The template already has a motion vocabulary and a few motion widgets. The owner wants more of the common motions real apps end up needing, so features stop hand-rolling animations. No decision has been made: everything below is a candidate for the brainstorm.
+
+**Findings (2026-12-08):**
+
+- **Engines.** `flutter_animate: ^4.5.2`, `motor: ^1.1.0` and `lottie: ^3.3.3` are dependencies (caret constraints in `pubspec.yaml`, not exact pins). `fake_async: 1.3.3` is a dev dependency, but only network and state tests use it today (`test/core/network/`, `test/core/state/paged_list_controller_test.dart`); no motion test does. `lib/bootstrap.dart` sets `Animate.defaultDuration = AppDuration.moderate` and `Animate.defaultCurve = AppCurve.enter`.
+- **Tokens.** There are four token files, not two:
+  - `lib/shared/theme/resources/app_duration.dart`: `micro` 100 ms, `fast` 150, `normal` 250, `moderate` 400, `slow` 600.
+  - `lib/shared/theme/resources/app_curve.dart`: `enter` (easeOutCubic, the house default), `exit` (easeInCubic), `swap` (easeInOut) and `overshoot` (easeOutBack). `overshoot` is used nowhere; its doc names a "moments heart burst" that does not exist in this repo.
+  - `lib/shared/theme/resources/app_scale.dart`: one token, `pushedBack` 0.94.
+  - `lib/shared/theme/app_motion.dart` (`AppMotion`): Motor presets `press` (`CupertinoMotion.snappy()`) and `count` (`CurvedMotion(moderate, enter)`); reveal timings `revealIn` (= `moderate`) and `stagger` (60 ms, a literal that is not on the `AppDuration` scale); and reduced-motion resolvers `resolve` (→ `NoMotion`), `duration` (→ zero), `fade` (→ `AppDuration.micro`, never zero), `offset` (→ `Offset.zero`) and `curve` (→ `AppCurve.enter`).
+- **Reduced motion.** `context.reduceMotion` (`lib/shared/extensions/context_x.dart:21`) reads `MediaQuery.disableAnimationsOf`. Its doc asks call sites to go through `AppMotion`'s resolvers instead of reading it directly; the widgets below mostly read it directly.
+- **Shared motion widgets and how each handles reduced motion:**
+  - `AppReveal` (`lib/shared/widgets/app_reveal/app_reveal.dart`): a one-shot fade plus a small rise on mount (`fadeIn` over `AppMotion.revealIn` with `AppCurve.enter`, `slideY` from 0.06), with an optional `delay`. **`AppReveal.list` is already a staggered list entrance**: it lays its children out in a `Column`, each lagging the previous by `interval` (default `AppMotion.stagger`). It is for finite content only; its doc warns against `ListView.builder` rows, which replay the effect when recycled. Reduced motion: returns the child, or the same `Column`, without animation.
+  - `AppPressable` (`lib/shared/widgets/app_pressable/app_pressable.dart`): a Motor spring press-scale (`AppMotion.press`) driven by the child's own `WidgetState.pressed` through a `WidgetStatesController`; `AppPressable.ink` builds the `InkWell` and the long-press haptic. Three intensities (0.98, 0.96, 0.92) are local constants, not tokens. Reduced motion: no scale at all. `AppButton`, `AppCard`, `AppIconButton`, `AppAvatar` and the date and time pickers use it.
+  - `AppContentTransition` (`lib/shared/widgets/feedback/app_content_transition.dart`): an `AnimatedSwitcher` tuned as a sequential fade-through (the incoming child holds for 37.5% of `AppDuration.slow`), typically skeleton → content. Size changes snap. Reduced motion: both fades shrink to `AppDuration.micro` through `AppMotion.fade`, and the hold interval is dropped. `AppAsyncView` (`lib/shared/widgets/lists/app_async_view.dart:107`) wraps every state in it, so the Items list, detail and form screens already use it indirectly.
+  - `AppDialogMotion` (`lib/shared/widgets/overlays/app_dialog_motion.dart`): not a widget but a const `AnimationStyle` (`moderate`/`enter` in, `fast`/`exit` out) passed to `showDialog`. `AppDialogLayout` (`lib/shared/widgets/overlays/app_dialog.dart:52-64`) adds a `ScaleTransition` from 0.94 on the route's animation. **Neither reads reduced motion**, and the 0.94 is a literal, although it equals `AppScale.pushedBack`.
+- **Other motion outside those files:**
+  - The shell tab fade (`lib/app/shell/shell_branch_container.dart`, a plain `AnimationController`) jumps under reduced motion.
+  - `AppScaffold`'s push-back (`_PushBack`, Motor `count`) is skipped under reduced motion; its scroll-to-top button (`_ScrollToTop`, `AnimatedScale` plus `AnimatedOpacity` over `AppDuration.normal`) does not check it.
+  - `LoadingOverlay` resolves `AppMotion.count` through `AppMotion.resolve`. `AppOfflineBanner` drops its `AnimatedSize` under reduced motion.
+  - Lottie is used only by `lib/app/screens/splash_screen.dart` (an optional intro outside the default navigation), which does not check reduced motion.
+- **Already covered by a recipe, not a widget:** a count-up number. `docs/motion.md` shows `SingleMotionBuilder` with `AppMotion.resolve(context, AppMotion.count)`, and says a sample animated-counter widget was removed on purpose. Expand/collapse has no shared widget; only `AppOfflineBanner` uses `AnimatedSize`. There is no `Hero` anywhere (the only `heroTag`s are on FABs), no shake, pulse, pop, flip or animated check.
+- **Docs.** A motion guide already exists: `docs/motion.md` (23 lines: engines, presets, `AppReveal`, `AppPressable`, `AppContentTransition` and the counter recipe). `docs/ui-conventions.md` links to it.
+- **Catalog and tests.** `lib/catalog/stories/motion/` holds stories for `AppReveal`, `AppPressable` and `AppContentTransition`. The "Motion engine" showcase (`lib/catalog/catalog_showcases.dart`, `lib/catalog/motion_example.dart`) demonstrates a spring-sized element and a replayable reveal. The catalog root already has a reduced-motion control (sub-project 8). Behavior tests exist for each widget under `test/shared/widgets/` (`app_reveal_test.dart`, `app_pressable_test.dart`, `app_content_transition_test.dart`, each with a `disableAnimations` case), plus `test/shared/theme/app_motion_test.dart` and `test/catalog/motion_example_test.dart`.
+- **Design-token guard.** `tool/check_design_tokens.dart` flags only a `Duration(...)` literal passed to a parameter named `duration`, `reverseDuration`, `transitionDuration` or `reverseTransitionDuration`, and checks it against the `AppDuration` scale. It does not look at curves (`Curves.*`), scales, offsets, `.animate(delay:/interval:)` or Motor motions.
+- **Feature screens.** Nothing under `lib/features` (Items, auth and the rest) builds motion directly: no `AppReveal`, `AnimatedSwitcher`, `AnimationController`, `Animated*` widget, `.animate()` or `SingleMotionBuilder`. Their only motion comes from inside shared widgets (`AppAsyncView`, `AppButton`, `AppCard` and the like). Only the catalog uses `AppReveal`.
+
+**Candidate motions (the brainstorm decides which become shared widgets, which stay documented patterns or catalog examples, and which are cut):**
+
+- Staggered list entrance. It exists as `AppReveal.list` for finite content; the open part is lazily built lists.
+- Shake, for example a wrong PIN or failed validation.
+- Pulse or attention, for example a badge or an unread dot.
+- Bounce or pop, for example favorite, like or add to cart.
+- Flip, for example a card flip.
+- Jump or hop.
+- Count-up number. A recipe exists in `docs/motion.md`; the open part is whether it becomes a widget.
+- Animated switch: a cross-fade or scale between two children, such as icon swaps. `AppContentTransition` is a fade-through tuned for skeleton → content and may or may not fit.
+- Expand and collapse (size).
+- Shared-element (`Hero`) transition between list and detail.
+- Success or error confirmation, for example an animated check (drawn, or Lottie).
+- Others the brainstorm finds common in production apps, each with a note on how often real apps use it: wobble, confetti, parallax, shimmer (`skeleton.dart` and `AppSkeletonizerScope` already cover loading shimmer), swipe-to-dismiss feedback, and pull-to-refresh motion.
+
+**Options to brainstorm (no decision made):**
+
+- **A. One shared widget per motion** (`AppShake`, `AppPulse`, ...), in the style of `AppReveal`.
+- **B. One effect family or extension over `flutter_animate`,** for example `AppMotionEffect` presets.
+- **C. Documented recipes and catalog examples only,** with no new shared API.
+- **D. A mix:** shared widgets for the most common motions, recipes for the rest.
+
+**Open design questions:**
+
+- **Tokens:** every motion takes its timing and curves from `AppMotion`, `AppDuration`, `AppCurve` and `AppScale`. Does the motion need new tokens (shake distance, pulse scale, press-scale intensities, `stagger` on the scale)? Should `tool/check_design_tokens.dart` also cover curves, scales or other parameters?
+- **Engine:** which engine each motion uses. `AppMotion`'s doc today gives response motion to Motor, one-shot reveals to `flutter_animate`, and route-bound transitions to native controllers.
+- **Triggering:** how a one-shot motion such as shake or pop is fired again on demand (a controller, a changing key or value, or a trigger counter).
+- **Reduced motion:** what each motion does when animations are disabled (nothing, an instant end state, or a non-motion cue). Should the gaps found above (`AppDialogMotion`/`AppDialogLayout`, `_ScrollToTop`, the splash Lottie) be closed here?
+- **Accessibility:** no flashing beyond safe limits (no more than three flashes a second); meaning is never carried by motion alone (a shake also shows the error text, a pulse also has a semantics label).
+- **Performance:** repaint boundaries, cost inside long and lazily built lists, and how tests drive motions (`pump` durations, `fake_async`, settling infinite pulses).
+- **Catalog:** a story per new widget is already required by `test/catalog/story_coverage_test.dart` (sub-project 8). Do recipe-only motions get a showcase like "Motion engine", or nothing?
+- **Worked example:** should an existing screen use a motion as the example, for example the Items list or detail (`Hero`, stagger) or the auth forms (shake on failed sign-in)?
+- **Overlap with existing widgets:** does `AppContentTransition` become one preset of a general animated switch, or stay separate?
+
+**Done when (to be firmed up in the spec):** the chosen motions exist as shared widgets or recipes; each uses the motion tokens, respects reduced motion, and has a behavior test and a catalog story or showcase; `docs/motion.md` (and `docs/ui-conventions.md` where it applies) says when to use which.
+
 ## Constraints every sub-project must respect
 
 From `CLAUDE.md` (re-read it before starting):
@@ -216,6 +285,7 @@ From `CLAUDE.md` (re-read it before starting):
 | 6 | Opt-in security | Not started | | | |
 | 7 | Debug drawer | Not started | | | |
 | 8 | Component stories and catalog generation | Done (PR #12 merged 2026-12-08; all eight PR checks green) | [spec](specs/2026-12-07-component-stories-design.md) | [plan](plans/2026-12-07-component-stories.md) | 2026-12-08 |
+| 9 | Common motion library | Not started | | | |
 
 ### Carry-forward notes
 
