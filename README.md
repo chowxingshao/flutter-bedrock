@@ -37,6 +37,7 @@ Follow [Starting a project](docs/starting-a-project.md) for GitHub template crea
 | API generation | Local OpenAPI spec, pinned/checksummed Dio generator, committed client |
 | Development | Safe app rename, wired feature/component generators, architecture and design-token checks |
 | Optional | Demo auth/permissions, push, biometrics, Drift and media integrations |
+| Security | Opt-in privacy screen (app switcher) and certificate pinning, both off by default; see [security](docs/security.md) |
 | Delivery | Android/iOS diagnostics, GitHub CI and opt-in signing/release configuration |
 
 ## Everyday commands

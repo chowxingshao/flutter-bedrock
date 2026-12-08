@@ -156,6 +156,10 @@ Wi-Fi without internet still reads as online; requests then fail with `NetworkEx
 
 `ErrorMapper` maps a 503 to `MaintenanceException`. `AppErrorView` shows it as localized maintenance text. Planned maintenance covers the whole app through the app gate ([app gates](app-gates.md)). A failed gate check logs a warning with the error type and status only.
 
+## Certificate pinning
+
+`CertificatePinningException` means a pinned host's certificate did not match. It is not retried, does not mark the app offline and keeps the session; `AppErrorView` shows localized "can't connect securely" text. See [security](security.md#certificate-pinning).
+
 ## Retries
 
 `RetryInterceptor` retries a request at most twice when it fails with a connection error, a timeout, or a 502/503/504 response. The wait is 400 ms × 2ⁿ (capped at 4 s) with jitter; a `Retry-After` header of 4 s or less is honoured and a longer one stops retrying. Requests are not retried while offline or after they are cancelled. If a retry itself fails, that failure is passed back once rather than mapped and logged again. A retry re-runs `AuthInterceptor`, which is replay-safe: flags in `RequestOptions.extra` keep a `skipAuth` request unauthenticated on retries and drop a token it attached if the session ended in the meantime.
