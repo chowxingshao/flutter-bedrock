@@ -50,7 +50,7 @@ Startup asks the platform once (`enablePrivacyScreen`, `lib/app/composition/secu
 
 `ENABLE_CERT_PINNING=true` checks pinned hosts before any request bytes are sent. Off by default in every flavor.
 
-**What is covered.** Every dart:io `HttpClient`: the main Dio, the reachability probe and `NetworkImage`. `PinningHttpOverrides` becomes `HttpOverrides.global` at startup; its connection factory opens the TLS socket, lets normal certificate validation run, then compares the SHA-256 hash of the leaf certificate's public key (SPKI) with the host's pins. Hosts not in `CERT_PINS` connect normally. **Not covered:** native SDKs (Firebase and other plugins do their own networking), WebViews, platform `URLSession`/`OkHttp` code, and plain `http://` URLs. Pinned connections are always direct (no HTTP proxy). While pinning is installed, HTTP proxies are ignored for all connections made through dart:io clients, not only pinned hosts, and a client's `badCertificateCallback` is not consulted.
+**What is covered.** Every dart:io `HttpClient`: the main Dio, the reachability probe and `NetworkImage`. `PinningHttpOverrides` becomes `HttpOverrides.global` at startup; its connection factory opens the TLS socket, lets normal certificate validation run, then compares the SHA-256 hash of the leaf certificate's public key (SPKI) with the host's pins. Hosts not in `CERT_PINS` connect normally. **Not covered:** native SDKs (Firebase and other plugins do their own networking), WebViews, platform `URLSession`/`OkHttp` code, and plain `http://` URLs. While pinning is installed, every dart:io connection is direct (HTTP proxies are ignored, not only for pinned hosts) and a client's `badCertificateCallback` is not consulted.
 
 **Configure.** In each `.env.<flavor>`:
 
