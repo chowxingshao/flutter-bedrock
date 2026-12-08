@@ -113,4 +113,62 @@ void main() {
       );
     }
   });
+
+  group('product services', () {
+    test('are off by default with documented tuning defaults', () {
+      final env = Env.fromMap(Flavor.dev, const {});
+      expect(env.capabilities.analytics, isFalse);
+      expect(env.capabilities.remoteConfig, isFalse);
+      expect(env.capabilities.inAppReview, isFalse);
+      expect(env.analyticsConsentDefault, isFalse);
+      expect(env.remoteConfigRefreshInterval, const Duration(minutes: 720));
+      expect(env.reviewMinDays, 3);
+      expect(env.reviewMinEvents, 3);
+      expect(env.reviewCooldownDays, 90);
+    });
+
+    test('flags and tuning keys are read', () {
+      final env = Env.fromMap(Flavor.dev, const {
+        'ENABLE_ANALYTICS': 'true',
+        'ENABLE_REMOTE_CONFIG': 'true',
+        'ENABLE_IN_APP_REVIEW': 'true',
+        'ANALYTICS_CONSENT_DEFAULT': 'true',
+        'REMOTE_CONFIG_REFRESH_MINUTES': '30',
+        'REVIEW_MIN_DAYS': '0',
+        'REVIEW_MIN_EVENTS': '1',
+        'REVIEW_COOLDOWN_DAYS': '7',
+      });
+      expect(env.capabilities.analytics, isTrue);
+      expect(env.capabilities.remoteConfig, isTrue);
+      expect(env.capabilities.inAppReview, isTrue);
+      expect(env.analyticsConsentDefault, isTrue);
+      expect(env.remoteConfigRefreshInterval, const Duration(minutes: 30));
+      expect(env.reviewMinDays, 0);
+      expect(env.reviewMinEvents, 1);
+      expect(env.reviewCooldownDays, 7);
+    });
+
+    for (final (key, value) in [
+      ('ENABLE_ANALYTICS', 'yes'),
+      ('ANALYTICS_CONSENT_DEFAULT', 'maybe'),
+      ('REMOTE_CONFIG_REFRESH_MINUTES', '0'),
+      ('REMOTE_CONFIG_REFRESH_MINUTES', 'soon'),
+      ('REVIEW_MIN_DAYS', '-1'),
+      ('REVIEW_MIN_EVENTS', '0'),
+      ('REVIEW_COOLDOWN_DAYS', '0'),
+      ('REVIEW_COOLDOWN_DAYS', '1.5'),
+    ]) {
+      test('$key=$value is rejected', () {
+        expect(
+          () => Env.fromMap(Flavor.dev, {key: value}),
+          throwsFormatException,
+        );
+      });
+    }
+
+    test('a blank tuning value means the default', () {
+      final env = Env.fromMap(Flavor.dev, const {'REVIEW_MIN_DAYS': ' '});
+      expect(env.reviewMinDays, 3);
+    });
+  });
 }

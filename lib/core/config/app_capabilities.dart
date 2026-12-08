@@ -9,6 +9,9 @@ class AppCapabilities {
     this.crashReporting = false,
     this.appGates = false,
     this.reachabilityCheck = false,
+    this.analytics = false,
+    this.remoteConfig = false,
+    this.inAppReview = false,
   });
   final bool auth;
   final bool push;
@@ -30,4 +33,16 @@ class AppCapabilities {
   /// `Env` turns it on unless `ENABLE_REACHABILITY_CHECK=false`; off, online
   /// means "a network interface is up".
   final bool reachabilityCheck;
+
+  /// `AnalyticsService` (lib/core/analytics, docs/product-services.md).
+  /// Off: no sink factory runs, no screen-view tracker or consent read.
+  final bool analytics;
+
+  /// `RemoteConfig` (lib/core/remote_config). Off: every key reads its
+  /// default; no cache read, no fetch.
+  final bool remoteConfig;
+
+  /// `ReviewPrompter` (lib/core/review). Off: no review plugin call, no
+  /// stored counts, and Settings hides "Rate this app".
+  final bool inAppReview;
 }

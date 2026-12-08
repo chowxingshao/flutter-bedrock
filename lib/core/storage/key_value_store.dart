@@ -22,6 +22,22 @@ abstract final class PrefKeys {
   /// Set while `composeDatabase` wipes user data; a leftover value means the
   /// wipe did not finish, and the next launch wipes before reading.
   static const databaseWipePending = 'flutter_bedrock.database_wipe_pending';
+
+  /// The user's analytics consent from Settings ("Share usage data").
+  static const analyticsConsent = 'flutter_bedrock.analytics_consent';
+
+  /// The last fetched remote-config values (JSON object) and when they were
+  /// fetched (ISO-8601 UTC).
+  static const remoteConfigValues = 'flutter_bedrock.remote_config_values';
+  static const remoteConfigFetchedAt =
+      'flutter_bedrock.remote_config_fetched_at';
+
+  /// In-app review policy state (docs/product-services.md): first launch
+  /// with review on, significant events since the last ask, last ask.
+  static const reviewFirstSeen = 'flutter_bedrock.review_first_seen';
+  static const reviewSignificantEvents =
+      'flutter_bedrock.review_significant_events';
+  static const reviewLastRequested = 'flutter_bedrock.review_last_requested';
 }
 
 /// Lightweight wrapper over [SharedPreferences] for small, non-sensitive
@@ -47,6 +63,10 @@ class KeyValueStore {
 
   Future<void> setBool(String key, {required bool value}) =>
       _prefs.setBool(key, value);
+
+  int? getInt(String key) => _prefs.getInt(key);
+
+  Future<void> setInt(String key, int value) => _prefs.setInt(key, value);
 
   Future<void> remove(String key) => _prefs.remove(key);
 
