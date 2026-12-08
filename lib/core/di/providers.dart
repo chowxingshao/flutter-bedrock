@@ -6,6 +6,7 @@ import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.d
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
 import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
+import 'package:flutter_bedrock/core/remote_config/remote_config.dart';
 import 'package:flutter_bedrock/core/security/biometric_service.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
@@ -88,4 +89,12 @@ final secureStorageProvider = Provider<SecureStorage>(
 /// (tests, catalog).
 final appInfoProvider = Provider<AppInfo>(
   (ref) => getIt.isRegistered<AppInfo>() ? getIt<AppInfo>() : AppInfo.unknown,
+);
+
+/// Remote config when `ENABLE_REMOTE_CONFIG` is on (registered by
+/// `registerProductServices`); otherwise every key reads its default.
+final remoteConfigProvider = Provider<RemoteConfig>(
+  (ref) => getIt.isRegistered<RemoteConfig>()
+      ? getIt<RemoteConfig>()
+      : const DefaultsRemoteConfig(),
 );
