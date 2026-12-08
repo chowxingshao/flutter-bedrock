@@ -11,10 +11,12 @@ import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/crash_reporting.dart';
 import 'package:flutter_bedrock/app/composition/database_composition.dart';
 import 'package:flutter_bedrock/app/composition/product_services.dart';
+import 'package:flutter_bedrock/app/composition/security_composition.dart';
 import 'package:flutter_bedrock/app/observers/app_provider_observer.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
 import 'package:flutter_bedrock/core/notifications/push_notification_service.dart';
@@ -34,6 +36,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Responsibilities, in order:
 /// 1. Run everything inside a guarded zone so *no* async error goes unlogged.
 /// 2. Load the flavor's `.env`, then build the DI graph.
+/// 2a. Install certificate pinning first when ENABLE_CERT_PINNING is on
+///    (docs/security.md).
 /// 3. Register crash-report transports (only when ENABLE_CRASH_REPORTING is
 ///    on). This happens *before* the global handlers below are installed, so
 ///    any handlers an SDK installs during its setup are replaced and every
@@ -43,6 +47,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///    then `installErrorWidgetBuilder` for a calm build-error view.
 /// 5. Compose the database (when enabled) and auth (register the session
 ///    refresher), then restore any persisted session before the first frame.
+/// 5b. Ask the platform for the privacy screen when ENABLE_PRIVACY_SCREEN is on.
 /// 6. Run the app with the Riverpod observers attached.
 Future<void> bootstrap(Flavor flavor) async {
   await runZonedGuarded(
@@ -60,6 +65,22 @@ Future<void> bootstrap(Flavor flavor) async {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
       final env = await Env.load(flavor);
+      // Certificate pinning (docs/security.md): before any HTTP client is
+      // built, so Dio, the reachability probe and NetworkImage are pinned.
+      final pinning = installCertificatePinning(
+        env,
+        onMismatch: (mismatch) {
+          if (!getIt.isRegistered<AppLogger>()) return;
+          getIt<AppLogger>().error(
+            'Certificate pin mismatch',
+            error: mismatch,
+            context: {
+              'host': mismatch.host,
+              'receivedPin': mismatch.receivedPin,
+            },
+          );
+        },
+      );
       if (env.capabilities.push) {
         await Firebase.initializeApp();
         FirebaseMessaging.onBackgroundMessage(
@@ -77,6 +98,12 @@ Future<void> bootstrap(Flavor flavor) async {
       if (mockAdapter != null) getIt.registerSingleton(mockAdapter);
 
       final logger = getIt<AppLogger>();
+      if (pinning == PinningStatus.expired) {
+        logger.warning(
+          'CERT_PINS_EXPIRE has passed: certificate pinning is not enforced',
+          context: {'expiresOn': env.certPins?.expiresOn?.toIso8601String()},
+        );
+      }
       // Crash-reporting transports. The factory runs only when
       // ENABLE_CRASH_REPORTING is on, so a disabled SDK never initialises.
       await registerCrashTransports(logger, env);
@@ -125,9 +152,13 @@ Future<void> bootstrap(Flavor flavor) async {
         bridge: getIt<SessionRefreshBridge>(),
       );
 
+      // Privacy screen (docs/security.md): asks the platform once; off means
+      // no channel call.
+      final privacyMode = await enablePrivacyScreen(env, logger: logger);
       runApp(
         ProviderScope(
           overrides: [
+            privacyScreenModeProvider.overrideWithValue(privacyMode),
             if (auth != null) authRepositoryProvider.overrideWithValue(auth),
           ],
           observers: [

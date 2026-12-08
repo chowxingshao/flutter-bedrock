@@ -3,13 +3,16 @@ import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/database_composition.dart';
 import 'package:flutter_bedrock/app/composition/product_services.dart';
+import 'package:flutter_bedrock/app/composition/security_composition.dart';
 import 'package:flutter_bedrock/app/database/app_database.dart';
 import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
+import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
+import 'package:flutter_bedrock/core/security/privacy_screen/privacy_screen.dart';
 import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/core/storage/freshness.dart';
@@ -68,6 +71,11 @@ void main() {
       store: store,
       api: getIt<BaseApi>(),
     );
+    // Same path as bootstrap. Pinning stays off in .env.dev (mock transport).
+    final privacyMode = await enablePrivacyScreen(
+      env,
+      logger: getIt<AppLogger>(),
+    );
     await composeDatabase(
       enabled: env.capabilities.database,
       authEnabled: auth,
@@ -111,6 +119,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          privacyScreenModeProvider.overrideWithValue(privacyMode),
           ...overrides,
           if (repository != null)
             authRepositoryProvider.overrideWithValue(repository),
@@ -151,6 +160,14 @@ void main() {
 
   testWidgets('mobile CRUD validation appearance and locale', (tester) async {
     await launch(tester);
+    // .env.dev turns the privacy screen on; the CI emulator (API 35) and any
+    // Android 13+ device use the native Recents protection.
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.byType(App)),
+      ).read(privacyScreenModeProvider),
+      PrivacyScreenMode.native,
+    );
     expect(find.text('Desk lamp'), findsOneWidget);
     await tap(tester, find.text('New item'));
     await tap(tester, find.text('Save'));
