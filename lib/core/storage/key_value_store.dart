@@ -7,6 +7,13 @@ abstract final class PrefKeys {
   static const appFont = 'flutter_bedrock.app_font';
   static const onboardingComplete = 'flutter_bedrock.onboarding_complete';
 
+  /// The last version policy the app gate fetched (JSON), applied at the next
+  /// cold start and whenever a check fails (docs/app-gates.md).
+  static const appGatePolicy = 'flutter_bedrock.app_gate_policy';
+
+  /// The recommended version whose update prompt the user dismissed.
+  static const appGateDismissed = 'flutter_bedrock.app_gate_dismissed';
+
   /// The resolved API base URL, mirrored here at startup so the FCM background
   /// isolate — which has no loaded `Env` — can build requests when running a
   /// notification action from the tray. See `notification_action_executor.dart`.

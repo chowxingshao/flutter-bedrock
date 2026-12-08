@@ -771,6 +771,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dev: expire whole session'**
   String get settingsDevExpireSession;
+
+  /// No description provided for @appGateUpdateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get appGateUpdateRequiredTitle;
+
+  /// No description provided for @appGateUpdateRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Update to keep using the app.'**
+  String get appGateUpdateRequiredMessage;
+
+  /// No description provided for @appGateUpdateRequiredNoStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Update from your app store to keep using the app.'**
+  String get appGateUpdateRequiredNoStore;
+
+  /// No description provided for @appGateUpdateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get appGateUpdateAvailableTitle;
+
+  /// No description provided for @appGateUpdateAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version is ready with the latest fixes and improvements.'**
+  String get appGateUpdateAvailableMessage;
+
+  /// No description provided for @appGateUpdateAvailableNoStore.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version is ready. Update from your app store.'**
+  String get appGateUpdateAvailableNoStore;
+
+  /// No description provided for @appGateUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appGateUpdate;
+
+  /// No description provided for @appGateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get appGateLater;
+
+  /// No description provided for @appGateMaintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Under maintenance'**
+  String get appGateMaintenanceTitle;
+
+  /// No description provided for @appGateMaintenanceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re doing some work. Please try again shortly.'**
+  String get appGateMaintenanceMessage;
+
+  /// No description provided for @appGateResetDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev: reset demo'**
+  String get appGateResetDemo;
+
+  /// No description provided for @errorMaintenanceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is updating. Please try again in a moment.'**
+  String get errorMaintenanceMessage;
+
+  /// The installed app version and build number in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String settingsVersion(String version, String build);
+
+  /// No description provided for @settingsVersionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Version unavailable'**
+  String get settingsVersionUnknown;
+
+  /// No description provided for @settingsDevGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev: simulate app gate'**
+  String get settingsDevGate;
+
+  /// No description provided for @settingsDevGateNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settingsDevGateNormal;
+
+  /// No description provided for @settingsDevGateUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get settingsDevGateUpdateAvailable;
+
+  /// No description provided for @settingsDevGateForceUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Force update'**
+  String get settingsDevGateForceUpdate;
+
+  /// No description provided for @settingsDevGateMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get settingsDevGateMaintenance;
 }
 
 class _AppLocalizationsDelegate

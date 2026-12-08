@@ -73,4 +73,23 @@ void main() {
       404,
     );
   });
+
+  test('serves the version policy for the chosen gate scenario', () async {
+    final backend = MockBackend();
+    var response = await backend.handle(
+      method: 'GET',
+      path: '/app/version-policy',
+    );
+    expect(response.statusCode, 200);
+    expect(response.body, {
+      'minimumVersion': '0.0.0',
+      'recommendedVersion': '0.0.0',
+      'maintenance': false,
+    });
+    backend.gateScenario = GateScenario.maintenance;
+    response = await backend.handle(method: 'GET', path: '/app/version-policy');
+    expect((response.body! as Map)['maintenance'], isTrue);
+    backend.reset();
+    expect(backend.gateScenario, GateScenario.normal);
+  });
 }

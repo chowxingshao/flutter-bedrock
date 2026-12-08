@@ -80,8 +80,8 @@ final class ConflictException extends AppException {
 
 /// HTTP 503 — the backend is temporarily unavailable, typically during a
 /// deploy/maintenance window. Distinct from [ServerException]: it's expected
-/// and transient. The template does not ship a maintenance screen for this —
-/// wire one up if your backend has a maintenance window.
+/// and transient. `AppErrorView` shows it as localized maintenance text; planned
+/// maintenance covers the whole app through the app gate (docs/app-gates.md).
 final class MaintenanceException extends AppException {
   const MaintenanceException(
     super.message, {

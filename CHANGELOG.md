@@ -3,6 +3,14 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-08 10:38 — App gates
+
+- Added: force-update and update-available gates driven by `GET /app/version-policy` (`lib/features/app_gate`, docs/app-gates.md), with the last known policy applied offline; on by default, `ENABLE_APP_GATES=false` turns it off.
+- Added: planned maintenance covers the app with a maintenance screen and Retry; a mid-session 503 shows localized maintenance text in `AppErrorView`.
+- Added: Settings shows the app version and build number (`package_info_plus` 10.2.2); in mock mode, "Dev: simulate app gate" switches the demo backend's policy.
+- Added: `STORE_URL_ANDROID` / `STORE_URL_IOS` fallback store links.
+- Fixed: `AppStateView` (behind `AppEmptyState` and `AppErrorView`) scrolls when its slot is too short instead of overflowing.
+
 ## 2026-12-07 23:29 — Component stories
 
 - Added: every shared widget has a catalog story, a list of named states (`lib/catalog/stories/`), shown on the phone as family → story → states. The hand-written `lib/catalog/catalog_examples.dart` is replaced by 58 stories; the motion and API demos stay as showcases.

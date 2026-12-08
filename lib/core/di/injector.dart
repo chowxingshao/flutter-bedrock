@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/core/config/app_info.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
@@ -38,6 +39,11 @@ Future<void> configureDependencies(
   // Async-initialised singletons.
   final keyValueStore = await KeyValueStore.create();
   getIt.registerSingleton<KeyValueStore>(keyValueStore);
+  final appInfo = await AppInfo.load();
+  if (!appInfo.isKnown) {
+    getIt<AppLogger>().warning('App version unavailable; app gates open');
+  }
+  getIt.registerSingleton<AppInfo>(appInfo);
 
   final sessionManager = SessionManager(getIt<SecureStorage>());
   getIt.registerSingleton<SessionManager>(sessionManager);

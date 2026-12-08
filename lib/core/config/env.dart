@@ -14,6 +14,8 @@ class Env {
     required this.enableLogging,
     required this.apiMode,
     required this.capabilities,
+    this.storeUrlAndroid,
+    this.storeUrlIos,
   });
 
   factory Env.fromMap(Flavor flavor, Map<String, String> values) {
@@ -37,6 +39,20 @@ class Env {
       return value;
     }
 
+    Uri? storeUrl(String key) {
+      final raw = values[key]?.trim();
+      if (raw == null || raw.isEmpty) return null;
+      final uri = Uri.tryParse(raw);
+      if (uri == null ||
+          !uri.hasAuthority ||
+          !const {'https', 'market', 'itms-apps'}.contains(uri.scheme)) {
+        throw FormatException(
+          '$key must be an https:, market: or itms-apps: URL',
+        );
+      }
+      return uri;
+    }
+
     final mode = switch (values['API_MODE'] ??
         (flavor.isProd ? 'remote' : 'mock')) {
       'mock' => ApiMode.mock,
@@ -52,6 +68,8 @@ class Env {
       receiveTimeout: Duration(milliseconds: timeout('RECEIVE_TIMEOUT_MS')),
       enableLogging: flag('ENABLE_LOGGING', fallback: !flavor.isProd),
       apiMode: mode,
+      storeUrlAndroid: storeUrl('STORE_URL_ANDROID'),
+      storeUrlIos: storeUrl('STORE_URL_IOS'),
       capabilities: AppCapabilities(
         auth: flag('ENABLE_AUTH', fallback: false),
         push: flag('ENABLE_PUSH', fallback: false),
@@ -59,6 +77,7 @@ class Env {
         database: flag('ENABLE_DATABASE', fallback: false),
         media: flag('ENABLE_MEDIA', fallback: false),
         crashReporting: flag('ENABLE_CRASH_REPORTING', fallback: false),
+        appGates: flag('ENABLE_APP_GATES', fallback: true),
       ),
     );
     env.validate();
@@ -76,6 +95,11 @@ class Env {
   final bool enableLogging;
   final ApiMode apiMode;
   final AppCapabilities capabilities;
+
+  /// Fallback store links for the app gate's Update button when the policy
+  /// response has none (`STORE_URL_ANDROID`, `STORE_URL_IOS`).
+  final Uri? storeUrlAndroid;
+  final Uri? storeUrlIos;
 
   void validate() {
     if (flavor.isProd && apiMode == ApiMode.mock) {

@@ -390,4 +390,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDevExpireSession => '开发:使整个会话过期';
+
+  @override
+  String get appGateUpdateRequiredTitle => '需要更新';
+
+  @override
+  String get appGateUpdateRequiredMessage => '此版本已不再受支持。请更新以继续使用本应用。';
+
+  @override
+  String get appGateUpdateRequiredNoStore => '此版本已不再受支持。请从应用商店更新以继续使用本应用。';
+
+  @override
+  String get appGateUpdateAvailableTitle => '有可用更新';
+
+  @override
+  String get appGateUpdateAvailableMessage => '新版本已就绪,包含最新的修复和改进。';
+
+  @override
+  String get appGateUpdateAvailableNoStore => '新版本已就绪。请从应用商店更新。';
+
+  @override
+  String get appGateUpdate => '更新';
+
+  @override
+  String get appGateLater => '稍后';
+
+  @override
+  String get appGateMaintenanceTitle => '维护中';
+
+  @override
+  String get appGateMaintenanceMessage => '我们正在进行维护,请稍后再试。';
+
+  @override
+  String get appGateResetDemo => '开发:重置演示';
+
+  @override
+  String get errorMaintenanceMessage => '服务正在更新,请稍后再试。';
+
+  @override
+  String settingsVersion(String version, String build) {
+    return '版本 $version ($build)';
+  }
+
+  @override
+  String get settingsVersionUnknown => '版本信息不可用';
+
+  @override
+  String get settingsDevGate => '开发:模拟应用门控';
+
+  @override
+  String get settingsDevGateNormal => '正常';
+
+  @override
+  String get settingsDevGateUpdateAvailable => '有可用更新';
+
+  @override
+  String get settingsDevGateForceUpdate => '强制更新';
+
+  @override
+  String get settingsDevGateMaintenance => '维护';
 }

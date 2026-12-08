@@ -397,4 +397,69 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsDevExpireSession => 'Dev: tamatkan seluruh sesi';
+
+  @override
+  String get appGateUpdateRequiredTitle => 'Kemas kini diperlukan';
+
+  @override
+  String get appGateUpdateRequiredMessage =>
+      'Versi ini tidak lagi disokong. Kemas kini untuk terus menggunakan aplikasi.';
+
+  @override
+  String get appGateUpdateRequiredNoStore =>
+      'Versi ini tidak lagi disokong. Kemas kini daripada gedung aplikasi anda untuk terus menggunakan aplikasi.';
+
+  @override
+  String get appGateUpdateAvailableTitle => 'Kemas kini tersedia';
+
+  @override
+  String get appGateUpdateAvailableMessage =>
+      'Versi baharu sudah sedia dengan pembaikan dan penambahbaikan terkini.';
+
+  @override
+  String get appGateUpdateAvailableNoStore =>
+      'Versi baharu sudah sedia. Kemas kini daripada gedung aplikasi anda.';
+
+  @override
+  String get appGateUpdate => 'Kemas kini';
+
+  @override
+  String get appGateLater => 'Nanti';
+
+  @override
+  String get appGateMaintenanceTitle => 'Dalam penyelenggaraan';
+
+  @override
+  String get appGateMaintenanceMessage =>
+      'Kami sedang membuat sedikit kerja. Sila cuba lagi sebentar lagi.';
+
+  @override
+  String get appGateResetDemo => 'Dev: tetapkan semula demo';
+
+  @override
+  String get errorMaintenanceMessage =>
+      'Perkhidmatan sedang dikemas kini. Sila cuba lagi sebentar lagi.';
+
+  @override
+  String settingsVersion(String version, String build) {
+    return 'Versi $version ($build)';
+  }
+
+  @override
+  String get settingsVersionUnknown => 'Versi tidak tersedia';
+
+  @override
+  String get settingsDevGate => 'Dev: simulasi get aplikasi';
+
+  @override
+  String get settingsDevGateNormal => 'Biasa';
+
+  @override
+  String get settingsDevGateUpdateAvailable => 'Kemas kini tersedia';
+
+  @override
+  String get settingsDevGateForceUpdate => 'Kemas kini wajib';
+
+  @override
+  String get settingsDevGateMaintenance => 'Penyelenggaraan';
 }

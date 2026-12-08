@@ -401,4 +401,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDevExpireSession => 'Dev: expire whole session';
+
+  @override
+  String get appGateUpdateRequiredTitle => 'Update required';
+
+  @override
+  String get appGateUpdateRequiredMessage =>
+      'This version is no longer supported. Update to keep using the app.';
+
+  @override
+  String get appGateUpdateRequiredNoStore =>
+      'This version is no longer supported. Update from your app store to keep using the app.';
+
+  @override
+  String get appGateUpdateAvailableTitle => 'Update available';
+
+  @override
+  String get appGateUpdateAvailableMessage =>
+      'A newer version is ready with the latest fixes and improvements.';
+
+  @override
+  String get appGateUpdateAvailableNoStore =>
+      'A newer version is ready. Update from your app store.';
+
+  @override
+  String get appGateUpdate => 'Update';
+
+  @override
+  String get appGateLater => 'Later';
+
+  @override
+  String get appGateMaintenanceTitle => 'Under maintenance';
+
+  @override
+  String get appGateMaintenanceMessage =>
+      'We\'re doing some work. Please try again shortly.';
+
+  @override
+  String get appGateResetDemo => 'Dev: reset demo';
+
+  @override
+  String get errorMaintenanceMessage =>
+      'The service is updating. Please try again in a moment.';
+
+  @override
+  String settingsVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get settingsVersionUnknown => 'Version unavailable';
+
+  @override
+  String get settingsDevGate => 'Dev: simulate app gate';
+
+  @override
+  String get settingsDevGateNormal => 'Normal';
+
+  @override
+  String get settingsDevGateUpdateAvailable => 'Update available';
+
+  @override
+  String get settingsDevGateForceUpdate => 'Force update';
+
+  @override
+  String get settingsDevGateMaintenance => 'Maintenance';
 }
