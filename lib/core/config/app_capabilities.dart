@@ -7,6 +7,7 @@ class AppCapabilities {
     this.database = false,
     this.media = false,
     this.crashReporting = false,
+    this.appGates = false,
   });
   final bool auth;
   final bool push;
@@ -17,4 +18,9 @@ class AppCapabilities {
   /// Registers the transports from `buildCrashTransports`
   /// (lib/app/composition/crash_reporting.dart). Off: the factory never runs.
   final bool crashReporting;
+
+  /// Force-update, update-available and maintenance gates
+  /// (lib/features/app_gate, docs/app-gates.md). `Env` turns it on unless
+  /// `ENABLE_APP_GATES=false`; off, nothing is requested or stored.
+  final bool appGates;
 }

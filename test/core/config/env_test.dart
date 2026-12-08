@@ -1,3 +1,4 @@
+import 'package:flutter_bedrock/core/config/app_capabilities.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,5 +47,35 @@ void main() {
       () => Env.fromMap(Flavor.dev, const {'ENABLE_CRASH_REPORTING': 'yes'}),
       throwsFormatException,
     );
+  });
+
+  test('app gates are on unless turned off', () {
+    expect(Env.fromMap(Flavor.dev, const {}).capabilities.appGates, isTrue);
+    expect(
+      Env.fromMap(Flavor.dev, const {
+        'ENABLE_APP_GATES': 'false',
+      }).capabilities.appGates,
+      isFalse,
+    );
+    expect(const AppCapabilities().appGates, isFalse);
+  });
+
+  test('store links are optional and must use a store scheme', () {
+    final none = Env.fromMap(Flavor.dev, const {'STORE_URL_ANDROID': ''});
+    expect(none.storeUrlAndroid, isNull);
+    expect(none.storeUrlIos, isNull);
+    final set = Env.fromMap(Flavor.dev, const {
+      'STORE_URL_ANDROID': 'market://details?id=com.example',
+      'STORE_URL_IOS': 'https://apps.apple.com/app/id123',
+    });
+    expect(set.storeUrlAndroid, Uri.parse('market://details?id=com.example'));
+    expect(set.storeUrlIos, Uri.parse('https://apps.apple.com/app/id123'));
+    for (final bad in ['http://example.com', 'not a url', 'javascript:x']) {
+      expect(
+        () => Env.fromMap(Flavor.dev, {'STORE_URL_IOS': bad}),
+        throwsFormatException,
+        reason: bad,
+      );
+    }
   });
 }

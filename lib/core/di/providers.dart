@@ -1,3 +1,4 @@
+import 'package:flutter_bedrock/core/config/app_info.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
@@ -63,4 +64,10 @@ final pushNotificationResolvedProvider = StreamProvider<PushResolved>(
 
 final secureStorageProvider = Provider<SecureStorage>(
   (ref) => getIt<SecureStorage>(),
+);
+
+/// The installed version; [AppInfo.unknown] when bootstrap did not load it
+/// (tests, catalog).
+final appInfoProvider = Provider<AppInfo>(
+  (ref) => getIt.isRegistered<AppInfo>() ? getIt<AppInfo>() : AppInfo.unknown,
 );

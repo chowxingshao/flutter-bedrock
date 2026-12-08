@@ -65,6 +65,8 @@ dependencies:
   # Opens attachment URLs (PDF/video/doc/etc.) in the device's default handler,
   # for media the app can't render inline. See shared/utils/open_media.dart.
   url_launcher: ^6.3.1
+  # Installed version and build number for app gates and Settings (lib/core/config/app_info.dart).
+  package_info_plus: 10.2.2
   # Sharing generated files to the OS share sheet, written to a temp file first.
   share_plus: 13.1.0
   path_provider: 2.1.6
