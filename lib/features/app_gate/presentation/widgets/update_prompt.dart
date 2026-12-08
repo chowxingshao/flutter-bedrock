@@ -6,19 +6,29 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog.dart';
 import 'package:flutter_bedrock/shared/widgets/overlays/app_dialog_motion.dart';
 
-/// Shows the update-available prompt. `true` means Update; Later, the corner
-/// close and back all mean `false`.
-Future<bool> showUpdatePrompt(
+/// The update-available prompt as a dialog route, pushed by the caller onto
+/// the navigator that owns [context]. It completes with `true` for Update;
+/// Later, the corner close and back complete with `false` or `null`. Keeping
+/// the route lets the caller remove exactly this prompt
+/// (`NavigatorState.removeRoute`) without popping a page above it.
+DialogRoute<bool> updatePromptRoute(
   BuildContext context, {
   required bool hasStore,
-}) async {
-  final update = await showDialog<bool>(
+}) {
+  return DialogRoute<bool>(
     context: context,
-    useSafeArea: false,
-    animationStyle: AppDialogMotion.style,
     builder: (_) => UpdatePromptDialog(hasStore: hasStore),
+    // As `showDialog` would: the dialog theme's barrier (AppDialogTheme).
+    barrierColor:
+        DialogTheme.of(context).barrierColor ?? context.appColors.barrier,
+    useSafeArea: false,
+    themes: InheritedTheme.capture(
+      from: context,
+      to: Navigator.of(context).context,
+    ),
+    traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+    animationStyle: AppDialogMotion.style,
   );
-  return update ?? false;
 }
 
 class UpdatePromptDialog extends StatelessWidget {

@@ -14,8 +14,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Sits above the router (in `MaterialApp.router`'s builder). Force update
 /// and maintenance paint a screen over the router, which stays mounted but
 /// offstage so its pages and any pending navigation survive; Android back
-/// then exits the app instead of popping the hidden pages. Update available
-/// shows a one-time prompt on the router's navigator. Off
+/// then exits the app instead of popping the hidden pages (claimed after the
+/// first frame, once the router has registered its own back callback), and
+/// the hidden router cannot hold focus. Update available shows a one-time
+/// prompt on the router's navigator; a blocking state removes it. Off
 /// (`ENABLE_APP_GATES=false`): returns [child] and reads nothing.
 class AppGate extends ConsumerStatefulWidget {
   const AppGate({
@@ -44,14 +46,24 @@ class AppGate extends ConsumerStatefulWidget {
 class _AppGateState extends ConsumerState<AppGate> {
   late final bool _enabled;
   ChildBackButtonDispatcher? _back;
+
+  /// Whether the first frame is done. Until then the router has not
+  /// registered its own back callback, and a child dispatcher cannot take
+  /// priority over it.
+  bool _routerReady = false;
   bool _promptShown = false;
-  bool _promptOpen = false;
+  bool _promptScheduled = false;
+  Route<bool>? _prompt;
 
   @override
   void initState() {
     super.initState();
     _enabled = ref.read(appGatesEnabledProvider);
     if (_enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _routerReady = true;
+        if (mounted && ref.read(appGateProvider).gate.blocking) _claimBack();
+      });
       ref.listenManual(
         appGateProvider.select((s) => s.gate),
         (_, gate) => _onGate(gate),
@@ -68,28 +80,37 @@ class _AppGateState extends ConsumerState<AppGate> {
 
   void _onGate(GateState gate) {
     if (gate.blocking) {
-      _claimBack();
-      if (_promptOpen) widget.navigatorKey.currentState?.pop();
+      // Before the first frame, the post-frame callback claims it.
+      if (_routerReady) _claimBack();
+      _closePrompt();
       return;
     }
     _releaseBack();
-    if (gate is GateUpdateAvailable && !_promptShown) {
-      _promptShown = true;
+    if (gate is GateUpdateAvailable && !_promptShown && !_promptScheduled) {
+      _promptScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_showPrompt(gate));
+        _promptScheduled = false;
+        unawaited(_showPrompt());
       });
     }
   }
 
-  Future<void> _showPrompt(GateUpdateAvailable gate) async {
-    final overlayContext = widget.navigatorKey.currentState?.overlay?.context;
-    if (!mounted || overlayContext == null) return;
-    _promptOpen = true;
-    final update = await showUpdatePrompt(
+  Future<void> _showPrompt() async {
+    // The gate may have changed since this was scheduled.
+    if (!mounted || _promptShown) return;
+    final gate = ref.read(appGateProvider).gate;
+    if (gate is! GateUpdateAvailable) return;
+    final navigator = widget.navigatorKey.currentState;
+    final overlayContext = navigator?.overlay?.context;
+    if (navigator == null || overlayContext == null) return;
+    _promptShown = true;
+    final route = updatePromptRoute(
       overlayContext,
       hasStore: gate.storeUrl != null,
     );
-    _promptOpen = false;
+    _prompt = route;
+    final update = await navigator.push(route) ?? false;
+    if (identical(_prompt, route)) _prompt = null;
     if (!mounted) return;
     final url = gate.storeUrl;
     if (update && url != null) {
@@ -97,6 +118,15 @@ class _AppGateState extends ConsumerState<AppGate> {
     } else if (ref.read(appGateProvider).gate is GateUpdateAvailable) {
       await ref.read(appGateProvider.notifier).dismissUpdate();
     }
+  }
+
+  /// Removes the prompt's own route at once (no exit animation, which would
+  /// not run under the paused, offstage router), leaving any page above it.
+  void _closePrompt() {
+    final route = _prompt;
+    _prompt = null;
+    if (route == null || !route.isActive) return;
+    route.navigator?.removeRoute(route);
   }
 
   void _claimBack() {
@@ -135,7 +165,11 @@ class _AppGateState extends ConsumerState<AppGate> {
         // gate screen comes and goes.
         Offstage(
           offstage: screen != null,
-          child: TickerMode(enabled: screen == null, child: widget.child),
+          child: TickerMode(
+            enabled: screen == null,
+            // The hidden router keeps no focus and cannot take it.
+            child: ExcludeFocus(excluding: screen != null, child: widget.child),
+          ),
         ),
         if (screen != null)
           // Its own navigator gives the screen an Overlay (dialogs, ink).
