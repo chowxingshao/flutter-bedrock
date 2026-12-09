@@ -1,6 +1,6 @@
 # Flutter Bedrock: production-readiness roadmap
 
-Created 2026-12-07. Status: **sub-projects 1 (native flavors, PR #8), 2 (test and CI hardening, PR #9), 8 (component stories, PR #12), 3 (app gates, PR #13), 4 (closing deferred gaps, PR #14) and 5 (opt-in product services, PR #15) and 6 (opt-in security, PR #16) and 7 (debug drawer, PR #17) and 9 (motion library, PR #<n>) done (2026-12-07/09).**
+Created 2026-12-07. Status: **sub-projects 1 (native flavors, PR #8), 2 (test and CI hardening, PR #9), 8 (component stories, PR #12), 3 (app gates, PR #13), 4 (closing deferred gaps, PR #14) and 5 (opt-in product services, PR #15) and 6 (opt-in security, PR #16) and 7 (debug drawer, PR #17) and 9 (motion library, PR #18) done (2026-12-07/09).**
 
 This is the continuity document. It replaces [the React gap roadmap](2026-12-01-react-gap-roadmap.md), whose sub-projects 1-7 are all done and merged; read that file only for history and its carry-forward notes. Numbering restarts at 1 here. Each sub-project below gets its own brainstorm, spec, plan and implementation cycle. When one finishes, update the [Status log](#status-log) and the carry-forward notes before starting the next.
 
@@ -194,7 +194,7 @@ Generating a shared component also gives the developer a starter "story" to fill
 
 ### 9. Common motion library (UI and developer experience)
 
-**Done (2026-12-09, PR #<n>).** See the Status log and carry-forward notes.
+**Done (2026-12-09, PR #18).** See the Status log and carry-forward notes.
 
 Runs last for now (see the run order above); it is independent and the owner may move it.
 
@@ -287,7 +287,7 @@ From `CLAUDE.md` (re-read it before starting):
 | 6 | Opt-in security | Done (PR #16) | [spec](specs/2026-12-08-opt-in-security-design.md) | [plan](plans/2026-12-08-opt-in-security.md) | 2026-12-08 |
 | 7 | Debug drawer | Done (PR #17) | [spec](specs/2026-12-09-debug-drawer-design.md) | [plan](plans/2026-12-09-debug-drawer.md) | 2026-12-09 |
 | 8 | Component stories and catalog generation | Done (PR #12 merged 2026-12-08; all eight PR checks green) | [spec](specs/2026-12-07-component-stories-design.md) | [plan](plans/2026-12-07-component-stories.md) | 2026-12-08 |
-| 9 | Common motion library | Done (PR #<n>) | [spec](specs/2026-12-09-motion-library-design.md) | [plan](plans/2026-12-09-motion-library.md) | 2026-12-09 |
+| 9 | Common motion library | Done (PR #18) | [spec](specs/2026-12-09-motion-library-design.md) | [plan](plans/2026-12-09-motion-library.md) | 2026-12-09 |
 
 ### Carry-forward notes
 
@@ -352,12 +352,12 @@ Add one entry per finished sub-project: decisions made, files and conventions in
   - **Deviations from the spec.** (1) The clear-app-data action reuses `appDatabaseProvider` for the database instead of a new handle. (2) The Environment banner needs one action, so it carries a disabled "Restart required" text button (a status chip, not a control). (3) The drawer's close button has its own widget key for tests. (4) Core services gained read-only getters for the drawer. (5) Nine `settingsDev*` ARB keys were removed. (6) The emulator suite is now nine flows; the gate, offline-banner and remote-config flows drive the drawer. (7) The button's default is the start edge at 70% of the safe height (never over a bottom-end FAB or gate action), it is a regular-size FAB, and the icon is `AppIcons.debug`. (8) The Remote option stays selectable: a hint names the missing `REMOTE_API_BASE_URL` and choosing it shows the refusal. (9) A switch wipes preferences, secure storage and the database (`clearAppData`). (10) The integration `launch` registers the debug recorders and clears the debug prefs keys (no override, pinning off). (11) The next-launch mode is the stored override, else the env file's mode, not the running mode.
   - **Gotcha.** After an emulator `integration_test` run, release builds with `--no-pub` fail on `GeneratedPluginRegistrant` (`integration_test`); build without `--no-pub`.
   - **Deferred.** The Android live tile (opening Overview straight from the app) is untouched. Remote mode is untested against a real backend. The iOS drawer has never been seen on a device.
-- **Sub-project 9 (2026-12-09, PR #<n>):**
+- **Sub-project 9 (2026-12-09, PR #18):**
   - **What exists.** `lib/shared/widgets/motion/`: `AppShake`, `AppPop` (both replay when `trigger` changes, via the `TriggeredMotion` mixin), `AppPulse` (`active`, `repeats`), `AppCountUp`, `AppSwap`, `AppExpand` and `AppTextHero`, each with a story under `lib/catalog/stories/motion/`. Tokens: `AppScale` (press, pop, pulse, swapIn, dialogIn), `AppDuration.stagger`, `AppMotion.shakeDistance`. A "Motion recipes" showcase (`lib/catalog/motion_recipes.dart`) holds the flip card and drawn success check. `docs/motion.md` is the guide.
   - **Guard.** `tool/check_design_tokens.dart` rejects `Curves.` outside `lib/shared/theme/` and `flutter_animate` imports outside `lib/shared/` and `lib/bootstrap.dart` (rules in `docs/rules/styling.md`).
   - **Worked examples.** The login form shakes on a failed sign-in. The Items name flies from the list (shell branch) to the detail screen (root navigator) as a hero; a test covers the flight.
   - **Reduced-motion gaps closed.** `AppDialogMotion.of(context)` replaces `AppDialogMotion.style` (and dialog scale is skipped), the scroll-to-top button and the splash Lottie honour reduced motion, `AppPressable`'s scales and `AppMotion.stagger` moved to tokens.
   - **Deviations from the spec.** (1) `AppTextHero` and `AppListTile.titleHeroTag` exist as a shared widget and parameter (the spec said a recipe with no shared API): a text hero needs a style-blending shuttle and `AppListTile`'s title is a `String`. (2) `AppExpand` uses `ClipRect` + `Align(heightFactor)` instead of `SizeTransition` (same mechanism, RTL-aware alignment). (3) The login test checks that a validation failure does not shake, not that a success does not (success navigates through GoRouter, which the harness lacks). (4) The Items `extra` name seed is unconditional: `itemProvider` is a stream, so the first frame is always loading. (5) `AppCountUp` renders the final value directly under reduced motion instead of `NoMotion` (a held start value on mount failed the test). (6) `AppTextHero` has an optional `maxLines`; the detail heading instead sits in a scroll view capped at 30% of the screen height, so a long name stays fully readable and large text cannot hide Edit and Delete. (7) `AppTextHero`'s flight shuttle has no transparent `Material` (spec §5): it supplies a complete `DefaultTextStyle`, which is all the text needs in flight.
   - **Gotcha.** Under the shared `pumpApp`/`pumpRouter` helpers an ambient ticker keeps `tester.hasRunningAnimations` true; assert the motion's own state (docs/motion.md, Testing motion).
-  - **Deferred (minor).** `AppPulse` does not resume if reduced motion turns off while `active` stays true; `AppSwap`'s interrupted outgoing child snaps to scale 1; the hero flight uses the framework's default curve, not an `AppCurve` token; the flip card has no semantics label; the new widgets have no test for reduced motion changing mid-play.
+  - **Deferred (minor).** `AppPulse` does not resume if reduced motion turns off while `active` stays true; `AppSwap`'s interrupted outgoing child snaps to scale 1; the hero flight uses the framework's default curve, not an `AppCurve` token; only `AppExpand` has a test for reduced motion turning on mid-play (`AppShake`, `AppPop` and `AppPulse` handle it untested; `AppSwap` finishes its short fade by design).
 - **Carried over from the React gap roadmap (still deferred, not scheduled here):** `ReadCache.watch` error sanitizing (Ruling 8); a template test for the generated form's save-failure path (Ruling 9); a large-text and reduced-motion device pass on generated `--local` screens; offline writes and an outbox; a detail screen and per-user partitions for generated features; retrofitting a database mode onto an existing feature; proactive token refresh; network breadcrumbs for crash transports; guarding `go()` with `GoRoute.onExit`.
