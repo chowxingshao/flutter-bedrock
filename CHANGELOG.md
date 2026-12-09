@@ -3,7 +3,7 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
-## 2026-12-09 07:43 — Motion library
+## 2026-12-09 15:43 — Motion library
 
 - Added: six shared motion widgets in `lib/shared/widgets/motion/`: `AppShake`, `AppPop`, `AppPulse`, `AppCountUp`, `AppSwap` and `AppExpand`, each with a catalog story, behaviour tests and reduced-motion handling; one-shot motions replay when a `trigger` value changes.
 - Added: `AppTextHero` (a text `Hero` with a style-blending shuttle, off under reduced motion, optional `maxLines`) and `AppListTile.titleHeroTag`.

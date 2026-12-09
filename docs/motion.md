@@ -66,7 +66,7 @@ Motion is reinforcement. A shake needs error text next to it; a pulse needs a se
 | `AppTextHero` | Hero is off (`HeroMode`); the route just changes. |
 | Dialogs (`AppDialogMotion.of(context)`) | Zero-duration transition and no scale. |
 | `AppScaffold` scroll-to-top button | Appears and disappears instantly. |
-| Splash | The Lottie does not play; it holds its last frame and continues on the usual timing. |
+| Splash | The Lottie does not play; it shows its last frame and the splash completes at once. |
 | Flip card recipe | Instant face swap. |
 | Success check recipe | Drawn complete at once. |
 | `AppReveal`, `AppContentTransition`, shell tab fade | Skip or cross-fade as before. |
