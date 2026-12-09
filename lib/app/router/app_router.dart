@@ -67,8 +67,13 @@ final goRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: Routes.item,
         name: Routes.itemName,
-        builder: (_, state) =>
-            ItemDetailScreen(id: state.pathParameters['id']!),
+        builder: (_, state) => ItemDetailScreen(
+          id: state.pathParameters['id']!,
+          initialName: switch (state.extra) {
+            final String name => name,
+            _ => null,
+          },
+        ),
       ),
       GoRoute(
         path: Routes.itemEdit,

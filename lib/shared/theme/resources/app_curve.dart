@@ -15,7 +15,7 @@ abstract final class AppCurve {
   /// A symmetric swap (e.g. a crossfade's shared curve where in/out aren't split).
   static const Curve swap = Curves.easeInOut;
 
-  /// A single celebration overshoot (e.g. the moments heart burst). Not for
-  /// general enter/settle motion.
+  /// A single celebration overshoot (AppPop). Not for general enter/settle
+  /// motion.
   static const Curve overshoot = Curves.easeOutBack;
 }

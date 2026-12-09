@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bedrock/catalog/api_scenario_example.dart';
 import 'package:flutter_bedrock/catalog/catalog_registry.dart';
 import 'package:flutter_bedrock/catalog/motion_example.dart';
+import 'package:flutter_bedrock/catalog/motion_recipes.dart';
 
 /// A catalog page that shows a flow rather than one widget's states.
 class CatalogShowcase {
@@ -22,6 +23,11 @@ final List<CatalogShowcase> catalogShowcases = [
     family: CatalogSection.motion,
     name: 'Motion engine',
     builder: (_) => const MotionExample(),
+  ),
+  CatalogShowcase(
+    family: CatalogSection.motion,
+    name: 'Motion recipes',
+    builder: (_) => const MotionRecipes(),
   ),
   CatalogShowcase(
     family: CatalogSection.api,

@@ -302,11 +302,11 @@ class _ScrollToTopState extends State<_ScrollToTop> {
             child: Center(
               child: AnimatedScale(
                 scale: _visible ? 1 : 0,
-                duration: AppDuration.normal,
+                duration: AppMotion.duration(context, AppDuration.normal),
                 curve: AppCurve.enter,
                 child: AnimatedOpacity(
                   opacity: _visible ? 1 : 0,
-                  duration: AppDuration.normal,
+                  duration: AppMotion.duration(context, AppDuration.normal),
                   curve: AppCurve.enter,
                   // A raw FloatingActionButton, not AppButton/AppIconButton: the
                   // control is transient page chrome rather than a matched route hero; a

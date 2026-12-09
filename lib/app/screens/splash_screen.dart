@@ -27,11 +27,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   void _onLoaded(LottieComposition composition) {
     if (_started) return;
     _started = true;
-    _controller
-      ..duration = composition.duration
-      ..forward().whenComplete(() {
-        if (mounted) ref.read(splashGateProvider).markComplete();
-      });
+    _controller.duration = composition.duration;
+    // Reduced motion: hold the intro's last frame and move on at once.
+    if (context.reduceMotion) {
+      _controller.value = 1;
+      ref.read(splashGateProvider).markComplete();
+      return;
+    }
+    _controller.forward().whenComplete(() {
+      if (mounted) ref.read(splashGateProvider).markComplete();
+    });
   }
 
   @override

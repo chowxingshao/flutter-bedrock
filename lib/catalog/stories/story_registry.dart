@@ -27,8 +27,15 @@ import 'package:flutter_bedrock/catalog/stories/lists/app_paginated_table_story.
 import 'package:flutter_bedrock/catalog/stories/lists/app_refreshable_center_story.dart';
 import 'package:flutter_bedrock/catalog/stories/lists/app_table_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_content_transition_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_count_up_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_expand_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_pop_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pressable_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_pulse_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_reveal_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_shake_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_swap_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_text_hero_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_app_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_bottom_navigation_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_navigation_bar_story.dart';
@@ -77,6 +84,7 @@ final List<WidgetStory> catalogStories = [
   appChoiceChipsStory,
   appConfirmDialogStory,
   appContentTransitionStory,
+  appCountUpStory,
   appCustomDialogStory,
   appDatePickerStory,
   appDateTimePickerStory,
@@ -84,6 +92,7 @@ final List<WidgetStory> catalogStories = [
   appDropdownFieldStory,
   appEmptyStateStory,
   appErrorViewStory,
+  appExpandStory,
   appExpansionTileStory,
   appFieldLabelStory,
   appFilterChipStory,
@@ -102,8 +111,10 @@ final List<WidgetStory> catalogStories = [
   appNavigationRailStory,
   appOfflineBannerStory,
   appPaginatedTableStory,
+  appPopStory,
   appPressableStory,
   appProgressIndicatorStory,
+  appPulseStory,
   appRadioGroupStory,
   appRefreshableCenterStory,
   appRevealStory,
@@ -111,12 +122,15 @@ final List<WidgetStory> catalogStories = [
   appScaffoldStory,
   appSearchBarStory,
   appSegmentedButtonStory,
+  appShakeStory,
   appSliderStory,
+  appSwapStory,
   appSwitchStory,
   appTableStory,
   appTabsStory,
   appTextAreaStory,
   appTextFieldStory,
+  appTextHeroStory,
   appTimePickerStory,
   appTooltipStory,
   // bedrock:anchor catalog-stories

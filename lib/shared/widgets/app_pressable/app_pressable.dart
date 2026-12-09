@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
+import 'package:flutter_bedrock/shared/theme/resources/app_scale.dart';
 import 'package:flutter_bedrock/shared/utils/app_haptics.dart';
 import 'package:motor/motor.dart';
 
@@ -9,16 +10,10 @@ import 'package:motor/motor.dart';
 /// bigger fractional scale than a full card to register the same way.
 enum AppPressIntensity { subtle, moderate, strong }
 
-// No resource token covers a press-scale factor — named locally. The
-// *spring* itself is shared (`AppMotion.press`); only these targets differ.
-const double _scaleSubtle = 0.98; // ~350px card    → ~3.5px
-const double _scaleModerate = 0.96; // ~160px button  → ~3.2px
-const double _scaleStrong = 0.92; // ~40px icon btn  → ~1.6px
-
 double _targetFor(AppPressIntensity intensity) => switch (intensity) {
-  AppPressIntensity.subtle => _scaleSubtle,
-  AppPressIntensity.moderate => _scaleModerate,
-  AppPressIntensity.strong => _scaleStrong,
+  AppPressIntensity.subtle => AppScale.pressSubtle,
+  AppPressIntensity.moderate => AppScale.press,
+  AppPressIntensity.strong => AppScale.pressStrong,
 };
 
 /// Adds a spring press-scale to an already-tappable subtree, driven by the

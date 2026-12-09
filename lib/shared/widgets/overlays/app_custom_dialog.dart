@@ -19,7 +19,7 @@ Future<T?> showAppCustomDialog<T>(
   return showDialog<T>(
     context: context,
     useSafeArea: false,
-    animationStyle: AppDialogMotion.style,
+    animationStyle: AppDialogMotion.of(context),
     builder: builder,
   );
 }

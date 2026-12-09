@@ -6,6 +6,7 @@ import 'package:flutter_bedrock/core/state/paged_list.dart';
 import 'package:flutter_bedrock/features/items/config/items_config.dart';
 import 'package:flutter_bedrock/features/items/domain/item.dart';
 import 'package:flutter_bedrock/features/items/presentation/controllers/items_controller.dart';
+import 'package:flutter_bedrock/features/items/presentation/item_hero_tag.dart';
 import 'package:flutter_bedrock/shared/extensions/context_x.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
 import 'package:flutter_bedrock/shared/widgets/app_button/app_button.dart';
@@ -130,10 +131,12 @@ class _ItemRow extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: AppListTile(
           title: item.name,
+          titleHeroTag: itemNameHeroTag(item.id),
           subtitle: item.status == 'active' ? l.itemsActive : l.itemsArchived,
           onTap: () => context.pushNamed(
             Routes.itemName,
             pathParameters: {'id': item.id},
+            extra: item.name,
           ),
         ),
       ),

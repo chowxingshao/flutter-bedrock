@@ -31,7 +31,7 @@ Future<bool> showAppConfirmDialog(
   final confirmed = await showDialog<bool>(
     context: context,
     useSafeArea: false,
-    animationStyle: AppDialogMotion.style,
+    animationStyle: AppDialogMotion.of(context),
     builder: (_) => AppConfirmDialog(
       title: title,
       message: message,

@@ -25,7 +25,7 @@ The reference is React Bedrock's `src/components/ui`. The Flutter equivalents be
 | Feedback | AppBanner, AppOfflineBanner, AppSavedDataBanner, showAppSnackBar, AppProgressIndicator, AppLoadingIndicator | MaterialBanner, SnackBar, progress / alert, notifications, Spinner |
 | Loading | Skeleton, AppSkeletonizerScope | Skeletonizer / Skeleton |
 | Infrastructure | AppScaffold, native app bar/bottom navigation helpers, async/list/state helpers, AppBuildErrorView (release build-error fallback) | Shared layout, state/error/retry and navigation contracts |
-| Motion | AppMotion, AppPressable, AppReveal, AppContentTransition | Motor, flutter_animate and native transitions; reduced-motion aware |
+| Motion | AppMotion, AppPressable, AppReveal, AppContentTransition, AppShake, AppPop, AppPulse, AppCountUp, AppSwap, AppExpand, AppTextHero | Motor, flutter_animate and native transitions; reduced-motion aware |
 
 ## Removed compositions
 

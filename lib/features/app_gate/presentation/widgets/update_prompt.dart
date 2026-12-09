@@ -27,7 +27,7 @@ DialogRoute<bool> updatePromptRoute(
       to: Navigator.of(context).context,
     ),
     traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
-    animationStyle: AppDialogMotion.style,
+    animationStyle: AppDialogMotion.of(context),
   );
 }
 
