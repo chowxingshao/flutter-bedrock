@@ -10,7 +10,7 @@ All notable changes to this template are documented here. Dates are in
 - Added: a "Motion recipes" catalog showcase (flip card and drawn success check, `lib/catalog/motion_recipes.dart`).
 - Added: two token-guard rules in `tool/check_design_tokens.dart`: `Curves.` outside `lib/shared/theme/`, and `flutter_animate` imports outside `lib/shared/` and `lib/bootstrap.dart`.
 - Added: motion tokens: `AppScale` (`pressSubtle`, `press`, `pressStrong`, `pop`, `pulse`, `swapIn`, `dialogIn`), `AppDuration.stagger` and `AppMotion.shakeDistance`.
-- Changed: the login form shakes on a failed sign-in; the Items name is a hero from the list to the detail screen, and the detail heading sits above the async view (two lines at most) so the flight has a destination on the first frame.
+- Changed: the login form shakes on a failed sign-in; the Items name is a hero from the list to the detail screen, and the detail heading sits above the async view (scrolling once it reaches 30% of the screen height) so the flight has a destination on the first frame.
 - Changed: `AppDialogMotion.of(context)` replaces `AppDialogMotion.style`; `AppPressable` scales and `AppMotion.stagger` come from the new tokens.
 - Changed: `docs/motion.md` is rewritten around a "which motion for what" table.
 - Fixed: dialogs, the scroll-to-top button and the splash animation now honour reduced motion.

@@ -71,15 +71,17 @@ void main() {
   });
 
   testWidgets(
-    'a long name at 3x text in landscape leaves Edit reachable',
+    'a long name at 3x text in landscape: the full name scrolls into view '
+    'and Edit stays reachable',
     (tester) async {
       tester.view
         ..physicalSize = const Size(640, 360)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      final fullName = 'A very long item name ' * 6; // ~130 characters
       final item = Item(
         id: '1',
-        name: 'A very long item name ' * 6, // ~130 characters
+        name: fullName,
         description: 'Description',
         status: 'active',
         createdAt: DateTime(2026),
@@ -123,6 +125,29 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+
+      // The whole name is in the heading, which scrolls on its own.
+      final name = find.text(fullName);
+      expect(name, findsOneWidget);
+      final heading = find.ancestor(
+        of: name,
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(heading, findsOneWidget);
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: heading, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      await tester.drag(heading, const Offset(0, -1000));
+      await tester.pumpAndSettle();
+      expect(position.pixels, position.maxScrollExtent);
+      expect(
+        tester.getBottomLeft(name).dy,
+        moreOrLessEquals(tester.getBottomLeft(heading).dy),
+      );
+
       final edit = find.text('Edit item');
       await tester.scrollUntilVisible(
         edit,

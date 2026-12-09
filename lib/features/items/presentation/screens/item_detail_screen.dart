@@ -32,6 +32,10 @@ class ItemDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<ItemDetailScreen> createState() => _DetailState();
 }
 
+/// The most of the screen height the name heading may take before it
+/// scrolls. A layout fraction, not a spacing token.
+const _headingMaxHeightFactor = 0.3;
+
 class _DetailState extends ConsumerState<ItemDetailScreen> {
   bool _deleting = false;
 
@@ -72,11 +76,21 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (name != null) ...[
-            AppTextHero(
-              tag: itemNameHeroTag(widget.id),
-              text: name,
-              style: Theme.of(context).textTheme.headlineSmall,
-              maxLines: 2,
+            // Bounded and scrollable on its own: the full name stays reachable
+            // at any text size, Edit and Delete stay on screen, and the hero
+            // destination exists on the first frame.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    MediaQuery.sizeOf(context).height * _headingMaxHeightFactor,
+              ),
+              child: SingleChildScrollView(
+                child: AppTextHero(
+                  tag: itemNameHeroTag(widget.id),
+                  text: name,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
