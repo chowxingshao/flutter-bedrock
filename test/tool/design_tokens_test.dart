@@ -211,6 +211,18 @@ abstract final class AppDuration {
     });
   });
 
+  group('flags position', () {
+    test('a flutter_animate import reports its own line', () {
+      expect(
+        scan(
+          "// header\nimport 'dart:io';\n"
+          "import 'package:flutter_animate/flutter_animate.dart';\n",
+        ).single,
+        startsWith('lib/features/demo/demo.dart:3: flutter_animate'),
+      );
+    });
+  });
+
   group('allows', () {
     for (final source in [
       'const SizedBox(height: AppSpacing.md)',
@@ -229,6 +241,9 @@ abstract final class AppDuration {
       '/* Color(0xFF000000) */',
       'const SizedBox(height: 12), // token-ok: matches the brand spec',
       '// token-ok: matches the brand spec\nconst SizedBox(height: 12),',
+      'curve: AppCurve.enter,',
+      '// Curves.easeIn in a comment',
+      "final s = 'Curves.easeIn';",
     ]) {
       test(source, () => expect(scan(source), isEmpty));
     }
