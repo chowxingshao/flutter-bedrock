@@ -397,12 +397,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signed in. Your account details will load when you\'re back online.';
 
   @override
-  String get settingsDevExpireAccess => 'Dev: expire access token';
-
-  @override
-  String get settingsDevExpireSession => 'Dev: expire whole session';
-
-  @override
   String get appGateUpdateRequiredTitle => 'Update required';
 
   @override
@@ -457,24 +451,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersionUnknown => 'Version unavailable';
 
   @override
-  String get settingsDevGate => 'Dev: simulate app gate';
-
-  @override
-  String get settingsDevGateNormal => 'Normal';
-
-  @override
-  String get settingsDevGateUpdateAvailable => 'Update available';
-
-  @override
-  String get settingsDevGateForceUpdate => 'Force update';
-
-  @override
-  String get settingsDevGateMaintenance => 'Maintenance';
-
-  @override
-  String get settingsDevUnreachable => 'Dev: simulate unreachable backend';
-
-  @override
   String get settingsShareUsage => 'Share usage data';
 
   @override
@@ -483,7 +459,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRateApp => 'Rate this app';
-
-  @override
-  String get settingsDevRemoteConfig => 'Dev: remote config hides New item';
 }

@@ -3,6 +3,16 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-09 11:23 — Debug drawer
+
+- Added: a dev/staging-only in-app debug drawer (`lib/debug/`), opened from a draggable floating bug button, with Environment, Logs, Session, Services and Actions tabs. It never shows token values (docs/debug-drawer.md).
+- Added: an API-mode override (Mock or Remote) in the Actions tab, with `REMOTE_API_BASE_URL` (empty in `.env.dev`, `.env.staging` and `.env.example`, absent from `.env.prod`); switching signs out, clears local data and applies on the next launch.
+- Added: production exclusion: `debugToolsAvailable` const flag, `App` refuses to mount the drawer for a prod or missing `Env`, an architecture rule on who may import `lib/debug`, and `tool/check_debug_exclusion.dart`, run in CI on the staging APK (present), the prod APK (absent) and the iOS `App.framework` (absent).
+- Added: a ninth emulator flow for the drawer; the gate, offline-banner and remote-config flows now drive it.
+- Changed: the Settings "Dev:" controls moved to the drawer's Actions tab; Settings has none. "Dev: reset demo" stays on the blocking gate screens. Some core services expose read-only getters for the drawer.
+- Removed: nine `settingsDev*` ARB keys.
+- Fixed: the "optional demo auth" emulator flow waits for "Sign in" after Sign out instead of assuming one settle is enough (a known CI flake).
+
 ## 2026-12-08 21:58 — Opt-in security
 
 - Added: opt-in privacy screen (`ENABLE_PRIVACY_SCREEN`, on in `.env.dev`): app content is hidden in the app switcher on every screen — Android 13+ blanks the Recents card (the stored snapshot; opening Overview straight from the app can still show a live tile), iOS covers the window with the launch screen, Android 7-12 falls back to a Flutter overlay. Screenshots still work (docs/security.md#privacy-screen).

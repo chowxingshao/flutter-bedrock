@@ -159,8 +159,6 @@
   "loginSessionExpired": "您的会话已过期。请重新登录以继续。",
   "commonDismiss": "关闭",
   "settingsSignedInOffline": "已登录。恢复联网后将加载您的账户详情。",
-  "settingsDevExpireAccess": "开发:使访问令牌过期",
-  "settingsDevExpireSession": "开发:使整个会话过期",
   "appGateUpdateRequiredTitle": "需要更新",
   "appGateUpdateRequiredMessage": "此版本已不再受支持。请更新以继续使用本应用。",
   "appGateUpdateRequiredNoStore": "此版本已不再受支持。请从应用商店更新以继续使用本应用。",
@@ -176,14 +174,7 @@
   "errorInsecureConnection": "无法建立安全连接。如果您正在使用公共或公司 Wi-Fi,请尝试其他网络。",
   "settingsVersion": "版本 {version} ({build})",
   "settingsVersionUnknown": "版本信息不可用",
-  "settingsDevGate": "开发:模拟应用门控",
-  "settingsDevGateNormal": "正常",
-  "settingsDevGateUpdateAvailable": "有可用更新",
-  "settingsDevGateForceUpdate": "强制更新",
-  "settingsDevGateMaintenance": "维护",
-  "settingsDevUnreachable": "开发:模拟无法连接后端",
   "settingsShareUsage": "共享使用数据",
   "settingsShareUsageHint": "使用统计(绝不包含您的姓名或电子邮件)有助于改进应用。",
-  "settingsRateApp": "为此应用评分",
-  "settingsDevRemoteConfig": "开发:远程配置隐藏新建物品"
+  "settingsRateApp": "为此应用评分"
 }

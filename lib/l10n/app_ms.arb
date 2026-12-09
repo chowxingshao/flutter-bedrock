@@ -159,8 +159,6 @@
   "loginSessionExpired": "Sesi anda telah tamat. Log masuk semula untuk meneruskan.",
   "commonDismiss": "Tutup",
   "settingsSignedInOffline": "Telah log masuk. Butiran akaun anda akan dimuatkan apabila anda kembali dalam talian.",
-  "settingsDevExpireAccess": "Dev: tamatkan token akses",
-  "settingsDevExpireSession": "Dev: tamatkan seluruh sesi",
   "appGateUpdateRequiredTitle": "Kemas kini diperlukan",
   "appGateUpdateRequiredMessage": "Versi ini tidak lagi disokong. Kemas kini untuk terus menggunakan aplikasi.",
   "appGateUpdateRequiredNoStore": "Versi ini tidak lagi disokong. Kemas kini daripada gedung aplikasi anda untuk terus menggunakan aplikasi.",
@@ -176,14 +174,7 @@
   "errorInsecureConnection": "Tidak dapat menyambung dengan selamat. Jika anda menggunakan Wi-Fi awam atau pejabat, cuba rangkaian lain.",
   "settingsVersion": "Versi {version} ({build})",
   "settingsVersionUnknown": "Versi tidak tersedia",
-  "settingsDevGate": "Dev: simulasi get aplikasi",
-  "settingsDevGateNormal": "Biasa",
-  "settingsDevGateUpdateAvailable": "Kemas kini tersedia",
-  "settingsDevGateForceUpdate": "Kemas kini wajib",
-  "settingsDevGateMaintenance": "Penyelenggaraan",
-  "settingsDevUnreachable": "Dev: simulasi pelayan tidak dapat dicapai",
   "settingsShareUsage": "Kongsi data penggunaan",
   "settingsShareUsageHint": "Statistik penggunaan (tidak sekali-kali nama atau e-mel anda) membantu menambah baik aplikasi.",
-  "settingsRateApp": "Nilai aplikasi ini",
-  "settingsDevRemoteConfig": "Dev: konfigurasi jauh sembunyikan Item baharu"
+  "settingsRateApp": "Nilai aplikasi ini"
 }

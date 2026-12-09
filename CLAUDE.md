@@ -4,7 +4,7 @@ Android/iOS only. Read README.md and docs/README.md before changes. The approved
 
 - Preserve feature-first boundaries: core cannot import features/demo/catalog; features cannot import another feature's data/domain. Run dart run tool/check_architecture.dart.
 - Riverpod exposes state/services; GetIt stays at infrastructure/composition boundaries. Network access uses configured Dio behind BaseApi or generated client adapters. Domain repositories return Result.
-- Localize user-facing strings in all shipped ARBs and run flutter gen-l10n.
+- Localize user-facing strings in all shipped ARBs and run flutter gen-l10n. Exception: the dev/staging debug drawer in lib/debug/ is English-only (it never ships in prod).
 - Use semantic tokens and AppIcons. App screens and catalog MUST use shared controls from lib/shared/widgets whenever an equivalent exists. Extend the shared component for missing behavior; do not bypass it with a raw Material control. Keep product-specific compositions in feature presentation, not the shared library.
 - Every public widget in lib/shared/widgets needs a catalog story (docs/component-catalog.md); test/catalog/story_coverage_test.dart enforces it.
 - The rulebook in docs/rules/ shows each rule with Incorrect/Correct code and the check that enforces it; keep it in sync when a check changes (test/tool/docs_rulebook_test.dart fails otherwise).

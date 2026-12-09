@@ -29,6 +29,9 @@ abstract final class AppIcons {
   static const AppIconData settings = AppGlyphData(
     HugeIcons.strokeRoundedSettings01,
   );
+
+  /// Developer tools (the dev/staging debug drawer).
+  static const AppIconData debug = AppGlyphData(HugeIcons.strokeRoundedBug01);
   static const AppIconData calendar = AppGlyphData(
     HugeIcons.strokeRoundedCalendar03,
   );

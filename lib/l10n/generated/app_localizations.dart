@@ -760,18 +760,6 @@ abstract class AppLocalizations {
   /// **'Signed in. Your account details will load when you\'re back online.'**
   String get settingsSignedInOffline;
 
-  /// No description provided for @settingsDevExpireAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev: expire access token'**
-  String get settingsDevExpireAccess;
-
-  /// No description provided for @settingsDevExpireSession.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev: expire whole session'**
-  String get settingsDevExpireSession;
-
   /// No description provided for @appGateUpdateRequiredTitle.
   ///
   /// In en, this message translates to:
@@ -862,42 +850,6 @@ abstract class AppLocalizations {
   /// **'Version unavailable'**
   String get settingsVersionUnknown;
 
-  /// No description provided for @settingsDevGate.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev: simulate app gate'**
-  String get settingsDevGate;
-
-  /// No description provided for @settingsDevGateNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get settingsDevGateNormal;
-
-  /// No description provided for @settingsDevGateUpdateAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Update available'**
-  String get settingsDevGateUpdateAvailable;
-
-  /// No description provided for @settingsDevGateForceUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Force update'**
-  String get settingsDevGateForceUpdate;
-
-  /// No description provided for @settingsDevGateMaintenance.
-  ///
-  /// In en, this message translates to:
-  /// **'Maintenance'**
-  String get settingsDevGateMaintenance;
-
-  /// Mock-only Settings switch that makes every request fail as if the backend could not be reached, to show the offline banner.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev: simulate unreachable backend'**
-  String get settingsDevUnreachable;
-
   /// Settings switch for analytics consent. Shown only when analytics is enabled.
   ///
   /// In en, this message translates to:
@@ -915,12 +867,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate this app'**
   String get settingsRateApp;
-
-  /// Mock-only Settings switch that makes the demo remote config hide the Items list's New item button.
-  ///
-  /// In en, this message translates to:
-  /// **'Dev: remote config hides New item'**
-  String get settingsDevRemoteConfig;
 }
 
 class _AppLocalizationsDelegate

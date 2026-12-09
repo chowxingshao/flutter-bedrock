@@ -46,7 +46,7 @@ class PushTapRouter {
     final location = pushTapLocation(tap.data);
     if (location == null) {
       final raw = tap.data['deepLink'];
-      _logger.info('Push tap ignored: ${_forLog(raw)}');
+      _logger.info('Push tap ignored: ${describeForLog(raw)}');
       return;
     }
     if (_router.routerDelegate.currentConfiguration.isEmpty) {
@@ -60,7 +60,7 @@ class PushTapRouter {
   /// The untrusted [raw] link as a short, single log line: at most
   /// [_maxLoggedLength] characters (then `…`), with control characters and
   /// line separators shown as `?` so a payload cannot forge log lines.
-  static String _forLog(Object? raw) {
+  static String describeForLog(Object? raw) {
     if (raw == null) return '(no deepLink)';
     final runes = raw.toString().runes;
     final kept = String.fromCharCodes(runes.take(_maxLoggedLength));
@@ -82,11 +82,15 @@ class PushTapRouter {
     _open(location);
   }
 
-  void _open(String location) {
+  /// Opens [location] the way a notification tap does: a shell tab with
+  /// `go`, any other route pushed over the current page.
+  static void openLocation(GoRouter router, String location) {
     if (policyFor(Uri.parse(location).path)?.shellTab ?? false) {
-      _router.go(location);
+      router.go(location);
     } else {
-      unawaited(_router.push<void>(location));
+      unawaited(router.push<void>(location));
     }
   }
+
+  void _open(String location) => openLocation(_router, location);
 }

@@ -46,6 +46,9 @@ class AppGateController extends Notifier<AppGateStatus> {
     return AppGateStatus(_evaluate());
   }
 
+  /// When the last check started (null before the first). Read-only.
+  DateTime? get lastCheckedAt => _lastAttempt;
+
   /// Checks now. A check already running is superseded: its answer is
   /// discarded.
   Future<void> retry() => _start();

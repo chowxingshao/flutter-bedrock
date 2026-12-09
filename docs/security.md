@@ -34,6 +34,10 @@ Deep links and `?from=` return paths are untrusted. `safeReturnPath` accepts onl
 
 Versions in `pubspec.yaml` and `tool/native_contract.json` are deliberate. Dependabot proposes updates, and an update lands only through a reviewed pull request.
 
+## Debug drawer
+
+Dev and staging builds carry a debug drawer; it is compiled out of prod and CI checks the prod binaries for it. It never shows token values. Its Services tab shows the privacy-screen mode and the pinning hosts, pin counts and last mismatches ([debug drawer](debug-drawer.md)).
+
 ## Privacy screen
 
 `ENABLE_PRIVACY_SCREEN=true` (on in `.env.dev`, off elsewhere) hides app content in the app switcher, on every screen. Screenshots and screen recording keep working.

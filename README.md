@@ -38,6 +38,7 @@ Follow [Starting a project](docs/starting-a-project.md) for GitHub template crea
 | Development | Safe app rename, wired feature/component generators, architecture and design-token checks |
 | Optional | Demo auth/permissions, push, biometrics, Drift and media integrations |
 | Security | Opt-in privacy screen (app switcher) and certificate pinning, both off by default; see [security](docs/security.md) |
+| Debug tools | Dev/staging-only in-app debug drawer (environment, logs, session, services, mock controls, API mode), compiled out of prod and checked in CI; see [debug drawer](docs/debug-drawer.md) |
 | Delivery | Android/iOS diagnostics, GitHub CI and opt-in signing/release configuration |
 
 ## Everyday commands

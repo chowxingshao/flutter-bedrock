@@ -51,7 +51,7 @@ Backend duties:
 - **Cold start.** The stored policy applies at once, so there is no wait for the network. A check runs in the background and replaces the state when it answers.
 - **Resume.** While open or update-available, the app checks only if the last check was 5 minutes ago or more. While blocked, it always checks.
 - **Retry.** The maintenance Retry button checks immediately. It shows loading while any check runs.
-- No polling and no timers. A resume (and the startup check) joins a check already running. Retry (and the Settings simulator) starts a new check, whose answer supersedes the older one.
+- No polling and no timers. A resume (and the startup check) joins a check already running. Retry (and the debug drawer's "Simulate app gate") starts a new check, whose answer supersedes the older one.
 
 ## Offline and failures
 
@@ -81,7 +81,7 @@ Set `ENABLE_APP_GATES=false`. The app then requests nothing, stores nothing and 
 
 ## Demo
 
-With the mock backend and gates on, Settings shows "Dev: simulate app gate". Picking a scenario sets what the mock answers and re-checks at once:
+With the mock backend and gates on, the debug drawer's Actions tab ([debug drawer](debug-drawer.md)) has "Simulate app gate". Picking a scenario sets what the mock answers and re-checks at once:
 
 | Scenario | Minimum | Recommended | Maintenance |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ With the mock backend and gates on, Settings shows "Dev: simulate app gate". Pic
 | Force update | 999.0.0 | 999.0.0 | no |
 | Maintenance | 0.0.0 | 0.0.0 | yes |
 
-The mock sends no `storeUrl`, so the `.env` fallback is used. The blocking screens show "Dev: reset demo" (mock only), which sets the scenario back to normal, so the demo cannot lock itself. Production rejects the mock, so neither control exists there. See [API and mocks](api-and-mocks.md).
+The mock sends no `storeUrl`, so the `.env` fallback is used. The blocking screens show "Dev: reset demo" (mock only), which sets the scenario back to normal, so the demo cannot lock itself. Production rejects the mock, so neither control exists there (the drawer is not compiled into prod). See [API and mocks](api-and-mocks.md).
 
 ## Replacing the source
 

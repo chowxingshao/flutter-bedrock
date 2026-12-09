@@ -30,7 +30,7 @@ Real remote auth requires implementing AuthRepository (and `SessionRefresher`) a
 - **Offline cold start.** Opening the app offline with a stored token keeps the session. The user is loaded through `AuthRepository.loadCurrentUser()` when the connection returns or the app resumes. Until then Settings shows "Signed in. Your account details will load when you're back online."
 - **Expired notice.** After expiry `lastSignOutReason` is `expired`. The router redirects to login from any page while it is, remembering the page in `?from=`; the login screen shows a localized "session expired" notice once and acknowledges it, and the user returns to the same page after signing in.
 - **Known limitation.** A permission route opened before the user loads after an offline start (for example a deep link to an admin page) shows `/forbidden`, and stays there once the user loads; navigate again.
-- **Dev actions.** With mocks enabled and a user signed in, Settings has "expire access token" and "expire whole session" buttons to exercise both paths. They do not appear on a real backend.
+- **Dev actions.** With mocks enabled and a user signed in, the debug drawer's Actions tab has "Expire access token" and "Expire whole session" buttons to exercise both paths. They do not appear on a real backend.
 
 To adopt your backend, implement `SessionRefresher` in your auth repository and register it in `composeAuth`. The demo token shape (2-minute access tokens, single-use refresh tokens valid for 7 days, `POST /auth/refresh`) is demo-only.
 

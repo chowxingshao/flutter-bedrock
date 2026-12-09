@@ -7,6 +7,7 @@ Flutter Bedrock is feature-first with lightweight inward dependencies.
 - `lib/shared`: semantic theme, tokens, reusable widgets and utilities. Prefer Flutter built-ins themed centrally; wrappers express stable shared behavior.
 - `lib/features`: domain contracts/entities, data mapping/repositories, presentation controllers/screens. Features do not import another feature's data/domain layer.
 - `lib/demo`: deterministic sample API behavior. Injected through Dio, never a core dependency.
+- `lib/debug`: the dev/staging-only debug drawer. Only `lib/app/app.dart`, `lib/bootstrap.dart` and `lib/app/composition/` may import it, and `debugToolsAvailable` compiles it out of prod ([debug drawer](debug-drawer.md)).
 - `lib/catalog`: standalone mobile component playground.
 - `packages/bedrock_api`: generated transport contract, separate from domain entities.
 
