@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/shared/theme/app_motion.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 
-/// The house dialog entrance/exit timing — pass as `animationStyle:` to
-/// `showDialog` (both [showAppConfirmDialog] and [showAppCustomDialog] do)
-/// so every dialog fades in on the same curve. [AppDialogLayout] layers its
+/// The house dialog entrance/exit timing. Pass `AppDialogMotion.of(context)`
+/// as `animationStyle:` to `showDialog` (both [showAppConfirmDialog] and
+/// [showAppCustomDialog] do) so every dialog fades in on the same curve.
+/// It is resolved per call against reduced motion: under reduced motion both
+/// durations are zero and the dialog appears at once (and [AppDialogLayout]
+/// drops its scale). [AppDialogLayout] layers its
 /// own [ScaleTransition] from the route's animation on top of this; neither
 /// Motor nor flutter_animate can drive it — the scale must run on the
 /// route's enter *and* reverse-on-dismiss, which only `ModalRoute.animation`

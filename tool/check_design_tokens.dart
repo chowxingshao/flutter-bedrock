@@ -4,8 +4,9 @@ import 'dart:io';
 // colours, font sizes, icon sizes and animation durations in `lib/` come
 // from `AppSpacing`, `AppRadius`, `context.appColors`, `AppTextStyles`,
 // `AppIconSize` and `AppDuration`, not literals, curves from `AppCurve`, and
-// flutter_animate only inside `lib/shared/` and `lib/bootstrap.dart`. A line is exempt when it, or
-// the line directly above it, carries `// token-ok: <reason>`.
+// flutter_animate only inside `lib/shared/` and `lib/bootstrap.dart`. A line
+// is exempt when it, or the line directly above it, carries
+// `// token-ok: <reason>`.
 
 final _spacingCall = RegExp(
   r'(?<![\w.$])(SizedBox(?:\.square|\.fromSize)?|EdgeInsets(?:Directional)?\.\w+)\s*\(',

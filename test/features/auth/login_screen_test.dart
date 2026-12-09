@@ -104,6 +104,11 @@ void main() {
     expect(fieldX(tester), isNot(rest));
     await tester.pumpAndSettle();
     expect(fieldX(tester), rest);
+    // The meaning is in the text, never the motion alone.
+    expect(
+      find.text('Could not complete this request. Please try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a validation failure does not shake', (tester) async {

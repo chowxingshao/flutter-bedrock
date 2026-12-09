@@ -23,7 +23,7 @@ The new widgets live in `lib/shared/widgets/motion/`. Each has a catalog story.
 
 Each kind of motion has one engine, so the feel is consistent and reduced motion is handled in one place per kind.
 
-- **Motor** (springs and fixed timelines that retarget mid-flight with velocity kept): response motion. `AppPressable` uses `AppMotion.press`; `AppCountUp` uses `AppMotion.count`. Resolve a preset with `AppMotion.resolve(context, preset)` so reduced motion becomes `NoMotion`.
+- **Motor** (springs and fixed timelines that retarget mid-flight with velocity kept): response motion. `AppPressable` uses `AppMotion.press`; `AppCountUp` uses `AppMotion.count`. Resolve a preset with `AppMotion.resolve(context, preset)` so reduced motion becomes `NoMotion`. `NoMotion` jumps to a new target, but a builder given `from:` holds that start value on mount, so a widget that must show its target under reduced motion renders it directly instead (as `AppCountUp` does).
 - **flutter_animate** (global defaults set in `bootstrap.dart`): mount reveals inside `AppReveal` only. It has no reduced-motion awareness, so features never call `.animate()`.
 - **Native controllers**: on-demand timed effects fired after mount (`AppShake`, `AppPop`, `AppPulse`, `AppExpand`, and the catalog recipes).
 - **`AnimatedSwitcher`**: `AppSwap`.
@@ -71,18 +71,18 @@ Motion is reinforcement. A shake needs error text next to it; a pulse needs a se
 | Success check recipe | Drawn complete at once. |
 | `AppReveal`, `AppContentTransition`, shell tab fade | Skip or cross-fade as before. |
 
-If reduced motion turns on while a motion is running, the widget stops it and shows the rest state.
+If reduced motion turns on while a motion is running, the widget stops it and shows the rest state (`AppExpand` jumps to its end size). The exception is `AppSwap`: a switch already running finishes its short fade.
 
 ## Recipes
 
 ### Shared element (Hero)
 
-Use `AppTextHero` on both sides with the same tag. It wraps a `Hero`, blends the two text styles in flight so the font does not jump, renders on a transparent `Material`, and turns itself off under reduced motion. `maxLines` bounds a heading that sits outside a scroll view.
+Use `AppTextHero` on both sides with the same tag. It wraps a `Hero`, blends the two text styles in flight so the font does not jump (the shuttle supplies a complete `DefaultTextStyle`, so it needs no `Material`), and turns itself off under reduced motion. `maxLines` can bound a short heading; a heading that must show its whole text goes in a height-bounded scroll view instead.
 
 For a list row, `AppListTile.titleHeroTag` makes the row's title the hero. The Items feature is the worked example:
 
 - `items_screen.dart` gives each row `titleHeroTag: itemNameHeroTag(item.id)` and passes the item name as the route `extra`, always.
-- `item_detail_screen.dart` renders `AppTextHero` with the same tag, bounded to two lines, above the async view.
+- `item_detail_screen.dart` renders `AppTextHero` with the same tag above the async view, in a `SingleChildScrollView` capped at 30% of the screen height, so a long name stays fully readable and Edit and Delete stay on screen.
 - `app_router.dart` reads `extra` as `initialName`.
 
 The first-frame rule: a hero flies only if the destination route has a hero with the same tag in its first frame. Detail data usually arrives after a loading frame, so the detail heading must not sit inside `AppAsyncView` (during the content cross-fade it would also duplicate the tag). Seed it from `extra` (the name the list already has), switch to the loaded name when it arrives, and accept that a deep link without `extra` shows no flight.

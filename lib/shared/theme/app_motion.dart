@@ -44,6 +44,10 @@ abstract final class AppMotion {
 
   /// Resolves [m] against the OS reduced-motion setting: a real motion, or a
   /// motion that holds at its current value and jumps straight to target.
+  ///
+  /// With `from:` on mount, `NoMotion` holds the start value, so a widget that
+  /// must show the target under reduced motion renders it directly instead
+  /// (see `AppCountUp`).
   static Motion resolve(BuildContext c, Motion m) =>
       c.reduceMotion ? const NoMotion() : m;
 

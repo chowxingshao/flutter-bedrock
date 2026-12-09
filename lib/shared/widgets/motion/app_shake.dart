@@ -14,8 +14,7 @@ import 'package:flutter_bedrock/shared/widgets/motion/triggered_motion.dart';
 ///   (two failed sign-ins in a row), use a counter, not a bool.
 /// * Never carry meaning by motion alone: always show the error text too.
 ///   Under reduced motion the shake does nothing.
-/// * A paint-time translate: layout, hit-testing and the child's state are
-///   unaffected.
+/// * A translate: layout and the child's state are unaffected.
 class AppShake extends StatefulWidget {
   const AppShake({required this.trigger, required this.child, super.key});
 

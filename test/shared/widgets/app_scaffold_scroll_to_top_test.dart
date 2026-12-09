@@ -15,14 +15,16 @@ void main() {
     ),
   );
 
-  Duration opacityDuration(WidgetTester tester) => tester
-      .widget<AnimatedOpacity>(
+  AnimatedOpacity buttonOpacity(WidgetTester tester) =>
+      tester.widget<AnimatedOpacity>(
         find.descendant(
           of: find.byType(AppScaffold),
           matching: find.byType(AnimatedOpacity),
         ),
-      )
-      .duration;
+      );
+
+  Duration opacityDuration(WidgetTester tester) =>
+      buttonOpacity(tester).duration;
 
   testWidgets('scroll-to-top animates in normally', (tester) async {
     await pumpApp(tester, page());
@@ -39,8 +41,13 @@ void main() {
     expect(opacityDuration(tester), Duration.zero);
     // pumpApp's theme leaves one ambient ticker running; measure against it.
     final ambient = tester.binding.transientCallbackCount;
+    expect(buttonOpacity(tester).opacity, 0);
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pump();
     expect(tester.binding.transientCallbackCount, ambient);
+    // The button is there and fully opaque on this frame.
+    expect(buttonOpacity(tester).opacity, 1);
+    expect(find.byTooltip('Scroll to top'), findsOneWidget);
+    expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
   });
 }
