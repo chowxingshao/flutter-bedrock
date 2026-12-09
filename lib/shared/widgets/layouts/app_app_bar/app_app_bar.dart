@@ -19,11 +19,12 @@ class AppBarAction {
     this.label,
     this.tooltip,
     this.badgeCount,
+    this.key,
   }) : items = null;
 
   /// An overflow "more" action: taps open an [AppMenu] of [items] instead of
   /// firing a single callback directly.
-  const AppBarAction.menu({required this.items, this.tooltip})
+  const AppBarAction.menu({required this.items, this.tooltip, this.key})
     : icon = AppIcons.moreOptions,
       onPressed = null,
       label = null,
@@ -41,6 +42,10 @@ class AppBarAction {
   /// Set only by [AppBarAction.menu] — when non-null, the action renders as an
   /// overflow trigger opening these items instead of calling [onPressed].
   final List<AppMenuItem>? items;
+
+  /// Key of the rendered button, so a test can find this action even when
+  /// its tooltip repeats elsewhere on screen.
+  final Key? key;
 }
 
 /// The app's top bar (Figma `AppTopBar`). Implements [PreferredSizeWidget] so it
@@ -104,7 +109,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final actionButtons = actions
-        ?.map<Widget>((a) => _AppActionButton(action: a))
+        ?.map<Widget>((a) => _AppActionButton(key: a.key, action: a))
         .toList();
     final leadingWidget = _resolveLeading(context);
     // A subtitle can't be centred, so a title stack is always left-aligned.
@@ -231,7 +236,7 @@ class _AppBackButton extends StatelessWidget {
 }
 
 class _AppActionButton extends StatelessWidget {
-  const _AppActionButton({required this.action});
+  const _AppActionButton({required this.action, super.key});
 
   final AppBarAction action;
 

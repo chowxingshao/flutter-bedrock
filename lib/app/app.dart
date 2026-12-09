@@ -12,6 +12,8 @@ import 'package:flutter_bedrock/core/localization/locale_controller.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_bedrock/core/security/privacy_screen/privacy_overlay.dart';
+import 'package:flutter_bedrock/debug/debug_drawer_host.dart';
+import 'package:flutter_bedrock/debug/debug_tools.dart';
 import 'package:flutter_bedrock/demo/mock_backend_provider.dart';
 import 'package:flutter_bedrock/demo/reset_demo.dart';
 import 'package:flutter_bedrock/features/app_gate/data/app_gate_providers.dart';
@@ -25,6 +27,7 @@ import 'package:flutter_bedrock/shared/widgets/feedback/app_skeletonizer_scope.d
 import 'package:flutter_bedrock/shared/widgets/feedback/loading_overlay.dart';
 import 'package:flutter_bedrock/shared/widgets/feedback/online_status_scope.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Root widget. Wires together theming, localization, routing, and the global
 /// loading overlay. Kept deliberately thin â€” all wiring lives in providers.
@@ -126,6 +129,20 @@ class _AppState extends ConsumerState<App> {
     super.dispose();
   }
 
+  /// Dev/staging only (docs/debug-drawer.md): the bug button and drawer over
+  /// [child], gate screens included. `debugToolsAvailable` is a compile-time
+  /// constant, so prod builds contain no drawer at all; the loaded, non-prod
+  /// Env is the runtime second guard.
+  Widget _withDebugTools(Widget child, GoRouter router, Env? env) {
+    if (debugToolsAvailable && env != null && !env.flavor.isProd) {
+      return DebugDrawerHost(
+        backButtonDispatcher: router.backButtonDispatcher,
+        child: child,
+      );
+    }
+    return child;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (ref.watch(authEnabledProvider)) ref.watch(authUserLoaderProvider);
@@ -134,6 +151,7 @@ class _AppState extends ConsumerState<App> {
     final resetDemoAction = backend == null ? null : () => resetDemo(ref);
     final locale = ref.watch(localeControllerProvider);
     final mode = ref.watch(themeModeControllerProvider);
+    final env = ref.watch(envProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -161,21 +179,25 @@ class _AppState extends ConsumerState<App> {
           child: PrivacyOverlay(
             // read: the mode is fixed at startup.
             mode: ref.read(privacyScreenModeProvider),
-            child: Consumer(
-              builder: (context, ref, child) => OnlineStatusScope(
-                isOnline: ref.watch(onlineStatusProvider).value ?? true,
-                child: child!,
-              ),
-              child: AppGate(
-                navigatorKey: router.routerDelegate.navigatorKey,
-                backButtonDispatcher: router.backButtonDispatcher,
-                onResetDemo: resetDemoAction,
-                child: LoadingOverlay(
-                  child: AppSkeletonizerScope(
-                    child: child ?? const SizedBox.shrink(),
+            child: _withDebugTools(
+              Consumer(
+                builder: (context, ref, child) => OnlineStatusScope(
+                  isOnline: ref.watch(onlineStatusProvider).value ?? true,
+                  child: child!,
+                ),
+                child: AppGate(
+                  navigatorKey: router.routerDelegate.navigatorKey,
+                  backButtonDispatcher: router.backButtonDispatcher,
+                  onResetDemo: resetDemoAction,
+                  child: LoadingOverlay(
+                    child: AppSkeletonizerScope(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
+              router,
+              env,
             ),
           ),
         );
