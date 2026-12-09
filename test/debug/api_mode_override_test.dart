@@ -20,6 +20,20 @@ void main() {
     expect(readApiModeOverride('prod'), isNull);
   });
 
+  test('the env file mode follows Env.fromMap defaults', () {
+    expect(envFileApiMode(Flavor.dev, const {}), ApiMode.mock);
+    expect(envFileApiMode(Flavor.staging, const {}), ApiMode.mock);
+    expect(envFileApiMode(Flavor.prod, const {}), ApiMode.remote);
+    expect(
+      envFileApiMode(Flavor.dev, const {'API_MODE': 'remote'}),
+      ApiMode.remote,
+    );
+    expect(
+      envFileApiMode(Flavor.prod, const {'API_MODE': 'mock'}),
+      ApiMode.mock,
+    );
+  });
+
   test('remote points API_BASE_URL at REMOTE_API_BASE_URL', () {
     expect(apiModeOverrides(ApiMode.remote, _file), {
       'API_MODE': 'remote',

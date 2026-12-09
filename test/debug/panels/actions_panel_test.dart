@@ -3,6 +3,7 @@ import 'package:flutter_bedrock/app/router/app_router.dart';
 import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/config/flavor.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
+import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
 import 'package:flutter_bedrock/core/network/connectivity/reachability_connectivity_service.dart';
 import 'package:flutter_bedrock/core/remote_config/config_key.dart';
@@ -81,6 +82,9 @@ void main() {
   late KeyValueStore store;
   late _MemoryStorage storage;
   late SessionManager session;
+  late AppLogger logger;
+
+  setUp(() => logger = AppLogger());
 
   Future<void> setUpStore([Map<String, Object> values = const {}]) async {
     SharedPreferences.setMockInitialValues(values);
@@ -367,7 +371,11 @@ void main() {
       );
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [...base(), goRouterProvider.overrideWithValue(router)],
+          overrides: [
+            ...base(),
+            goRouterProvider.overrideWithValue(router),
+            loggerProvider.overrideWithValue(logger),
+          ],
           child: MaterialApp.router(
             routerConfig: router,
             theme: AppTheme.forBrightness(Brightness.light),
@@ -400,6 +408,22 @@ void main() {
       expect(find.text('Refused: not an app link'), findsOneWidget);
       expect(find.textContaining('item '), findsNothing);
       expect(closed, 0);
+      final log = logger.talker.history
+          .map((e) => e.generateTextMessage())
+          .join('\n');
+      expect(log, contains('Deep link refused: https://evil.example/x'));
+    });
+
+    testWidgets('a refused link is logged sanitized and length-limited', (
+      tester,
+    ) async {
+      await pumpWithRouter(tester);
+      await enter(tester, 'x${'a' * 300}');
+      final log = logger.talker.history
+          .map((e) => e.generateTextMessage())
+          .join('\n');
+      expect(log, contains('Deep link refused: x${'a' * 199}…'));
+      expect(log, isNot(contains('a' * 201)));
     });
   });
 
@@ -495,6 +519,21 @@ void main() {
         find.text('Close and reopen the app to use mock.'),
         findsOneWidget,
       );
+      // The selector shows the mode the next launch uses.
+      final selected = tester
+          .widget<SegmentedButton<ApiMode>>(
+            find.byType(SegmentedButton<ApiMode>),
+          )
+          .selected;
+      expect(selected, {ApiMode.mock});
+      // Choosing it again is a no-op: no dialog, no second wipe, no message.
+      storage.values['token'] = 'kept';
+      await choose(tester, 'Mock');
+      expect(find.text('Switch'), findsNothing);
+      expect(storage.values['token'], 'kept');
+      // Choosing the running mode (remote) is a switch.
+      await choose(tester, 'Remote');
+      expect(find.text('Switch'), findsOneWidget);
     });
 
     testWidgets('choosing the mode the next launch uses does nothing', (

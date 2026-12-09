@@ -10,6 +10,13 @@ ApiMode? readApiModeOverride(String? stored) => switch (stored) {
   _ => null,
 };
 
+/// The mode the env file selects: `API_MODE` when set, else the `Env.fromMap`
+/// default (prod remote, otherwise mock). This is what the next launch uses
+/// when no override is stored.
+ApiMode envFileApiMode(Flavor flavor, Map<String, String> fileValues) =>
+    readApiModeOverride(fileValues['API_MODE']) ??
+    (flavor.isProd ? ApiMode.remote : ApiMode.mock);
+
 /// The env values [mode] replaces. Remote targets `REMOTE_API_BASE_URL`;
 /// mock keeps the file's base URL (the mock adapter answers everything).
 Map<String, String> apiModeOverrides(

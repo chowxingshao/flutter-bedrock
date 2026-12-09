@@ -70,6 +70,12 @@ class _ActionsPanelState extends ConsumerState<ActionsPanel> {
   void _openLink() {
     final location = pushTapLocation({'deepLink': _link.text.trim()});
     if (location == null) {
+      ref
+          .read(loggerProvider)
+          .info(
+            'Deep link refused: '
+            '${PushTapRouter.describeForLog(_link.text.trim())}',
+          );
       setState(() => _linkMessage = 'Refused: not an app link');
       return;
     }
@@ -82,18 +88,18 @@ class _ActionsPanelState extends ConsumerState<ActionsPanel> {
     final env = ref.read(envProvider)!;
     final file = ref.read(envFileValuesProvider);
     final store = ref.read(keyValueStoreProvider);
+    final fileMode = envFileApiMode(env.flavor, file);
     final next =
-        readApiModeOverride(store.getString(DebugPrefKeys.apiMode)) ??
-        env.apiMode;
-    if (mode == next) return;
+        readApiModeOverride(store.getString(DebugPrefKeys.apiMode)) ?? fileMode;
+    if (mode == next) {
+      setState(() => _apiModeMessage = null);
+      return;
+    }
     final refusal = apiModeRefusal(env.flavor, file, mode);
     if (refusal != null) {
       setState(() => _apiModeMessage = refusal);
       return;
     }
-    final fileMode =
-        readApiModeOverride(file['API_MODE']) ??
-        (env.flavor.isProd ? ApiMode.remote : ApiMode.mock);
     final confirmed = await showAppConfirmDialog(
       context,
       title: 'Switch to ${mode.name}?',
@@ -161,7 +167,7 @@ class _ActionsPanelState extends ConsumerState<ActionsPanel> {
     final mode = env == null
         ? null
         : readApiModeOverride(store.getString(DebugPrefKeys.apiMode)) ??
-              env.apiMode;
+              envFileApiMode(env.flavor, file);
     final remoteUrlMissing =
         (file['REMOTE_API_BASE_URL']?.trim() ?? '').isEmpty;
 

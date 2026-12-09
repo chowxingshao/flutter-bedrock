@@ -17,6 +17,7 @@ void main() {
     WidgetTester tester, {
     required Map<String, String> values,
     Map<String, Object> prefs = const {},
+    Map<String, String>? running,
     double textScale = 1,
     ThemeMode themeMode = ThemeMode.light,
   }) async {
@@ -28,7 +29,9 @@ void main() {
       textScale: textScale,
       themeMode: themeMode,
       overrides: [
-        envProvider.overrideWithValue(Env.fromMap(Flavor.dev, values)),
+        envProvider.overrideWithValue(
+          Env.fromMap(Flavor.dev, running ?? values),
+        ),
         envFileValuesProvider.overrideWithValue(values),
         keyValueStoreProvider.overrideWithValue(store),
         appInfoProvider.overrideWithValue(
@@ -79,6 +82,48 @@ void main() {
       prefs: {DebugPrefKeys.apiMode: 'remote'},
     );
     expect(find.textContaining('Next launch: remote'), findsOneWidget);
+  });
+
+  const remoteRunning = {
+    'API_MODE': 'remote',
+    'API_BASE_URL': 'https://api.example.com',
+    'ENABLE_AUTH': 'false',
+  };
+  const mockFile = {
+    'API_MODE': 'mock',
+    'REMOTE_API_BASE_URL': 'https://api.example.com',
+    'ENABLE_AUTH': 'false',
+  };
+
+  testWidgets('an override equal to the running mode shows it as active', (
+    tester,
+  ) async {
+    await pumpEnv(
+      tester,
+      values: mockFile,
+      running: remoteRunning,
+      prefs: {DebugPrefKeys.apiMode: 'remote'},
+    );
+    expect(find.text('API mode override active: remote.'), findsOneWidget);
+    expect(find.textContaining('Next launch'), findsNothing);
+  });
+
+  testWidgets('a next launch differing from running shows with no key', (
+    tester,
+  ) async {
+    await pumpEnv(tester, values: mockFile, running: remoteRunning);
+    expect(
+      find.text('Next launch: mock. Close and reopen the app.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no banner when the next launch matches the running mode', (
+    tester,
+  ) async {
+    await pumpEnv(tester, values: mockFile);
+    expect(find.textContaining('Next launch'), findsNothing);
+    expect(find.textContaining('override active'), findsNothing);
   });
 
   testWidgets('2x text in dark mode does not overflow', (tester) async {

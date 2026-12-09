@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/core/di/providers.dart';
 import 'package:flutter_bedrock/debug/api_mode_override.dart';
+import 'package:flutter_bedrock/debug/debug_providers.dart';
 import 'package:flutter_bedrock/debug/debug_tools.dart';
 import 'package:flutter_bedrock/debug/panels/debug_section.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_spacing.dart';
@@ -22,18 +23,20 @@ class EnvironmentPanel extends ConsumerWidget {
     final stored = readApiModeOverride(
       ref.watch(keyValueStoreProvider).getString(DebugPrefKeys.apiMode),
     );
+    final next =
+        stored ?? envFileApiMode(env.flavor, ref.watch(envFileValuesProvider));
     final c = env.capabilities;
     String onOff({required bool on}) => on ? 'on' : 'off';
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        if (stored != null)
+        if (next != env.apiMode || stored != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: AppBanner(
-              message: stored == env.apiMode
-                  ? 'API mode override active: ${stored.name}.'
-                  : 'Next launch: ${stored.name}. Close and reopen the app.',
+              message: next == env.apiMode
+                  ? 'API mode override active: ${next.name}.'
+                  : 'Next launch: ${next.name}. Close and reopen the app.',
               // MaterialBanner requires one action; this is a disabled
               // status chip, not a control.
               actions: const [
