@@ -5,6 +5,8 @@ import 'package:flutter_bedrock/core/notifications/push_tap_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../support/pump_router.dart';
+
 class _Source implements PushTapSource {
   final taps = PendingTapStream();
   @override
@@ -74,5 +76,29 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('item 2'), findsOneWidget);
     expect(find.text('item 1'), findsNothing);
+  });
+
+  group('openLocation', () {
+    testWidgets('pushes a non-tab route so Back returns', (tester) async {
+      final router = await pumpRouter(tester, '/home');
+
+      PushTapRouter.openLocation(router, '/items/1');
+      await tester.pumpAndSettle();
+      expect(currentLocation(router), '/items/1');
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(currentLocation(router), '/home');
+    });
+
+    testWidgets('goes to a shell tab', (tester) async {
+      final router = await pumpRouter(tester, '/home');
+
+      PushTapRouter.openLocation(router, '/settings');
+      await tester.pumpAndSettle();
+
+      expect(currentLocation(router), '/settings');
+      expect(router.canPop(), isFalse);
+    });
   });
 }

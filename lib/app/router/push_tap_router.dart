@@ -82,11 +82,15 @@ class PushTapRouter {
     _open(location);
   }
 
-  void _open(String location) {
+  /// Opens [location] the way a notification tap does: a shell tab with
+  /// `go`, any other route pushed over the current page.
+  static void openLocation(GoRouter router, String location) {
     if (policyFor(Uri.parse(location).path)?.shellTab ?? false) {
-      _router.go(location);
+      router.go(location);
     } else {
-      unawaited(_router.push<void>(location));
+      unawaited(router.push<void>(location));
     }
   }
+
+  void _open(String location) => openLocation(_router, location);
 }
