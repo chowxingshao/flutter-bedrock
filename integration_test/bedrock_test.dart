@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bedrock/app/app.dart';
 import 'package:flutter_bedrock/app/composition/auth_composition.dart';
 import 'package:flutter_bedrock/app/composition/database_composition.dart';
+import 'package:flutter_bedrock/app/composition/debug_composition.dart';
 import 'package:flutter_bedrock/app/composition/product_services.dart';
 import 'package:flutter_bedrock/app/composition/security_composition.dart';
 import 'package:flutter_bedrock/app/database/app_database.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/core/storage/freshness.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/debug/debug_tools.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
 import 'package:flutter_bedrock/features/auth/data/auth_providers.dart';
@@ -46,6 +48,7 @@ void main() {
     final backend = MockBackend(requireAuth: auth);
     final adapter = MockDioAdapter(backend, scenario: scenario);
     await configureDependencies(env, adapter: adapter);
+    registerDebugTools(env);
     getIt
       ..registerSingleton(backend)
       ..registerSingleton(adapter);
@@ -62,6 +65,8 @@ void main() {
       PrefKeys.reviewFirstSeen,
       PrefKeys.reviewSignificantEvents,
       PrefKeys.reviewLastRequested,
+      DebugPrefKeys.apiMode,
+      DebugPrefKeys.buttonPosition,
     ]) {
       await store.remove(key);
     }

@@ -11,6 +11,8 @@ import 'package:flutter_bedrock/core/review/review_platform.dart';
 import 'package:flutter_bedrock/core/review/review_policy.dart';
 import 'package:flutter_bedrock/core/review/review_prompter.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/debug/debug_tools.dart';
+import 'package:flutter_bedrock/debug/recording_analytics_sink.dart';
 import 'package:flutter_bedrock/demo/mock_remote_config_source.dart';
 
 /// Builds the analytics sinks. Called only when `ENABLE_ANALYTICS=true`.
@@ -60,6 +62,9 @@ Future<void> registerProductServices({
           sinks: [
             ...sinks,
             if (!env.flavor.isProd) DebugAnalyticsSink(logger),
+            if (debugToolsAvailable &&
+                getIt.isRegistered<RecordingAnalyticsSink>())
+              getIt<RecordingAnalyticsSink>(),
           ],
           store: store,
           logger: logger,

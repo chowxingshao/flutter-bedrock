@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_bedrock/app/composition/debug_composition.dart';
 import 'package:flutter_bedrock/app/composition/product_services.dart';
 import 'package:flutter_bedrock/core/analytics/analytics_event.dart';
 import 'package:flutter_bedrock/core/analytics/analytics_service.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_bedrock/core/remote_config/remote_config.dart';
 import 'package:flutter_bedrock/core/remote_config/remote_config_source.dart';
 import 'package:flutter_bedrock/core/review/review_prompter.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/debug/recording_analytics_sink.dart' as debug;
 import 'package:flutter_bedrock/demo/mock_remote_config_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,6 +99,20 @@ void main() {
       expect(logText(logger), contains('analytics: demo_event'));
     },
   );
+
+  test('analytics on: the debug recorder gets scrubbed events', () async {
+    final env = Env.fromMap(Flavor.dev, _allOn);
+    registerDebugTools(env);
+    await register(env, sinks: (_) async => const []);
+    getIt<AnalyticsService>().log(
+      const AnalyticsEvent('demo_event', {'email': 'a@b.com', 'plan': 'pro'}),
+    );
+    await Future<void>.delayed(Duration.zero);
+    final events = getIt<debug.RecordingAnalyticsSink>().events;
+    final params = events.firstWhere((e) => e.name == 'demo_event').params;
+    expect(params, isNot(contains('email')));
+    expect(params['plan'], 'pro');
+  });
 
   test(
     'analytics in prod: no debug sink, and a notice without sinks',
