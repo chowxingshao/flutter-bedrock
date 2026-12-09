@@ -3,7 +3,8 @@ import 'dart:io';
 // Enforces the design-token rules (docs/rules/styling.md): spacing, radius,
 // colours, font sizes, icon sizes and animation durations in `lib/` come
 // from `AppSpacing`, `AppRadius`, `context.appColors`, `AppTextStyles`,
-// `AppIconSize` and `AppDuration`, not literals. A line is exempt when it, or
+// `AppIconSize` and `AppDuration`, not literals, curves from `AppCurve`, and
+// flutter_animate only inside `lib/shared/` and `lib/bootstrap.dart`. A line is exempt when it, or
 // the line directly above it, carries `// token-ok: <reason>`.
 
 final _spacingCall = RegExp(
@@ -34,6 +35,10 @@ final _durationParameter = RegExp(
 );
 final _durationValue = RegExp(
   r'^\s*(milliseconds|seconds)\s*:\s*(\d+)\s*,?\s*$',
+);
+final _rawCurve = RegExp(r'(?<![\w.$])Curves\.(\w+)');
+final _flutterAnimateImport = RegExp(
+  r'''^\s*import\s+['"]package:flutter_animate/''',
 );
 final _durationEntry = RegExp(
   r'static const Duration (\w+) = Duration\(milliseconds: (\d+)\);',
@@ -349,6 +354,28 @@ List<String> tokenViolations(
                 'token or justify it with // token-ok: <reason>',
     );
   }
+  for (final match in _rawCurve.allMatches(code)) {
+    report(
+      match.start,
+      'Curves.${match.group(1)} is a raw curve; use an AppCurve token',
+    );
+  }
+
+  // Import URIs are string literals, which `code` blanks, so this reads the
+  // raw lines (a commented-out import starts with `//` and never matches).
+  if (!file.startsWith('lib/shared/') && file != 'lib/bootstrap.dart') {
+    var offset = 0;
+    for (final line in lines) {
+      if (_flutterAnimateImport.hasMatch(line)) {
+        report(
+          offset,
+          'flutter_animate is imported outside lib/shared; use the shared '
+          'motion widgets (AppReveal, lib/shared/widgets/motion)',
+        );
+      }
+      offset += line.length + 1;
+    }
+  }
   return violations;
 }
 
@@ -395,7 +422,8 @@ void main() {
   if (violations.isEmpty) {
     stdout.writeln(
       'Design tokens clean: no raw spacing, radius, colours, font sizes, '
-      'icon sizes or animation durations.',
+      'icon sizes, animation durations, raw curves or stray flutter_animate '
+      'imports.',
     );
     return;
   }

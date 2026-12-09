@@ -192,6 +192,23 @@ abstract final class AppDuration {
         hasLength(1),
       );
     });
+
+    test('a Curves reference outside the theme', () {
+      expect(
+        scan('final c = Curves.easeIn;').single,
+        'lib/features/demo/demo.dart:1: Curves.easeIn is a raw curve; '
+        'use an AppCurve token',
+      );
+    });
+
+    test('a flutter_animate import outside lib/shared', () {
+      expect(
+        scan("import 'package:flutter_animate/flutter_animate.dart';\n").single,
+        'lib/features/demo/demo.dart:1: flutter_animate is imported outside '
+        'lib/shared; use the shared motion widgets (AppReveal, '
+        'lib/shared/widgets/motion)',
+      );
+    });
   });
 
   group('allows', () {
@@ -215,6 +232,33 @@ abstract final class AppDuration {
     ]) {
       test(source, () => expect(scan(source), isEmpty));
     }
+  });
+
+  test('flutter_animate is allowed in lib/shared and bootstrap', () {
+    const source = "import 'package:flutter_animate/flutter_animate.dart';\n";
+    for (final file in [
+      'lib/shared/widgets/app_reveal/app_reveal.dart',
+      'lib/bootstrap.dart',
+    ]) {
+      expect(
+        tokenViolations(
+          file,
+          source,
+          spacing: spacing,
+          radius: radius,
+          iconSizes: iconSizes,
+          durations: durations,
+        ),
+        isEmpty,
+      );
+    }
+  });
+
+  test('token-ok exempts a Curves reference', () {
+    expect(
+      scan('final c = Curves.easeIn; // token-ok: matches a native control'),
+      isEmpty,
+    );
   });
 
   test('scope skips theme, generated and l10n output', () {

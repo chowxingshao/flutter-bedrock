@@ -113,6 +113,44 @@ AnimatedOpacity(duration: AppDuration.normal, opacity: 1, child: child);
 
 **Enforced by:** `tool/check_design_tokens.dart`, `test/tool/design_tokens_test.dart` (case `an animation Duration literal`)
 
+## Curves from AppCurve
+
+Animation curves come from `AppCurve` (`enter`, `exit`, `swap`, `overshoot`), so every motion eases the same way. `Curves.*` is only used inside `lib/shared/theme/`, where `AppCurve` is defined.
+
+Incorrect:
+
+```dart
+AnimatedOpacity(duration: AppDuration.normal, curve: Curves.easeIn, opacity: 1, child: child);
+```
+
+Correct:
+
+```dart
+AnimatedOpacity(duration: AppDuration.normal, curve: AppCurve.enter, opacity: 1, child: child);
+```
+
+**Enforced by:** `tool/check_design_tokens.dart`, `test/tool/design_tokens_test.dart` (case `a Curves reference outside the theme`)
+
+## Motion through shared widgets
+
+flutter_animate has no reduced-motion awareness, so features never call `.animate()` themselves: they use `AppReveal` and the widgets in `lib/shared/widgets/motion/` (`AppShake`, `AppPop`, `AppPulse`, `AppCountUp`, `AppSwap`, `AppExpand`), which all honour reduced motion. Only `lib/shared/` and `lib/bootstrap.dart` import flutter_animate (docs/motion.md).
+
+Incorrect:
+
+```dart
+import 'package:flutter_animate/flutter_animate.dart';
+
+Widget build(BuildContext context) => form.animate().shake();
+```
+
+Correct:
+
+```dart
+Widget build(BuildContext context) => AppShake(trigger: failedAttempts, child: form);
+```
+
+**Enforced by:** `tool/check_design_tokens.dart`, `test/tool/design_tokens_test.dart` (case `a flutter_animate import outside lib/shared`)
+
 ## Exceptions need a reason
 
 When a value is deliberately off the scale, put `// token-ok: <reason>` on the same line or the line above. A marker without a reason is itself a violation. Prefer adding a token when the value will be reused.
