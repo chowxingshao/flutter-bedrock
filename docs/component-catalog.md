@@ -10,7 +10,7 @@ The catalog opens on ten family tiles: actions, inputs, selection, surfaces, nav
 
 - A family tile opens a list with one tile per widget story, sorted by widget name.
 - A story tile opens the story page: the widget name, an optional one-line note, then every state in order. Each state has a small heading and sits in an `AppCard`. You scroll; there is no state picker.
-- A **showcase** is a page that shows a flow, not one widget. There are two: "Motion engine" (family motion) and "API scenarios" (family API). They are listed after the stories of their family and defined in `lib/catalog/catalog_showcases.dart`.
+- A **showcase** is a page that shows a flow, not one widget. There are three: "Motion engine" and "Motion recipes" (family motion) and "API scenarios" (family API). They are listed after the stories of their family and defined in `lib/catalog/catalog_showcases.dart`.
 
 ## Adding a story
 

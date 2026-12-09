@@ -3,6 +3,18 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
+## 2026-12-09 07:43 — Motion library
+
+- Added: six shared motion widgets in `lib/shared/widgets/motion/`: `AppShake`, `AppPop`, `AppPulse`, `AppCountUp`, `AppSwap` and `AppExpand`, each with a catalog story, behaviour tests and reduced-motion handling; one-shot motions replay when a `trigger` value changes.
+- Added: `AppTextHero` (a text `Hero` with a style-blending shuttle, off under reduced motion, optional `maxLines`) and `AppListTile.titleHeroTag`.
+- Added: a "Motion recipes" catalog showcase (flip card and drawn success check, `lib/catalog/motion_recipes.dart`).
+- Added: two token-guard rules in `tool/check_design_tokens.dart`: `Curves.` outside `lib/shared/theme/`, and `flutter_animate` imports outside `lib/shared/` and `lib/bootstrap.dart`.
+- Added: motion tokens: `AppScale` (`pressSubtle`, `press`, `pressStrong`, `pop`, `pulse`, `swapIn`, `dialogIn`), `AppDuration.stagger` and `AppMotion.shakeDistance`.
+- Changed: the login form shakes on a failed sign-in; the Items name is a hero from the list to the detail screen, and the detail heading sits above the async view (two lines at most) so the flight has a destination on the first frame.
+- Changed: `AppDialogMotion.of(context)` replaces `AppDialogMotion.style`; `AppPressable` scales and `AppMotion.stagger` come from the new tokens.
+- Changed: `docs/motion.md` is rewritten around a "which motion for what" table.
+- Fixed: dialogs, the scroll-to-top button and the splash animation now honour reduced motion.
+
 ## 2026-12-09 11:23 — Debug drawer
 
 - Added: a dev/staging-only in-app debug drawer (`lib/debug/`), opened from a draggable floating bug button, with Environment, Logs, Session, Services and Actions tabs. It never shows token values (docs/debug-drawer.md).

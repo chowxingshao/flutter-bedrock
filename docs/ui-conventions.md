@@ -26,4 +26,4 @@ Spacing, radius, colours, font sizes, icon sizes and animation durations come fr
 
 Shared loading/error/layout and motion helpers remain infrastructure. Feature-specific compositions, including author bylines, Markdown rendering, info/file cards, messaging/emoji pickers, avatar groups, section headers and prebuilt counters are intentionally absent.
 
-See [motion](motion.md) to build your own animations with the included engines.
+See [motion](motion.md) to build your own animations with the included engines. Reach for the shared motion widgets (`lib/shared/widgets/motion/`) before building an animation; docs/motion.md says which one fits.
