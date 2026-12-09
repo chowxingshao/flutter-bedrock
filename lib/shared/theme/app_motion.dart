@@ -15,6 +15,9 @@ import 'package:motor/motor.dart';
 ///   The convention for consuming them is `AppReveal`, never an ad-hoc
 ///   `.animate()` call, since flutter_animate has no OS reduced-motion
 ///   awareness — see [AppReveal]'s own short-circuit.
+/// * **Native controllers** drive *on-demand timed effects* fired after
+///   mount (`AppShake`, `AppPop`, `AppPulse`, `AppExpand`), and
+///   `AnimatedSwitcher` drives `AppSwap`. Count-up (`AppCountUp`) is Motor.
 /// * The `duration`/`fade`/`offset`/`curve` resolvers back the
 ///   route/backdrop/intrinsic-measure transitions neither package can reach
 ///   (e.g. [AppContentTransition], the shell tab fade-through).
@@ -53,7 +56,12 @@ abstract final class AppMotion {
   static const Duration revealIn = AppDuration.moderate;
 
   /// Per-item interval for a staggered [AppReveal.list].
-  static const Duration stagger = Duration(milliseconds: 60);
+  static const Duration stagger = AppDuration.stagger;
+
+  // ── on-demand effects ──
+
+  /// How far `AppShake` travels each side of rest, in logical pixels.
+  static const double shakeDistance = 8;
 
   // ── native-transition resolvers ──
   //
