@@ -16,10 +16,14 @@ DateTime? jwtExpiry(String token) {
     if (payload is! Map<String, dynamic>) return null;
     final exp = payload['exp'];
     if (exp is! num) return null;
-    // The token is untrusted: anything DateTime cannot represent is unknown.
-    final ms = exp * 1000;
-    if (!ms.isFinite || ms.abs() > _maxDateTimeMs) return null;
-    return DateTime.fromMillisecondsSinceEpoch(ms.round(), isUtc: true);
+    // The token is untrusted. Bound exp before multiplying: an integer exp
+    // would wrap in 64-bit arithmetic. Anything DateTime cannot represent
+    // is unknown.
+    if (!exp.isFinite || exp.abs() > _maxDateTimeMs / 1000) return null;
+    return DateTime.fromMillisecondsSinceEpoch(
+      (exp * 1000).round(),
+      isUtc: true,
+    );
   } on FormatException {
     return null;
   }

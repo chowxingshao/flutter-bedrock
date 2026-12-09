@@ -37,6 +37,8 @@ void main() {
     expect(jwtExpiry(_jwt({'exp': 1e300})), isNull);
     expect(jwtExpiry(_rawJwt('{"exp":1e999}')), isNull);
     expect(jwtExpiry(_rawJwt('{"exp":-1e999}')), isNull);
+    // Integer exp: exp * 1000 would wrap in 64-bit arithmetic.
+    expect(jwtExpiry(_rawJwt('{"exp":18446744073709552}')), isNull);
   });
 
   test('tokenExpiry prefers the JWT, then the mock backend', () {
