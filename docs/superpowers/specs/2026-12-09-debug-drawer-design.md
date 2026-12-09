@@ -51,7 +51,7 @@ lib/debug/
 
 - Placement in `App`'s `MaterialApp.router` builder: `PrivacyOverlay` → `DebugDrawerHost` → `OnlineStatusScope` → `AppGate` → `LoadingOverlay` → router. The bug button therefore works over gate screens, and the privacy cover still hides the drawer in the app switcher.
 - `App` writes `debugToolsAvailable && !env.flavor.isProd ? DebugDrawerHost(child: x) : x`. With the const false, the compiler folds the branch away.
-- The host is a `Stack`. The top layer is a draggable `AppFloatingActionButton` (small) with a new `AppIcons.bug` icon. On release it snaps to the nearer side edge, stays inside the safe area, and its vertical position (as a fraction of the height) and side are stored in prefs (`flutter_bedrock.debug.button_position`).
+- The host is a `Stack`. The top layer is a draggable `AppFloatingActionButton` (regular size; the shared FAB has no small variant) with a new `AppIcons.debug` icon. On release it snaps to the nearer side edge, stays inside the safe area, and its vertical position (as a fraction of the height) and side are stored in prefs (`flutter_bedrock.debug.button_position`).
 - Tapping the button opens the drawer as a full-screen layer with its own `Navigator`, so the Logs tab pushes `TalkerScreen` there and the app's router is untouched.
 - Android back closes the drawer (or pops its own Navigator first) before `AppGate` or the router see it: the host claims priority through a `ChildBackButtonDispatcher` of `GoRouter.backButtonDispatcher`, the way `AppGate` does, and takes it only while the drawer is open.
 - "Hide button until restart" sets an in-memory flag; nothing persists.
@@ -112,7 +112,7 @@ All behind `if (debugToolsAvailable)`:
 - `bootstrap` reads the API-mode override before `Env.load` and passes it as `overrides`, with the self-heal in section 2.
 - `buildAnalyticsSinks` adds `RecordingAnalyticsSink` (a `getIt` singleton) after the scrubber, so it records what a real sink receives.
 - The `onMismatch` callback in `bootstrap` also appends to `PinMismatchLog` (a `getIt` singleton).
-- The integration `launch` helper does the same as `bootstrap`.
+- The integration `launch` helper registers the debug recorders and clears the debug prefs keys; no override is applied and pinning is off.
 
 ## 2. API-mode override
 
@@ -120,9 +120,9 @@ All behind `if (debugToolsAvailable)`:
 - Stored in prefs as `flutter_bedrock.debug.api_mode` = `mock` | `remote`. No key means "follow the env file".
   - Remote → overrides `API_MODE=remote`, `API_BASE_URL=<REMOTE_API_BASE_URL>`.
   - Mock → overrides `API_MODE=mock`; the base URL is left as the file has it (the mock adapter answers every request).
-- The drawer's Remote option is disabled with the reason "Set REMOTE_API_BASE_URL in .env.<flavor>" while the key is empty.
+- The Remote option stays selectable. While the key is empty a hint under the control names the missing `REMOTE_API_BASE_URL`, and choosing Remote shows the refusal "Set REMOTE_API_BASE_URL in .env.<flavor>.".
 - Validate before saving: the drawer builds `Env.fromMap(flavor, {...fileValues, ...override})` and runs `validate()`. A `FormatException` is shown and nothing is saved. Today this refuses Remote while `ENABLE_AUTH=true` ("Configure a real AuthRepository…"), and enforces the pinning rules on the remote host.
-- Confirmation dialog: "Switching signs you out and clears cached data. Close and reopen the app to use <mode>." On confirm: sign out, clear the read cache and database, save the override. Mock data then never appears as remote data and mock tokens are never sent to a real server.
+- Confirmation dialog: "Switching signs you out and clears cached data. Close and reopen the app to use <mode>." On confirm: sign out, clear preferences, secure storage and the database (`clearAppData`), save the override. Mock data then never appears as remote data and mock tokens are never sent to a real server.
 - A switch is choosing a mode different from the one the next launch would use. Choosing the mode the next launch already uses does nothing. Switching to the mode the env file selects clears the key instead of storing it (still a switch: confirm, sign out, clear).
 - No restart is attempted (iOS forbids it; Android `exit(0)` looks like a crash).
 - Launch self-heal: in `bootstrap`, if `Env.load` with the override throws a `FormatException`, log a warning naming the error, delete the override, and load the file values. A bad override can never brick a dev install.
@@ -145,7 +145,7 @@ All behind `if (debugToolsAvailable)`:
 
 - Drawer open when a gate appears: the drawer stays on top; closing it shows the gate.
 - Drawer open on sign-out or session expiry: panels rebuild; nothing navigates the drawer.
-- The bug button never covers a gate screen's only action at its default position (bottom end, above the safe area); it can be dragged.
+- The bug button never covers a gate screen's only action at its default position (start edge at 70% of the safe height, so it never covers the app's bottom-end FAB or gate actions); it can be dragged.
 - Large text (2x) and dark mode: every panel scrolls and ellipsizes; no overflow.
 - Reduced motion: the snap and open transitions use `AppDuration` / `AppMotion`, which respect it.
 - Push off, database off, auth off, analytics off: the related cards and actions are hidden, never shown disabled without reason.
@@ -227,3 +227,13 @@ Shake or gesture opening; live API-mode switching; editing remote-config values;
 - A test proves a prod `Env` never mounts the host.
 - A test proves token values never appear in the drawer.
 - The drawer uses shared widgets only, Settings has no "Dev:" controls, and all checks above are green.
+
+## Changes after approval (2026-12-09, during execution)
+
+- The floating button is a regular-size `AppFloatingActionButton` (the shared FAB has no small variant) and the icon is `AppIcons.debug`, not `AppIcons.bug`.
+- The button's default position is the start edge at 70% of the safe height, so it never covers the app's bottom-end FAB or gate actions.
+- The Remote option stays selectable; a hint under the control names the missing `REMOTE_API_BASE_URL`, and choosing it shows the refusal.
+- A switch signs out and clears preferences, secure storage and the database (`clearAppData`), not only the read cache and database.
+- The integration `launch` helper registers the debug recorders and clears the debug prefs keys; no override is applied and pinning is off.
+- The "next launch" mode is the stored override, else the mode the env file selects (`envFileApiMode`, the same default as `Env.fromMap`), not the running mode.
+- A refused deep link in the Actions panel is logged at info with a sanitized, length-limited form of the input (`PushTapRouter.describeForLog`).

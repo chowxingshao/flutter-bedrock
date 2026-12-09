@@ -58,7 +58,10 @@ Correct:
 ```dart
 // lib/app/app.dart
 if (debugToolsAvailable && env != null && !env.flavor.isProd) {
-  child = DebugDrawerHost(child: child);
+  child = DebugDrawerHost(
+    backButtonDispatcher: router.backButtonDispatcher,
+    child: child,
+  );
 }
 ```
 

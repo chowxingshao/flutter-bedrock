@@ -47,8 +47,8 @@ The Actions tab switches the app between the mock backend and a real one without
 Three layers keep the drawer out of prod:
 
 1. `const debugToolsAvailable = appFlavor != 'prod'` (`lib/debug/debug_tools.dart`). Every reference is guarded by it, so the compiler tree-shakes the drawer from a prod build.
-2. A runtime refusal: `App` throws if it is given a prod `Env` while the drawer is available, so a mis-flavored build fails at start.
-3. `dart run tool/check_debug_exclusion.dart <file> --expect absent|present` reads the raw bytes of a build output and looks for the marker string defined in `lib/debug/debug_tools.dart`. The marker is only reachable from drawer code.
+2. A runtime refusal: `App` mounts the drawer only for a loaded, non-prod `Env`.
+3. `dart run tool/check_debug_exclusion.dart <file> --expect absent|present` reads the raw bytes of a build output and looks for the marker string defined in `lib/debug/debug_tools.dart`. The marker lives in the drawer host, so this check proves the host (and everything only it reaches) is compiled out. The debug recorders and the API-mode loader are kept out of prod by the const guards and the architecture rule, not by the marker check.
 
 `tool/check_architecture.dart` also enforces a boundary: only `lib/app/app.dart`, `lib/bootstrap.dart` and `lib/app/composition/` may import `lib/debug/`.
 
