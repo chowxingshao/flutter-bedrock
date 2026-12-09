@@ -55,3 +55,24 @@ Text(context.l10n.itemsSave);
 ```
 
 **Convention:** checked in review.
+
+
+## The debug drawer is English-only
+
+The dev/staging debug drawer in `lib/debug/` uses English literals, not ARB keys, and is exempt from the rules above. It is for developers, is compiled out of prod, and never reaches users, like the component catalog's English story labels. Everything else, including the Settings screen, stays localized.
+
+Incorrect:
+
+```dart
+// in lib/app/screens/settings_screen.dart
+const Text('Clear app data');
+```
+
+Correct:
+
+```dart
+// in lib/debug/panels/actions_panel.dart
+const Text('Clear app data');
+```
+
+**Convention:** checked in review.

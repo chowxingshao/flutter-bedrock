@@ -386,12 +386,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSignedInOffline => '已登录。恢复联网后将加载您的账户详情。';
 
   @override
-  String get settingsDevExpireAccess => '开发:使访问令牌过期';
-
-  @override
-  String get settingsDevExpireSession => '开发:使整个会话过期';
-
-  @override
   String get appGateUpdateRequiredTitle => '需要更新';
 
   @override
@@ -439,24 +433,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsVersionUnknown => '版本信息不可用';
 
   @override
-  String get settingsDevGate => '开发:模拟应用门控';
-
-  @override
-  String get settingsDevGateNormal => '正常';
-
-  @override
-  String get settingsDevGateUpdateAvailable => '有可用更新';
-
-  @override
-  String get settingsDevGateForceUpdate => '强制更新';
-
-  @override
-  String get settingsDevGateMaintenance => '维护';
-
-  @override
-  String get settingsDevUnreachable => '开发:模拟无法连接后端';
-
-  @override
   String get settingsShareUsage => '共享使用数据';
 
   @override
@@ -464,7 +440,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsRateApp => '为此应用评分';
-
-  @override
-  String get settingsDevRemoteConfig => '开发:远程配置隐藏新建物品';
 }

@@ -393,12 +393,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Telah log masuk. Butiran akaun anda akan dimuatkan apabila anda kembali dalam talian.';
 
   @override
-  String get settingsDevExpireAccess => 'Dev: tamatkan token akses';
-
-  @override
-  String get settingsDevExpireSession => 'Dev: tamatkan seluruh sesi';
-
-  @override
   String get appGateUpdateRequiredTitle => 'Kemas kini diperlukan';
 
   @override
@@ -453,25 +447,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settingsVersionUnknown => 'Versi tidak tersedia';
 
   @override
-  String get settingsDevGate => 'Dev: simulasi get aplikasi';
-
-  @override
-  String get settingsDevGateNormal => 'Biasa';
-
-  @override
-  String get settingsDevGateUpdateAvailable => 'Kemas kini tersedia';
-
-  @override
-  String get settingsDevGateForceUpdate => 'Kemas kini wajib';
-
-  @override
-  String get settingsDevGateMaintenance => 'Penyelenggaraan';
-
-  @override
-  String get settingsDevUnreachable =>
-      'Dev: simulasi pelayan tidak dapat dicapai';
-
-  @override
   String get settingsShareUsage => 'Kongsi data penggunaan';
 
   @override
@@ -480,8 +455,4 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get settingsRateApp => 'Nilai aplikasi ini';
-
-  @override
-  String get settingsDevRemoteConfig =>
-      'Dev: konfigurasi jauh sembunyikan Item baharu';
 }

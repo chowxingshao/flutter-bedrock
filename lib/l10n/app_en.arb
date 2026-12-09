@@ -167,8 +167,6 @@
   "loginSessionExpired": "Your session expired. Sign in again to continue.",
   "commonDismiss": "Dismiss",
   "settingsSignedInOffline": "Signed in. Your account details will load when you're back online.",
-  "settingsDevExpireAccess": "Dev: expire access token",
-  "settingsDevExpireSession": "Dev: expire whole session",
   "appGateUpdateRequiredTitle": "Update required",
   "appGateUpdateRequiredMessage": "This version is no longer supported. Update to keep using the app.",
   "appGateUpdateRequiredNoStore": "This version is no longer supported. Update from your app store to keep using the app.",
@@ -194,15 +192,6 @@
     }
   },
   "settingsVersionUnknown": "Version unavailable",
-  "settingsDevGate": "Dev: simulate app gate",
-  "settingsDevGateNormal": "Normal",
-  "settingsDevGateUpdateAvailable": "Update available",
-  "settingsDevGateForceUpdate": "Force update",
-  "settingsDevGateMaintenance": "Maintenance",
-  "settingsDevUnreachable": "Dev: simulate unreachable backend",
-  "@settingsDevUnreachable": {
-    "description": "Mock-only Settings switch that makes every request fail as if the backend could not be reached, to show the offline banner."
-  },
   "settingsShareUsage": "Share usage data",
   "@settingsShareUsage": {
     "description": "Settings switch for analytics consent. Shown only when analytics is enabled."
@@ -214,9 +203,5 @@
   "settingsRateApp": "Rate this app",
   "@settingsRateApp": {
     "description": "Settings row that opens the app's store listing so the user can leave a rating."
-  },
-  "settingsDevRemoteConfig": "Dev: remote config hides New item",
-  "@settingsDevRemoteConfig": {
-    "description": "Mock-only Settings switch that makes the demo remote config hide the Items list's New item button."
   }
 }
