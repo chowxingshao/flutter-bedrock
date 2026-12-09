@@ -37,6 +37,31 @@ void main() {
     expect(find.byKey(appTextHeroShuttleKey), findsNothing);
   });
 
+  testWidgets('on pop the shuttle starts at the detail style', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await tester.tap(find.text('Lamp'));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+    final style = tester
+        .widget<DefaultTextStyle>(
+          find
+              .ancestor(
+                of: find.byKey(appTextHeroShuttleKey),
+                matching: find.byType(DefaultTextStyle),
+              )
+              .first,
+        )
+        .style;
+    // The pushed route's hero is 32; the list side is the default 14.
+    expect(style.fontSize, greaterThan(30));
+    await tester.pumpAndSettle();
+    expect(find.byKey(appTextHeroShuttleKey), findsNothing);
+  });
+
   testWidgets('reduced motion: no flight', (tester) async {
     await tester.pumpWidget(app(disableAnimations: true));
     await tester.tap(find.text('Lamp'));

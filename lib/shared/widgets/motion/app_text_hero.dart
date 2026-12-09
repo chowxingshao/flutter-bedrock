@@ -17,11 +17,16 @@ const appTextHeroShuttleKey = ValueKey<String>('app-text-hero-shuttle');
 /// * Both must exist on the routes' first frames, or nothing flies: when the
 ///   destination loads its data, seed it with the text the source already has.
 /// * Under reduced motion the flight is off.
+/// * Mid-flight the text is a single clipped line (the shuttle lerps the two
+///   styles inside the hero's box); a long title reflows on landing.
+/// * Bound a heading that sits outside a scroll view with [maxLines], so a
+///   long title at large text sizes cannot push the content off screen.
 class AppTextHero extends StatelessWidget {
   const AppTextHero({
     required this.tag,
     required this.text,
     this.style,
+    this.maxLines,
     super.key,
   });
 
@@ -31,13 +36,22 @@ class AppTextHero extends StatelessWidget {
   /// Merged over the ambient `DefaultTextStyle`.
   final TextStyle? style;
 
+  /// When set, the text stops at this many lines and ends with an ellipsis.
+  /// Null (the default) wraps without limit.
+  final int? maxLines;
+
   @override
   Widget build(BuildContext context) => HeroMode(
     enabled: !context.reduceMotion,
     child: Hero(
       tag: tag,
       flightShuttleBuilder: _shuttle,
-      child: Text(text, style: style),
+      child: Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      ),
     ),
   );
 

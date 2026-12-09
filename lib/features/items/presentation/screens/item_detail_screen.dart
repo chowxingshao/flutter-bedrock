@@ -76,6 +76,7 @@ class _DetailState extends ConsumerState<ItemDetailScreen> {
               tag: itemNameHeroTag(widget.id),
               text: name,
               style: Theme.of(context).textTheme.headlineSmall,
+              maxLines: 2,
             ),
             const SizedBox(height: AppSpacing.md),
           ],
