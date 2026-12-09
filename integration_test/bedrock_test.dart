@@ -252,6 +252,9 @@ void main() {
     container.read(goRouterProvider).go('/settings');
     await tester.pumpAndSettle();
     await tap(tester, find.text('Sign out'));
+    // Sign-out finishes off-frame (logout request, secure-storage wipe), so
+    // pumpAndSettle can return before the button reads "Sign in" again.
+    await settleOn(tester, find.text('Sign in'));
     await tap(tester, find.text('Sign in'));
     await tester.enterText(
       find.byType(TextFormField).first,

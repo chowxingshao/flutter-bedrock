@@ -11,6 +11,7 @@ All notable changes to this template are documented here. Dates are in
 - Added: a ninth emulator flow for the drawer; the gate, offline-banner and remote-config flows now drive it.
 - Changed: the Settings "Dev:" controls moved to the drawer's Actions tab; Settings has none. "Dev: reset demo" stays on the blocking gate screens. Some core services expose read-only getters for the drawer.
 - Removed: nine `settingsDev*` ARB keys.
+- Fixed: the "optional demo auth" emulator flow waits for "Sign in" after Sign out instead of assuming one settle is enough (a known CI flake).
 
 ## 2026-12-08 21:58 — Opt-in security
 
