@@ -28,6 +28,7 @@ import 'package:flutter_bedrock/catalog/stories/lists/app_refreshable_center_sto
 import 'package:flutter_bedrock/catalog/stories/lists/app_table_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_content_transition_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_count_up_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_expand_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pop_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pressable_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pulse_story.dart';
@@ -90,6 +91,7 @@ final List<WidgetStory> catalogStories = [
   appDropdownFieldStory,
   appEmptyStateStory,
   appErrorViewStory,
+  appExpandStory,
   appExpansionTileStory,
   appFieldLabelStory,
   appFilterChipStory,
