@@ -41,6 +41,7 @@ class AppPulse extends StatefulWidget {
 class _AppPulseState extends State<AppPulse>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final CurvedAnimation _curve;
   late final Animation<double> _scale;
   int _beats = 0;
   bool _reduce = false;
@@ -51,9 +52,8 @@ class _AppPulseState extends State<AppPulse>
     super.initState();
     _controller = AnimationController(vsync: this, duration: AppDuration.slow)
       ..addStatusListener(_onStatus);
-    _scale = Tween<double>(begin: 1, end: AppScale.pulse).animate(
-      CurvedAnimation(parent: _controller, curve: AppCurve.swap),
-    );
+    _curve = CurvedAnimation(parent: _controller, curve: AppCurve.swap);
+    _scale = Tween<double>(begin: 1, end: AppScale.pulse).animate(_curve);
   }
 
   @override
@@ -99,6 +99,7 @@ class _AppPulseState extends State<AppPulse>
 
   @override
   void dispose() {
+    _curve.dispose();
     _controller.dispose();
     super.dispose();
   }

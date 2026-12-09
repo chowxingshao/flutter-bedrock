@@ -84,4 +84,17 @@ void main() {
     expect(height(tester), 100);
     expect(tester.hasRunningAnimations, isFalse);
   });
+
+  testWidgets('reduced motion turning on mid-animation snaps to the end', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(false));
+    await tester.pumpWidget(host(true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(height(tester), inExclusiveRange(0, 100));
+    await tester.pumpWidget(host(true, disableAnimations: true));
+    expect(height(tester), 100);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
 }

@@ -15,10 +15,19 @@ void main() {
         ),
       );
 
-  Finder scales() => find.descendant(
-    of: find.byType(AppSwap),
-    matching: find.byType(ScaleTransition),
-  );
+  /// The scale the switcher applies to the child showing [text].
+  double scaleOf(WidgetTester tester, String text) => tester
+      .widget<ScaleTransition>(
+        find.ancestor(
+          of: find.text(text),
+          matching: find.descendant(
+            of: find.byType(AppSwap),
+            matching: find.byType(ScaleTransition),
+          ),
+        ),
+      )
+      .scale
+      .value;
 
   testWidgets('a new value swaps with both children briefly present', (
     tester,
@@ -47,14 +56,8 @@ void main() {
     await tester.pumpWidget(host(false, 'off'));
     await tester.pumpWidget(host(true, 'on'));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(
-      find.ancestor(of: find.text('on'), matching: scales()),
-      findsOneWidget,
-    );
-    expect(
-      find.ancestor(of: find.text('off'), matching: scales()),
-      findsNothing,
-    );
+    expect(scaleOf(tester, 'on'), lessThan(1));
+    expect(scaleOf(tester, 'off'), 1);
     await tester.pumpAndSettle();
   });
 
@@ -62,8 +65,40 @@ void main() {
     await tester.pumpWidget(host(false, 'off', disableAnimations: true));
     await tester.pumpWidget(host(true, 'on', disableAnimations: true));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(scales(), findsNothing);
+    expect(scaleOf(tester, 'on'), 1);
+    expect(scaleOf(tester, 'off'), 1);
     await tester.pump(const Duration(milliseconds: 60));
     expect(find.text('off'), findsNothing);
+  });
+
+  testWidgets('the outgoing child keeps its state', (tester) async {
+    Widget field(Object value) => MaterialApp(
+      home: Scaffold(
+        body: AppSwap(
+          value: value,
+          child: const TextField(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(field(1));
+    await tester.enterText(find.byType(TextField), 'kept');
+    await tester.pumpWidget(field(2));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('kept'), findsOneWidget);
+  });
+
+  testWidgets('turning reduced motion on keeps the child state', (
+    tester,
+  ) async {
+    Widget field({required bool reduce}) => MediaQuery(
+      data: MediaQueryData(disableAnimations: reduce),
+      child: const MaterialApp(
+        home: Scaffold(body: AppSwap(value: 1, child: TextField())),
+      ),
+    );
+    await tester.pumpWidget(field(reduce: false));
+    await tester.enterText(find.byType(TextField), 'kept');
+    await tester.pumpWidget(field(reduce: true));
+    expect(find.text('kept'), findsOneWidget);
   });
 }

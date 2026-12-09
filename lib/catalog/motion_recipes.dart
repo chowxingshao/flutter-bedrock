@@ -40,7 +40,7 @@ class _FlipCardState extends State<_FlipCard>
     vsync: this,
     duration: AppDuration.slow,
   );
-  late final Animation<double> _turn = CurvedAnimation(
+  late final CurvedAnimation _turn = CurvedAnimation(
     parent: _controller,
     curve: AppCurve.swap,
   );
@@ -48,6 +48,7 @@ class _FlipCardState extends State<_FlipCard>
 
   @override
   void dispose() {
+    _turn.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -83,11 +84,15 @@ class _FlipCardState extends State<_FlipCard>
           transform: Matrix4.identity()
             ..setEntry(3, 2, 0.001) // perspective
             ..rotateY(angle),
-          child: AppCard(
-            onTap: _flip,
-            child: SizedBox(
-              height: 140, // token-ok: recipe demo card height
-              child: Center(child: face),
+          child: Semantics(
+            label: showBack ? 'Card back' : 'Card front',
+            hint: 'Flip the card',
+            child: AppCard(
+              onTap: _flip,
+              child: SizedBox(
+                height: 140, // token-ok: recipe demo card height
+                child: Center(child: face),
+              ),
             ),
           ),
         );
@@ -109,13 +114,14 @@ class _SuccessCheckState extends State<_SuccessCheck>
     duration: AppDuration.moderate,
     value: 1,
   );
-  late final Animation<double> _draw = CurvedAnimation(
+  late final CurvedAnimation _draw = CurvedAnimation(
     parent: _controller,
     curve: AppCurve.enter,
   );
 
   @override
   void dispose() {
+    _draw.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -133,10 +139,14 @@ class _SuccessCheckState extends State<_SuccessCheck>
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Center(
-        child: SizedBox.square(
-          dimension: AppIconSize.xxl,
-          child: CustomPaint(
-            painter: _CheckPainter(_draw, context.appColors.success),
+        child: Semantics(
+          label: 'Success',
+          image: true,
+          child: SizedBox.square(
+            dimension: AppIconSize.xxl,
+            child: CustomPaint(
+              painter: _CheckPainter(_draw, context.appColors.success),
+            ),
           ),
         ),
       ),

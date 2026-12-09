@@ -60,6 +60,14 @@ void main() {
     expect(find.text('Back'), findsOneWidget);
   });
 
+  testWidgets('the recipes are labelled for screen readers', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester, page());
+    expect(find.bySemanticsLabel('Success'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Card front')), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('the success check redraws on demand', (tester) async {
     await pumpApp(tester, page());
     expect(drawn(tester), 1.0);

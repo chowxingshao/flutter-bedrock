@@ -18,7 +18,8 @@ import 'package:flutter_bedrock/shared/theme/resources/app_scale.dart';
 /// The child is keyed by [value] for you, so a rebuild with the same value
 /// updates in place and a new value swaps. For skeleton → content use
 /// `AppContentTransition` instead. Under reduced motion it is a micro
-/// cross-fade with no scale.
+/// cross-fade with no scale; a switch already running when reduced motion
+/// turns on finishes its fade.
 class AppSwap extends StatelessWidget {
   const AppSwap({required this.value, required this.child, super.key});
 
@@ -34,17 +35,15 @@ class AppSwap extends StatelessWidget {
       duration: AppMotion.fade(context, AppDuration.normal),
       switchInCurve: AppCurve.enter,
       switchOutCurve: AppCurve.exit,
-      transitionBuilder: (child, animation) {
-        final faded = FadeTransition(opacity: animation, child: child);
-        if (reduce || child.key != key) return faded;
-        return ScaleTransition(
-          scale: Tween<double>(
-            begin: AppScale.swapIn,
-            end: 1,
-          ).animate(animation),
-          child: faded,
-        );
-      },
+      // Always Scale > Fade, so neither an outgoing child nor a reduced-motion
+      // toggle changes the tree shape and re-creates the child's state; the
+      // scale is held at 1 for those instead.
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: reduce || child.key != key
+            ? kAlwaysCompleteAnimation
+            : Tween<double>(begin: AppScale.swapIn, end: 1).animate(animation),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
       child: KeyedSubtree(key: key, child: child),
     );
   }

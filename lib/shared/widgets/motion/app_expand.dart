@@ -14,7 +14,8 @@ import 'package:flutter_bedrock/shared/theme/resources/app_duration.dart';
 /// * The child's state is kept while collapsed. Once fully collapsed it is
 ///   offstage, its tickers are off, and it is out of focus traversal and
 ///   semantics, as `ExpansionTile` handles a closed tile.
-/// * Under reduced motion it snaps.
+/// * Under reduced motion it snaps, and a running animation jumps to its end
+///   when reduced motion turns on.
 class AppExpand extends StatefulWidget {
   const AppExpand({
     required this.expanded,
@@ -36,7 +37,7 @@ class AppExpand extends StatefulWidget {
 class _AppExpandState extends State<AppExpand>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _height;
+  late final CurvedAnimation _height;
 
   @override
   void initState() {
@@ -47,6 +48,15 @@ class _AppExpandState extends State<AppExpand>
       value: widget.expanded ? 1 : 0,
     );
     _height = CurvedAnimation(parent: _controller, curve: AppCurve.swap);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion turned on mid-animation: show the end state at once.
+    if (context.reduceMotion && _controller.isAnimating) {
+      _controller.value = widget.expanded ? 1 : 0;
+    }
   }
 
   @override
@@ -64,6 +74,7 @@ class _AppExpandState extends State<AppExpand>
 
   @override
   void dispose() {
+    _height.dispose();
     _controller.dispose();
     super.dispose();
   }
