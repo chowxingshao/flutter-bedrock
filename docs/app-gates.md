@@ -81,7 +81,7 @@ Set `ENABLE_APP_GATES=false`. The app then requests nothing, stores nothing and 
 
 ## Demo
 
-With the mock backend and gates on, Settings shows "Dev: simulate app gate". Picking a scenario sets what the mock answers and re-checks at once:
+With the mock backend and gates on, the debug drawer's Actions tab ([debug drawer](debug-drawer.md)) has "Simulate app gate". Picking a scenario sets what the mock answers and re-checks at once:
 
 | Scenario | Minimum | Recommended | Maintenance |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ With the mock backend and gates on, Settings shows "Dev: simulate app gate". Pic
 | Force update | 999.0.0 | 999.0.0 | no |
 | Maintenance | 0.0.0 | 0.0.0 | yes |
 
-The mock sends no `storeUrl`, so the `.env` fallback is used. The blocking screens show "Dev: reset demo" (mock only), which sets the scenario back to normal, so the demo cannot lock itself. Production rejects the mock, so neither control exists there. See [API and mocks](api-and-mocks.md).
+The mock sends no `storeUrl`, so the `.env` fallback is used. The blocking screens show "Dev: reset demo" (mock only), which sets the scenario back to normal, so the demo cannot lock itself. Production rejects the mock, so neither control exists there (the drawer is not compiled into prod). See [API and mocks](api-and-mocks.md).
 
 ## Replacing the source
 

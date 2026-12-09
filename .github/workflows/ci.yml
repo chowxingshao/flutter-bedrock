@@ -291,11 +291,29 @@ jobs:
         if: github.event_name == 'pull_request'
         run: flutter build apk --release --flavor staging
 
+      # Debug drawer exclusion (docs/debug-drawer.md#production-exclusion):
+      # the staging APK must contain the drawer's marker (proves the check
+      # can see it) and a prod build must not. arm64 only: one ABI is enough
+      # to prove the code was compiled out.
+      - name: Build prod release APK (arm64, exclusion check)
+        if: github.event_name == 'pull_request'
+        run: flutter build apk --release --flavor prod --target-platform android-arm64
+
+      - name: Check the debug drawer is excluded from prod
+        if: github.event_name == 'pull_request'
+        run: |
+          dart run tool/check_debug_exclusion.dart build/app/outputs/flutter-apk/app-staging-release.apk --expect present
+          dart run tool/check_debug_exclusion.dart build/app/outputs/flutter-apk/app-prod-release.apk --expect absent
+
       - name: Build prod release AAB + APK
         if: github.event_name != 'pull_request'
         run: |
           flutter build appbundle --release --flavor prod
           flutter build apk --release --flavor prod
+
+      - name: Check the debug drawer is excluded from prod
+        if: github.event_name != 'pull_request'
+        run: dart run tool/check_debug_exclusion.dart build/app/outputs/flutter-apk/app-prod-release.apk --expect absent
 
       # always(): the credentials must go even when a build step failed.
       - name: Remove signing material
@@ -346,7 +364,7 @@ jobs:
           retention-days: 7
 
   # ---------------------------------------------------------------------------
-  # The eight integration flows (integration_test/bedrock_test.dart) on an
+  # The nine integration flows (integration_test/bedrock_test.dart) on an
   # Android emulator, on every pull request and push to main. Needs no secrets.
   # The AVD snapshot is cached before the app is ever installed, so every run
   # starts with a fresh install and no leftover database.
@@ -470,6 +488,12 @@ jobs:
       # pod and the deployment-target floor all compile. No secrets involved.
       - name: Build (unsigned)
         run: flutter build ios --release --no-codesign --flavor prod
+
+      - name: Check the debug drawer is excluded from prod
+        run: |
+          app="$(find build/ios -path '*Runner.app/Frameworks/App.framework/App' -type f | head -n 1)"
+          test -n "$app" || { echo "App.framework binary not found"; exit 1; }
+          dart run tool/check_debug_exclusion.dart "$app" --expect absent
 
       # Flutter migrates a scheme for Swift Package Manager only for the flavor
       # it builds, so the build above migrated prod and left dev untouched, and

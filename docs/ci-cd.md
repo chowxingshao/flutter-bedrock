@@ -17,7 +17,7 @@ pull_request ─┬─ verify      codegen drift · format · analyze · test ·
               ├─ generators  generate a feature + component, then analyze & test them
               ├─ changelog   CHANGELOG.md must be touched
               ├─ commits     every commit is a Conventional Commit
-              ├─ integration eight flows on an Android API 35 emulator
+              ├─ integration nine flows on an Android API 35 emulator
               ├─ android     dev debug APK + staging release APK
               ├─ ios         unsigned build + simulator tests (PR only)
 
@@ -119,6 +119,8 @@ Runs `flutter test integration_test/bedrock_test.dart --flavor dev -d emulator-5
 
 PRs build the dev debug APK (artifact `android-dev-debug-apk`) and the staging release APK (artifact `android-staging-apk-…`, the one QA installs next to the others); `main` builds the prod release AAB + APK. Every build passes `--flavor` (docs/deployment.md#flavors). The component catalog builds on the dev flavor.
 
+Debug drawer exclusion ([debug drawer](debug-drawer.md#production-exclusion)): on PRs the job also builds an arm64 prod release APK and runs `tool/check_debug_exclusion.dart` on the staging APK (`--expect present`, the positive control) and the prod APK (`--expect absent`); on `main` it checks the prod APK `--expect absent`.
+
 When `ANDROID_KEYSTORE_BASE64` is absent the job still runs, and the artifact
 is uploaded under a name that says so:
 `android-release-debug-signed-UNRELEASABLE` (the staging APK is
@@ -127,6 +129,8 @@ warning. You cannot download that artifact months later and mistake it for
 something publishable.
 
 ### `ios`
+
+After the unsigned prod build the job checks `App.framework/App` with `tool/check_debug_exclusion.dart --expect absent` ([debug drawer](debug-drawer.md#production-exclusion)).
 
 `flutter build ios --release --no-codesign` runs on **every pull request**,
 including from forks, because it needs no secrets. It is the Swift / Xcode /

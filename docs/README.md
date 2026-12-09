@@ -24,6 +24,7 @@ Start with [Starting a project](starting-a-project.md).
 - [Authentication](authentication.md)
 - [App gates](app-gates.md)
 - [Security](security.md)
+- [Debug drawer](debug-drawer.md)
 - [Optional capabilities](optional-capabilities.md)
 - [Product services](product-services.md)
 

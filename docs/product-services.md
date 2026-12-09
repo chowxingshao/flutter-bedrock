@@ -116,7 +116,7 @@ Remote config is for feature values. `AppCapabilities` flags stay build-time: th
 - **Resume:** fetches again when `REMOTE_CONFIG_REFRESH_MINUTES` (default 720) have passed since the last success, or when the last fetch failed.
 - **A fetch** times out after 10 seconds. On failure the cached values stay and the failure is logged. On success the cache is replaced as a whole: a key missing from the reply goes back to its default. A result from an older fetch that finishes after a newer one is dropped.
 
-In mock mode the demo backend serves `GET /app/config`; Settings' "Dev: remote config hides New item" changes it and refreshes at once.
+In mock mode the demo backend serves `GET /app/config`; the debug drawer's Actions tab has "Remote config hides New item", which changes it and refreshes at once. The Services tab shows the remote config values, the last 50 analytics events and the review state and eligibility ([debug drawer](debug-drawer.md#tabs)).
 
 ### Adding a backend: Firebase Remote Config
 

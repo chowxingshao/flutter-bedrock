@@ -16,7 +16,11 @@ flutter test integration_test/bedrock_test.dart --flavor dev -d <device-id>
 
 The native tests cover Items creation, invalid submission, editing and deletion; dark mode and locale changes; and viewer/admin permission flows through the optional demo authentication. They preserve stored appearance preferences after the run. Use a disposable development installation because the test starts the demo application.
 
-CI runs the same eight flows on every pull request and push to `main`, on an Android API 35 emulator with a Pixel 6 screen (the `integration` job, [CI/CD](ci-cd.md#integration--android-emulator)). Locally, clear a previous install first (`adb shell pm clear com.example.flutterbedrock.dev`): a leftover newer database fails the offline flow. Keep the emulator's screen on during the run.
+CI runs the same nine flows on every pull request and push to `main`, on an Android API 35 emulator with a Pixel 6 screen (the `integration` job, [CI/CD](ci-cd.md#integration--android-emulator)). Locally, clear a previous install first (`adb shell pm clear com.example.flutterbedrock.dev`): a leftover newer database fails the offline flow. Keep the emulator's screen on during the run.
+
+## Debug drawer
+
+Drawer behavior is covered by widget tests under `test/debug/` and by a "debug drawer" emulator flow (the ninth); the gate, offline-banner and remote-config flows drive the drawer's Actions tab. Exclusion from prod is checked on built binaries by `dart run tool/check_debug_exclusion.dart <file> --expect absent|present` (CI: [CI/CD](ci-cd.md#android), details: [debug drawer](debug-drawer.md#production-exclusion)).
 
 ## Goldens
 
