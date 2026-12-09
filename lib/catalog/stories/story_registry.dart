@@ -29,6 +29,7 @@ import 'package:flutter_bedrock/catalog/stories/lists/app_table_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_content_transition_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pop_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pressable_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_pulse_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_reveal_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_shake_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_app_bar_story.dart';
@@ -107,6 +108,7 @@ final List<WidgetStory> catalogStories = [
   appPopStory,
   appPressableStory,
   appProgressIndicatorStory,
+  appPulseStory,
   appRadioGroupStory,
   appRefreshableCenterStory,
   appRevealStory,
