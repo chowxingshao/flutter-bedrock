@@ -27,8 +27,10 @@ import 'package:flutter_bedrock/catalog/stories/lists/app_paginated_table_story.
 import 'package:flutter_bedrock/catalog/stories/lists/app_refreshable_center_story.dart';
 import 'package:flutter_bedrock/catalog/stories/lists/app_table_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_content_transition_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_pop_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_pressable_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_reveal_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_shake_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_app_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_bottom_navigation_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_navigation_bar_story.dart';
@@ -102,6 +104,7 @@ final List<WidgetStory> catalogStories = [
   appNavigationRailStory,
   appOfflineBannerStory,
   appPaginatedTableStory,
+  appPopStory,
   appPressableStory,
   appProgressIndicatorStory,
   appRadioGroupStory,
@@ -111,6 +114,7 @@ final List<WidgetStory> catalogStories = [
   appScaffoldStory,
   appSearchBarStory,
   appSegmentedButtonStory,
+  appShakeStory,
   appSliderStory,
   appSwitchStory,
   appTableStory,
