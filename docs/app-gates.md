@@ -51,7 +51,7 @@ Backend duties:
 - **Cold start.** The stored policy applies at once, so there is no wait for the network. A check runs in the background and replaces the state when it answers.
 - **Resume.** While open or update-available, the app checks only if the last check was 5 minutes ago or more. While blocked, it always checks.
 - **Retry.** The maintenance Retry button checks immediately. It shows loading while any check runs.
-- No polling and no timers. A resume (and the startup check) joins a check already running. Retry (and the Settings simulator) starts a new check, whose answer supersedes the older one.
+- No polling and no timers. A resume (and the startup check) joins a check already running. Retry (and the debug drawer's "Simulate app gate") starts a new check, whose answer supersedes the older one.
 
 ## Offline and failures
 

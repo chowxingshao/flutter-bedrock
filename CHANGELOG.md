@@ -3,7 +3,7 @@
 All notable changes to this template are documented here. Dates are in
 `YYYY-MM-DD` format; entries are newest first.
 
-## 2026-12-09 03:19 — Debug drawer
+## 2026-12-09 11:23 — Debug drawer
 
 - Added: a dev/staging-only in-app debug drawer (`lib/debug/`), opened from a draggable floating bug button, with Environment, Logs, Session, Services and Actions tabs. It never shows token values (docs/debug-drawer.md).
 - Added: an API-mode override (Mock or Remote) in the Actions tab, with `REMOTE_API_BASE_URL` (empty in `.env.dev`, `.env.staging` and `.env.example`, absent from `.env.prod`); switching signs out, clears local data and applies on the next launch.
