@@ -57,6 +57,12 @@ class _RecordingRemoteConfig implements RemoteConfig {
   Stream<Set<String>> get changes => const Stream.empty();
 
   @override
+  Map<String, Object?> get values => const {};
+
+  @override
+  DateTime? get lastFetchedAt => null;
+
+  @override
   Future<void> start() async {}
 
   @override

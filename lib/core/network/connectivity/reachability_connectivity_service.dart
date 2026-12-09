@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_bedrock/core/network/connectivity/connectivity_service.dart';
 
 /// What the network layer tells the reachability check about real requests.
@@ -11,6 +12,28 @@ abstract interface class ReachabilityReporter {
 
   /// A request got an HTTP reply, so the backend is reachable.
   void reportSuccess();
+}
+
+/// What the reachability check knows right now (read-only; the debug
+/// drawer shows it).
+@immutable
+class ReachabilitySnapshot {
+  const ReachabilitySnapshot({
+    required this.interfaceUp,
+    required this.reachable,
+    required this.lastProbeAt,
+    required this.backoffStep,
+  });
+
+  /// `null` until the interface was first read.
+  final bool? interfaceUp;
+
+  /// `null` until a probe finished (or after the interface dropped).
+  final bool? reachable;
+  final DateTime? lastProbeAt;
+
+  /// Retries scheduled since the backend was last reachable.
+  final int backoffStep;
 }
 
 /// Online only when a network interface is up **and** the backend answers.
@@ -28,11 +51,13 @@ class ReachabilityConnectivityService
     required Future<bool> Function() probe,
     List<Duration> backoff = defaultBackoff,
     void Function()? onDispose,
+    DateTime Function()? now,
   }) : assert(backoff.isNotEmpty, 'backoff needs at least one delay'),
        _interface = interface,
        _probe = probe,
        _backoff = backoff,
-       _onDispose = onDispose;
+       _onDispose = onDispose,
+       _now = now ?? DateTime.now;
 
   static const defaultBackoff = <Duration>[
     Duration(seconds: 2),
@@ -47,11 +72,13 @@ class ReachabilityConnectivityService
   final Future<bool> Function() _probe;
   final List<Duration> _backoff;
   final void Function()? _onDispose;
+  final DateTime Function() _now;
   final StreamController<bool> _changes = StreamController<bool>.broadcast();
 
   StreamSubscription<bool>? _interfaceSubscription;
   bool? _interfaceUp;
   bool? _reachable;
+  DateTime? _lastProbeAt;
   bool? _lastEmitted;
   bool _foreground = true;
   bool _disposed = false;
@@ -62,6 +89,14 @@ class ReachabilityConnectivityService
   int _epoch = 0;
   Timer? _retry;
   int _step = 0;
+
+  /// The current reachability state, for diagnostics.
+  ReachabilitySnapshot get snapshot => ReachabilitySnapshot(
+    interfaceUp: _interfaceUp,
+    reachable: _reachable,
+    lastProbeAt: _lastProbeAt,
+    backoffStep: _step,
+  );
 
   @override
   Stream<bool> get onlineChanges {
@@ -189,6 +224,7 @@ class ReachabilityConnectivityService
     // for the probe of the current epoch. Each wait follows a real interface
     // change, so this cannot loop on its own.
     if (epoch != _epoch) return _reachable ?? await _runProbe();
+    _lastProbeAt = _now();
     _reachable = reachable;
     if (reachable) {
       _resetBackoff();

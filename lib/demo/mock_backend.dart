@@ -61,6 +61,22 @@ class MockBackend {
     _refreshRevokedThrough = _serial;
   }
 
+  /// When a demo token stops being accepted by its lifetime alone (Dev
+  /// revocations are not reflected); `null` for anything that is not a demo
+  /// token. The debug drawer shows it; never the token.
+  DateTime? tokenExpiresAt(String token) {
+    final parts = token.split('.');
+    if (parts.length != 4) return null;
+    final lifetime = switch (parts[1]) {
+      'a' => accessTokenLifetime,
+      'r' => refreshTokenLifetime,
+      _ => null,
+    };
+    final millis = int.tryParse(parts[2]);
+    if (lifetime == null || millis == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(millis).add(lifetime);
+  }
+
   Map<String, dynamic> _issue(String account) {
     final issued = _clock().millisecondsSinceEpoch;
     _serial++;

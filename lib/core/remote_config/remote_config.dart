@@ -16,6 +16,12 @@ abstract interface class RemoteConfig {
   /// The current value of [key], or its default.
   T value<T extends Object>(ConfigKey<T> key);
 
+  /// Every current value by key (read-only). Empty while disabled.
+  Map<String, Object?> get values;
+
+  /// When values were last fetched; `null` if never or while disabled.
+  DateTime? get lastFetchedAt;
+
   /// The names whose value changed, after each successful fetch.
   Stream<Set<String>> get changes;
 
@@ -36,6 +42,12 @@ class DefaultsRemoteConfig implements RemoteConfig {
 
   @override
   bool get isEnabled => false;
+
+  @override
+  Map<String, Object?> get values => const {};
+
+  @override
+  DateTime? get lastFetchedAt => null;
 
   @override
   T value<T extends Object>(ConfigKey<T> key) => key.defaultValue;
@@ -92,6 +104,14 @@ class CachedRemoteConfig implements RemoteConfig {
 
   @override
   bool get isEnabled => true;
+
+  @override
+  Map<String, Object?> get values => Map.unmodifiable(_values);
+
+  @override
+  DateTime? get lastFetchedAt => DateTime.tryParse(
+    _store.getString(PrefKeys.remoteConfigFetchedAt) ?? '',
+  );
 
   @override
   Stream<Set<String>> get changes => _changes.stream;

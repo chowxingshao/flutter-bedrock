@@ -1,5 +1,6 @@
 import 'package:flutter_bedrock/core/analytics/analytics_service.dart';
 import 'package:flutter_bedrock/core/config/app_info.dart';
+import 'package:flutter_bedrock/core/config/env.dart';
 import 'package:flutter_bedrock/core/di/injector.dart';
 import 'package:flutter_bedrock/core/logging/app_logger.dart';
 import 'package:flutter_bedrock/core/network/base_api.dart';
@@ -21,6 +22,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// These bridge the two DI systems: widgets/controllers `ref.watch`/`ref.read`
 /// these providers, keeping them decoupled from GetIt and trivially
 /// overridable in tests via `ProviderScope(overrides: [...])`.
+
+/// The loaded configuration (`null` before `Env.load`, e.g. in widget tests
+/// that never load it). Tests override it.
+final envProvider = Provider<Env?>((ref) => Env.maybeInstance);
 
 final loggerProvider = Provider<AppLogger>((ref) => getIt<AppLogger>());
 
