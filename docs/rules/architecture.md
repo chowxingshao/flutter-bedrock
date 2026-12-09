@@ -42,6 +42,28 @@ import 'package:flutter_bedrock/core/state/paged_list.dart';
 
 **Enforced by:** `tool/check_architecture.dart` (case `imports another feature layer`)
 
+## The debug drawer stays in app composition
+
+`lib/debug/` exists only in dev and staging builds. Only `lib/app/app.dart`, `lib/bootstrap.dart` and `lib/app/composition/` import it, each behind the const `debugToolsAvailable`, so prod builds compile it out (docs/debug-drawer.md).
+
+Incorrect:
+
+```dart
+// lib/features/items/presentation/screens/items_screen.dart
+import 'package:flutter_bedrock/debug/debug_tools.dart';
+```
+
+Correct:
+
+```dart
+// lib/app/app.dart
+if (debugToolsAvailable && env != null && !env.flavor.isProd) {
+  child = DebugDrawerHost(child: child);
+}
+```
+
+**Enforced by:** `tool/check_architecture.dart` (case `lib/debug is dev/staging only`)
+
 ## Repositories return Result
 
 Domain repositories return `Result<T>` (`Success`/`Failure`), so callers handle errors with a `switch` instead of try/catch.

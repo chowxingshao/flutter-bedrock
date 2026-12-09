@@ -22,4 +22,36 @@ void main() {
       hasLength(1),
     );
   });
+
+  test('only app composition imports lib/debug', () {
+    const debug = "import 'package:flutter_bedrock/debug/debug_tools.dart';";
+    for (final file in [
+      'lib/core/config/env.dart',
+      'lib/shared/widgets/app_card/app_card.dart',
+      'lib/features/items/presentation/screens/items_screen.dart',
+      'lib/app/screens/settings_screen.dart',
+      'lib/demo/mock_backend.dart',
+    ]) {
+      expect(
+        architectureViolations(file, debug),
+        [contains('lib/debug is dev/staging only')],
+        reason: file,
+      );
+    }
+    for (final file in [
+      'lib/app/app.dart',
+      'lib/bootstrap.dart',
+      'lib/app/composition/debug_composition.dart',
+      'lib/debug/panels/actions_panel.dart',
+    ]) {
+      expect(architectureViolations(file, debug), isEmpty, reason: file);
+    }
+    expect(
+      architectureViolations(
+        'lib/features/items/data/source.dart',
+        "import '../../../debug/debug_tools.dart';",
+      ),
+      hasLength(1),
+    );
+  });
 }

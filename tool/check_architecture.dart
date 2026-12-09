@@ -25,9 +25,23 @@ List<String> architectureViolations(String file, String source) {
     if (own != null && feature != null && own != feature) {
       violations.add('$file imports another feature layer: $raw');
     }
+    if (target.contains('lib/debug/') && !_mayImportDebug(file)) {
+      violations.add(
+        '$file imports $raw: lib/debug is dev/staging only; import it from '
+        'app composition',
+      );
+    }
   }
   return violations;
 }
+
+/// The files allowed to reach the debug drawer; each guards the reference
+/// with the const `debugToolsAvailable` (docs/debug-drawer.md).
+bool _mayImportDebug(String file) =>
+    file.startsWith('lib/debug/') ||
+    file == 'lib/app/app.dart' ||
+    file == 'lib/bootstrap.dart' ||
+    file.startsWith('lib/app/composition/');
 
 void main() {
   final violations = <String>[];
