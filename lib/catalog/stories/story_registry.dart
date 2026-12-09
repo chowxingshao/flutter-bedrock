@@ -33,6 +33,7 @@ import 'package:flutter_bedrock/catalog/stories/motion/app_pressable_story.dart'
 import 'package:flutter_bedrock/catalog/stories/motion/app_pulse_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_reveal_story.dart';
 import 'package:flutter_bedrock/catalog/stories/motion/app_shake_story.dart';
+import 'package:flutter_bedrock/catalog/stories/motion/app_swap_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_app_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_bottom_navigation_bar_story.dart';
 import 'package:flutter_bedrock/catalog/stories/navigation/app_navigation_bar_story.dart';
@@ -121,6 +122,7 @@ final List<WidgetStory> catalogStories = [
   appShakeStory,
   appSliderStory,
   appSwitchStory,
+  appSwapStory,
   appTableStory,
   appTabsStory,
   appTextAreaStory,
