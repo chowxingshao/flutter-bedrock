@@ -13,6 +13,7 @@ import 'package:flutter_bedrock/shared/widgets/app_icon/app_icon.dart';
 import 'package:flutter_bedrock/shared/widgets/app_icon/app_icons.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_bedrock/shared/widgets/layouts/app_scaffold/app_scaffold.dart';
+import 'package:flutter_bedrock/shared/widgets/motion/app_shake.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,6 +30,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
   bool _loading = false;
   bool _error = false;
   bool _expired = false;
+  int _failedAttempts = 0;
 
   @override
   void initState() {
@@ -73,6 +75,7 @@ class _LoginState extends ConsumerState<LoginScreen> {
       setState(() {
         _loading = false;
         _error = true;
+        _failedAttempts++;
       });
     }
   }
@@ -103,20 +106,29 @@ class _LoginState extends ConsumerState<LoginScreen> {
             ],
             Text(l.authDemoNotice),
             const SizedBox(height: AppSpacing.lg),
-            AppTextField(
-              controller: _email,
-              label: l.loginEmail,
-              keyboardType: TextInputType.emailAddress,
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? l.loginEmailRequired : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              controller: _password,
-              label: l.loginPassword,
-              obscureText: true,
-              validator: (v) =>
-                  v == null || v.isEmpty ? l.loginPasswordRequired : null,
+            AppShake(
+              trigger: _failedAttempts,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppTextField(
+                    controller: _email,
+                    label: l.loginEmail,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? l.loginEmailRequired
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    controller: _password,
+                    label: l.loginPassword,
+                    obscureText: true,
+                    validator: (v) =>
+                        v == null || v.isEmpty ? l.loginPasswordRequired : null,
+                  ),
+                ],
+              ),
             ),
             if (_error)
               Padding(
