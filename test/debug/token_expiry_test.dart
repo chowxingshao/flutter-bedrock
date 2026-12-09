@@ -9,6 +9,14 @@ String _jwt(Map<String, Object?> payload) {
   return '${part({'alg': 'HS256'})}.${part(payload)}.c2lnbmF0dXJl';
 }
 
+/// A JWT whose payload is written out by hand, for JSON that jsonEncode
+/// cannot emit (e.g. `1e999`, which decodes to infinity).
+String _rawJwt(String payloadJson) {
+  String part(String text) =>
+      base64Url.encode(utf8.encode(text)).replaceAll('=', '');
+  return '${part('{"alg":"HS256"}')}.${part(payloadJson)}.c2lnbmF0dXJl';
+}
+
 void main() {
   test('reads exp from a JWT', () {
     expect(
@@ -23,6 +31,12 @@ void main() {
     expect(jwtExpiry('opaque-token'), isNull);
     expect(jwtExpiry('a.%%%.c'), isNull);
     expect(jwtExpiry('demo.a.1.1'), isNull);
+  });
+
+  test('an exp that is not a usable DateTime is unknown', () {
+    expect(jwtExpiry(_jwt({'exp': 1e300})), isNull);
+    expect(jwtExpiry(_rawJwt('{"exp":1e999}')), isNull);
+    expect(jwtExpiry(_rawJwt('{"exp":-1e999}')), isNull);
   });
 
   test('tokenExpiry prefers the JWT, then the mock backend', () {
