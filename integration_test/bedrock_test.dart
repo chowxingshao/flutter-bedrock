@@ -18,6 +18,8 @@ import 'package:flutter_bedrock/core/session/session_manager.dart';
 import 'package:flutter_bedrock/core/session/session_refresher.dart';
 import 'package:flutter_bedrock/core/storage/freshness.dart';
 import 'package:flutter_bedrock/core/storage/key_value_store.dart';
+import 'package:flutter_bedrock/debug/debug_drawer.dart';
+import 'package:flutter_bedrock/debug/debug_drawer_host.dart';
 import 'package:flutter_bedrock/debug/debug_tools.dart';
 import 'package:flutter_bedrock/demo/mock_backend.dart';
 import 'package:flutter_bedrock/demo/mock_dio_adapter.dart';
@@ -26,6 +28,7 @@ import 'package:flutter_bedrock/features/items/presentation/controllers/items_co
 import 'package:flutter_bedrock/shared/theme/theme_mode_controller.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_dropdown_field.dart';
 import 'package:flutter_bedrock/shared/widgets/forms/app_switch.dart';
+import 'package:flutter_bedrock/shared/widgets/forms/app_text_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -140,6 +143,15 @@ void main() {
     await tester.ensureVisible(finder);
     await tester.tap(finder);
     await tester.pumpAndSettle();
+  }
+
+  Future<void> openDebugAction(WidgetTester tester) async {
+    await tap(tester, find.byKey(debugDrawerButtonKey));
+    await tap(tester, find.text('Actions'));
+  }
+
+  Future<void> closeDebugDrawer(WidgetTester tester) async {
+    await tap(tester, find.byKey(debugDrawerCloseKey));
   }
 
   /// The [Switch] inside the [AppSwitch] labelled [label]. Tap the Switch
@@ -340,22 +352,31 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    await tap(tester, find.text('Settings'));
     final simulator = find.byWidgetPredicate(
       (widget) => widget is AppDropdownField<GateScenario>,
     );
-    await tap(tester, simulator);
-    await tap(tester, find.text('Maintenance').last);
+    Future<void> simulate(String label) async {
+      await openDebugAction(tester);
+      await tap(tester, simulator);
+      await tap(tester, find.text(label).last);
+      await closeDebugDrawer(tester);
+    }
+
+    await simulate('Maintenance');
     await settleOn(tester, find.text('Under maintenance'));
     expect(find.text('Under maintenance'), findsOneWidget);
 
     await tap(tester, find.text('Dev: reset demo'));
     await settleOn(tester, find.text('Under maintenance'), gone: true);
     expect(find.text('Under maintenance'), findsNothing);
-    expect(find.text('Dev: simulate app gate'), findsWidgets);
+    await openDebugAction(tester);
+    expect(
+      find.descendant(of: simulator, matching: find.text('Normal')),
+      findsOneWidget,
+    );
+    await closeDebugDrawer(tester);
 
-    await tap(tester, simulator);
-    await tap(tester, find.text('Update available').last);
+    await simulate('Update available');
     await settleOn(tester, find.text('Later'));
     expect(
       find.text(
@@ -376,16 +397,19 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    await tap(tester, find.text('Settings'));
     const banner = "You're offline. Some things may not load.";
-    final simulate = switchLabelled('Dev: simulate unreachable backend');
+    final simulate = switchLabelled('Simulate unreachable backend');
     expect(find.text(banner), findsNothing);
 
+    await openDebugAction(tester);
     await tap(tester, simulate);
+    await closeDebugDrawer(tester);
     await settleOn(tester, find.text(banner));
     expect(find.text(banner), findsOneWidget);
 
+    await openDebugAction(tester);
     await tap(tester, simulate);
+    await closeDebugDrawer(tester);
     await settleOn(tester, find.text(banner), gone: true);
     expect(find.text(banner), findsNothing);
   });
@@ -399,18 +423,43 @@ void main() {
       await settleOn(tester, find.text('New item'));
       expect(find.text('New item'), findsOneWidget);
 
-      final hide = switchLabelled('Dev: remote config hides New item');
-      await tap(tester, find.text('Settings'));
+      final hide = switchLabelled('Remote config hides New item');
+      await openDebugAction(tester);
       await tap(tester, hide);
+      await closeDebugDrawer(tester);
+      await tap(tester, find.text('Settings'));
       await tap(tester, find.text('Items'));
       await settleOn(tester, find.text('New item'), gone: true);
       expect(find.text('New item'), findsNothing);
 
-      await tap(tester, find.text('Settings'));
+      await openDebugAction(tester);
       await tap(tester, hide);
+      await closeDebugDrawer(tester);
+      await tap(tester, find.text('Settings'));
       await tap(tester, find.text('Items'));
       await settleOn(tester, find.text('New item'));
       expect(find.text('New item'), findsOneWidget);
     },
   );
+
+  testWidgets('debug drawer: environment and a test notification tap', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tap(tester, find.byKey(debugDrawerButtonKey));
+    expect(find.text('DEV'), findsWidgets);
+    expect(find.text('mock'), findsWidgets);
+    await tap(tester, find.text('Actions'));
+    await tester.enterText(
+      find.descendant(
+        of: find.widgetWithText(AppTextField, 'Deep link'),
+        matching: find.byType(EditableText),
+      ),
+      '/items/1',
+    );
+    await tap(tester, find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desk lamp'), findsWidgets);
+    expect(find.text('Debug tools'), findsNothing);
+  });
 }
