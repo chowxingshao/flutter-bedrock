@@ -50,9 +50,9 @@ class AppDialogLayout extends StatelessWidget {
     final hasIcon = icon != null;
 
     final routeAnimation = ModalRoute.of(context)?.animation;
-    final scale = routeAnimation == null
+    final scale = routeAnimation == null || context.reduceMotion
         ? const AlwaysStoppedAnimation<double>(1)
-        : Tween<double>(begin: 0.94, end: 1).animate(
+        : Tween<double>(begin: AppScale.dialogIn, end: 1).animate(
             CurvedAnimation(
               parent: routeAnimation,
               curve: AppCurve.enter,

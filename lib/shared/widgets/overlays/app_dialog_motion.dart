@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bedrock/shared/theme/app_motion.dart';
 import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 
 /// The house dialog entrance/exit timing — pass as `animationStyle:` to
@@ -15,9 +16,10 @@ import 'package:flutter_bedrock/shared/theme/resources/app_dimens.dart';
 /// takes [AppDuration.moderate] rather than the faster reverse set here.
 /// Harmless to set regardless, and correct if that's ever wired up upstream.
 abstract final class AppDialogMotion {
-  static const AnimationStyle style = AnimationStyle(
-    duration: AppDuration.moderate,
-    reverseDuration: AppDuration.fast,
+  /// The house dialog timing, or zero durations under reduced motion.
+  static AnimationStyle of(BuildContext context) => AnimationStyle(
+    duration: AppMotion.duration(context, AppDuration.moderate),
+    reverseDuration: AppMotion.duration(context, AppDuration.fast),
     curve: AppCurve.enter,
     reverseCurve: AppCurve.exit,
   );
